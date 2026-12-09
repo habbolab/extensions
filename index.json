@@ -141,11 +141,11 @@
     "game",
     "storage"
    ],
+   "source": "extensions/catalog-watch/",
+   "reviewed": true,
    "icon": "extensions/catalog-watch/icon.png",
    "color": "#418db0",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/catalog-watch",
-   "source": "extensions/catalog-watch/",
-   "reviewed": true
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/catalog-watch"
   },
   {
    "id": "wired-overview",
