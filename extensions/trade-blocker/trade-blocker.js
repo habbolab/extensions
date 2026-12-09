@@ -27,9 +27,9 @@ ext.packets.intercept("in", "TradingOpen", (message) => {
   ext.ui.toast(`Trade from ${name} refused: not a friend.`);
 });
 
-const view = ext.ui.window({ title: "Trade blocker", width: 320, watch: state }, (ui) => [
-  ui.toggle("Refuse trades from people who are not my friend", state.ref("on")),
-  ui.text(() => (known ? `${state.blocked} trade${state.blocked === 1 ? "" : "s"} refused so far.` : "Waiting for your friend list: it comes with the next login.")),
+const view = ext.ui.window({ title: "Trade blocker", width: 360, watch: state }, (ui) => [
+  ui.toggle("Refuse trades from non-friends", state.ref("on")),
+  ui.text(() => (known ? `${state.blocked} trade${state.blocked === 1 ? "" : "s"} refused so far.` : "Works from your next login.")),
 ]);
 
 ext.ui.command(":tradeblock", () => view.open());

@@ -79,13 +79,13 @@ const handle = async (root) => {
   state.shown = 0;
   const pages = changes.filter((change) => change.kind === "New page").length;
   const offers = changes.reduce((sum, change) => sum + (change.added?.length ?? 0), 0);
-  ext.ui.toast(`The catalogue changed: ${pages} new pages, ${offers} new offers, ${changes.length} changes in all. :catalog`);
+  ext.ui.toast(`The catalog changed: ${pages} new pages, ${offers} new offers, ${changes.length} changes in all. :catalog`);
   view.refresh();
 };
 
 const check = () => {
   indexWanted = true;
-  state.busy = "Asking for the catalogue";
+  state.busy = "Asking for the catalog";
   ext.packets.send("GetCatalogIndex", MODE);
 };
 
@@ -101,7 +101,7 @@ ext.packets.intercept("in", "CatalogIndex", (message) => {
   }
   handle(root).catch((error) => {
     state.busy = "";
-    ext.fail(error, "comparing the catalogue");
+    ext.fail(error, "comparing the catalog");
   });
 });
 ext.packets.intercept("in", "CatalogPublished", () => ext.setTimeout(check, 4000 + Math.random() * 4000));
@@ -114,7 +114,7 @@ const view = ext.ui.window({ title: "Catalog watch", width: 560, watch: state },
     ui.select(null, state.ref("shown"), () => state.reports.map((report, at) => [at, `${new Date(report.time).toLocaleString()}, ${report.changes.length} changes`])),
     ui.button("Check now", check, { width: 110 }),
   ),
-  ui.text(() => state.busy || (current() ? `${current().changes.length} changes on ${current().hotel}` : "No changes seen yet. The first check saves the catalogue to compare with.")),
+  ui.text(() => state.busy || (current() ? `${current().changes.length} changes on ${current().hotel}` : "No changes seen yet. The first check saves the catalog to compare with.")),
   ui.table({
     height: 300,
     columns: [["kind", "Change", 0.2], ["page", "Page", 0.3], ["detail", "Details", 0.5]],
@@ -123,9 +123,9 @@ const view = ext.ui.window({ title: "Catalog watch", width: 560, watch: state },
   }),
   ui.row(
     ui.button("Copy", () => navigator.clipboard?.writeText(rows().map((row) => [row.kind, row.page, row.detail].filter(Boolean).join("  ")).join("\n"))),
-    ui.button("Forget the saved catalogue", () => {
+    ui.button("Forget the saved catalog", () => {
       ext.storage.remove(`index:${hotel()}`);
-      state.busy = "Forgotten. The next check saves the catalogue again.";
+      state.busy = "Forgotten. The next check saves the catalog again.";
     }, { red: true }),
   ),
 ]);

@@ -134,7 +134,7 @@
    "name": "Catalog watch",
    "description": "When the hotel updates its catalog, shows what changed: new and removed pages, and new and removed offers with their prices. Open with :catalog.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "packets",
     "send",
@@ -167,7 +167,7 @@
    "name": "Trade blocker",
    "description": "Refuses trades from people who are not your friend. Open with :tradeblock.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "packets",
     "send",
@@ -217,7 +217,7 @@
    "name": "Packet triggers",
    "description": "When a packet arrives, is sent, or a key is pressed, send a packet of your own. Open with :triggers.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "packets",
     "send",

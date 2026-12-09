@@ -1,6 +1,6 @@
 const ext = oc.extension();
 const MIN_GAP = 250;
-const state = ext.state({ rules: ext.storage.get("rules", []), picked: null, when: "in:Chat", contains: "", then: "", delay: 0, note: "" });
+const state = ext.state({ rules: ext.storage.get("rules", []), picked: null, when: "in:Chat", contains: "", then: "", delay: 0 });
 const last = new Map();
 let own = false;
 
@@ -56,10 +56,9 @@ ext.listen(window, "keydown", (event) => {
 });
 
 const add = () => {
-  if (!parseWhen(state.when)) return (state.note = "When is in:Name, out:Name or key:Combo, like key:Ctrl+1.");
-  if (!state.then.trim().startsWith("{")) return (state.note = "Then is a packet, like {out:AvatarExpression}{i:1}.");
+  if (!parseWhen(state.when)) return ext.ui.toast("When is in:Name, out:Name or key:Combo, like key:Ctrl+1.");
+  if (!state.then.trim().startsWith("{")) return ext.ui.toast("Then is a packet, like {out:AvatarExpression}{i:1}.");
   state.rules = [...state.rules, { id: Date.now(), on: true, when: state.when.trim(), contains: state.contains.trim(), then: state.then.trim(), delay: Number(state.delay) || 0, count: 0 }];
-  state.note = "";
   save();
 };
 const picked = () => state.rules.find((rule) => rule.id === state.picked) ?? null;
@@ -92,7 +91,6 @@ const view = ext.ui.window({ title: "Packet triggers", width: 560, watch: state 
   ui.row(ui.input("When", state.ref("when")), ui.input("Containing", state.ref("contains"))),
   ui.input("Then", state.ref("then")),
   ui.row(ui.number("After ms", state.ref("delay"), { min: 0, max: 60000, step: 100 }), ui.button("Add", add, { green: true, width: 100 })),
-  ui.text(() => state.note, { color: "c0392b" }),
 ]);
 
 ext.ui.command(":triggers", () => view.open());
