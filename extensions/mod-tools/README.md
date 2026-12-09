@@ -2,8 +2,19 @@
 
 Opens the client's own moderator tools.
 
-Only the client changes: the hotel still decides what you may do, and refuses moderator actions you have no rights for. Sending moderator requests without the rights can stand out, so use it with care.
+Everything is filled from what the client itself has seen. Moderator requests and actions never reach the hotel.
 
-Type `:mod` to open the tools again.
+## What it fills in
 
-Uses: reads and changes packets, reads the room.
+- Room info: name, owner, description, tags and who is in the room.
+- User info: name, look, account age, last online and a short summary (level, friends, groups).
+- Chat logs for a room or a user, kept for the last 40 rooms. Whispers are marked.
+- Room visits: the rooms a user was seen in, including your own.
+- `:uc`: everyone in the room, with users, bots and pets apart.
+
+## Commands
+
+- `:mod` opens the tools again.
+- `:mod <name>` opens the user info of any Habbo.
+
+Uses: reads and changes packets, asks the hotel for profiles, reads the room, keeps data in this browser.

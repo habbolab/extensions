@@ -65,11 +65,12 @@
   {
    "id": "mod-tools",
    "name": "Mod tools",
-   "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs and room visits. Nothing moderator-like is sent to the hotel. :mod",
+   "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. :mod",
    "author": "habbolab",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "uses": [
     "packets",
+    "send",
     "game",
     "storage"
    ],
