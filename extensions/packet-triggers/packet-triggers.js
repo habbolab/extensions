@@ -1,0 +1,99 @@
+const ext = oc.extension();
+const MIN_GAP = 250;
+const state = ext.state({ rules: ext.storage.get("rules", []), picked: null, when: "in:Chat", contains: "", then: "", delay: 0, note: "" });
+const last = new Map();
+let own = false;
+
+const save = () => ext.storage.set("rules", state.rules);
+const parseWhen = (text) => {
+  const [side, ...rest] = String(text).trim().split(":");
+  const name = rest.join(":").trim();
+  return ["in", "out", "key"].includes(side) && name ? { side, name } : null;
+};
+const comboOf = (event) => [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.key.length === 1 ? event.key.toUpperCase() : event.key].filter(Boolean).join("+");
+
+const fire = (rule) => {
+  const now = Date.now();
+  if (now - (last.get(rule.id) ?? 0) < MIN_GAP) return;
+  last.set(rule.id, now);
+  ext.setTimeout(() => {
+    own = true;
+    try {
+      const done = rule.then.trim().startsWith("{in:") ? ext.packets.inject(rule.then) : ext.packets.send(rule.then);
+      rule.count = (rule.count ?? 0) + 1;
+      if (!done) rule.failed = (rule.failed ?? 0) + 1;
+    } catch (error) {
+      rule.failed = (rule.failed ?? 0) + 1;
+      ext.fail(error, `the trigger ${rule.when}`);
+    } finally {
+      own = false;
+    }
+    state.rules = [...state.rules];
+  }, Math.max(0, Number(rule.delay) || 0));
+};
+
+ext.packets.intercept("*", "*", (message) => {
+  if (own) return;
+  for (const rule of state.rules) {
+    if (!rule.on) continue;
+    const when = parseWhen(rule.when);
+    if (!when || when.side !== message.direction || when.name.toLowerCase() !== String(message.name).toLowerCase()) continue;
+    if (rule.contains) {
+      const text = new oc.Packet(message.packet.bytes, { id: message.id, name: message.name, direction: message.direction }).toExpression(message.parts ?? undefined);
+      if (!text.toLowerCase().includes(rule.contains.toLowerCase())) continue;
+    }
+    fire(rule);
+  }
+});
+
+ext.listen(window, "keydown", (event) => {
+  if (event.repeat || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "")) return;
+  const combo = comboOf(event).toLowerCase();
+  for (const rule of state.rules) {
+    const when = parseWhen(rule.when);
+    if (rule.on && when?.side === "key" && when.name.toLowerCase() === combo) fire(rule);
+  }
+});
+
+const add = () => {
+  if (!parseWhen(state.when)) return (state.note = "When is in:Name, out:Name or key:Combo, like key:Ctrl+1.");
+  if (!state.then.trim().startsWith("{")) return (state.note = "Then is a packet, like {out:AvatarExpression}{i:1}.");
+  state.rules = [...state.rules, { id: Date.now(), on: true, when: state.when.trim(), contains: state.contains.trim(), then: state.then.trim(), delay: Number(state.delay) || 0, count: 0 }];
+  state.note = "";
+  save();
+};
+const picked = () => state.rules.find((rule) => rule.id === state.picked) ?? null;
+const change = (fn) => {
+  const rule = picked();
+  if (!rule) return;
+  fn(rule);
+  state.rules = [...state.rules];
+  save();
+};
+
+const view = ext.ui.window({ title: "Packet triggers", width: 560, watch: state }, (ui) => [
+  ui.table({
+    height: 150,
+    columns: [["on", "", 0.08], ["when", "When", 0.3], ["then", "Then", 0.46], ["count", "Ran", 0.16]],
+    rows: () => state.rules,
+    key: (rule) => `${rule.id}:${rule.on}:${rule.count ?? 0}`,
+    format: (rule, column) => (column === "on" ? (rule.on ? "on" : "off") : column === "when" ? `${rule.when}${rule.contains ? ` "${rule.contains}"` : ""}` : column === "count" ? String(rule.count ?? 0) : rule.then),
+    onSelect: (rule) => (state.picked = rule?.id ?? null),
+  }),
+  ui.row(
+    ui.button("Turn on or off", () => change((rule) => (rule.on = !rule.on)), { width: 130, disabled: () => !picked() }),
+    ui.button("Remove", () => {
+      state.rules = state.rules.filter((rule) => rule.id !== state.picked);
+      state.picked = null;
+      save();
+    }, { red: true, width: 100, disabled: () => !picked() }),
+  ),
+  ui.separator(),
+  ui.row(ui.input("When", state.ref("when")), ui.input("Containing", state.ref("contains"))),
+  ui.input("Then", state.ref("then")),
+  ui.row(ui.number("After ms", state.ref("delay"), { min: 0, max: 60000, step: 100 }), ui.button("Add", add, { green: true, width: 100 })),
+  ui.text(() => state.note, { color: "c0392b" }),
+]);
+
+ext.ui.command(":triggers", () => view.open());
+ext.ui.menu("Packet triggers", () => view.open());

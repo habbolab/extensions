@@ -1,0 +1,18 @@
+{
+ "name": "Trade blocker",
+ "description": "Refuses trades from people who are not your friend. Open with :tradeblock.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "icon": "icon.png",
+ "color": "#7d878d",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/trade-blocker",
+ "uses": [
+  "packets",
+  "send",
+  "game",
+  "storage"
+ ],
+ "files": [
+  "trade-blocker.js"
+ ]
+}

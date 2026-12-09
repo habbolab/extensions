@@ -1,0 +1,12 @@
+# Packet triggers
+
+Make rules of the form: when this happens, send that.
+
+- **When** is `in:Name` for a message from the game, `out:Name` for a message the client sends, or `key:Combo` for a key, like `key:Ctrl+1`.
+- **Containing** is optional: the rule only runs when the packet's expression contains this text.
+- **Then** is the packet to send, like `{out:AvatarExpression}{i:1}`. Start it with `{in:` to put it into the client instead.
+- **After ms** waits before sending.
+
+A rule runs at most four times a second, and packets sent by a rule do not set off rules again. Keys work while the game has focus, so pick combinations you do not type in chat.
+
+Open it with `:triggers` or from the settings menu.
