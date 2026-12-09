@@ -1,0 +1,15 @@
+{
+ "name": "No typing bubble",
+ "description": "Others no longer see the typing bubble above you while you write.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "icon": "icon.png",
+ "color": "#8a4b4b",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/no-typing",
+ "uses": [
+  "packets"
+ ],
+ "files": [
+  "no-typing.js"
+ ]
+}

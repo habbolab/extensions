@@ -1,0 +1,52 @@
+{
+ "name": "Auto greet",
+ "description": "Says hello to everyone who walks into the room. Turn it on under Settings.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "icon": "icon.png",
+ "color": "#3f9b4c",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/auto-greet",
+ "uses": [
+  "game",
+  "send"
+ ],
+ "settings": [
+  {
+   "key": "on",
+   "label": "On",
+   "default": false
+  },
+  {
+   "key": "greeting",
+   "label": "Greeting, {name} is who walks in",
+   "default": "Hi {name}!"
+  },
+  {
+   "key": "delay",
+   "label": "Wait (seconds)",
+   "type": "number",
+   "default": 2,
+   "min": 0,
+   "max": 30
+  },
+  {
+   "key": "mode",
+   "label": "Say it as",
+   "type": "select",
+   "default": "whisper",
+   "options": [
+    [
+     "whisper",
+     "Whisper"
+    ],
+    [
+     "chat",
+     "Chat"
+    ]
+   ]
+  }
+ ],
+ "files": [
+  "auto-greet.js"
+ ]
+}

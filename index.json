@@ -1,0 +1,148 @@
+{
+ "format": 1,
+ "extensions": [
+  {
+   "id": "chatlog",
+   "name": "Chat log",
+   "description": "Keeps every line said in the room in a window you can scroll and copy. :chatlog",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "game"
+   ],
+   "source": "extensions/chatlog/",
+   "reviewed": true,
+   "icon": "extensions/chatlog/icon.png",
+   "color": "#377998",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/chatlog"
+  },
+  {
+   "id": "auto-greet",
+   "name": "Auto greet",
+   "description": "Says hello to everyone who walks into the room. Turn it on under Settings.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "game",
+    "send"
+   ],
+   "source": "extensions/auto-greet/",
+   "reviewed": true,
+   "icon": "extensions/auto-greet/icon.png",
+   "color": "#3f9b4c",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/auto-greet"
+  },
+  {
+   "id": "room-export",
+   "name": "Room export",
+   "description": "Lists every furni and user in the room, and copies them as JSON. :export",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "game"
+   ],
+   "source": "extensions/room-export/",
+   "reviewed": true,
+   "icon": "extensions/room-export/icon.png",
+   "color": "#c99a00",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-export"
+  },
+  {
+   "id": "no-typing",
+   "name": "No typing bubble",
+   "description": "Others no longer see the typing bubble above you while you write.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "packets"
+   ],
+   "source": "extensions/no-typing/",
+   "reviewed": true,
+   "icon": "extensions/no-typing/icon.png",
+   "color": "#8a4b4b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/no-typing"
+  },
+  {
+   "id": "mod-tools",
+   "name": "Mod tools",
+   "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs and room visits. Nothing moderator-like is sent to the hotel. :mod",
+   "author": "habbolab",
+   "version": "2.0.0",
+   "uses": [
+    "packets",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/mod-tools/",
+   "reviewed": true,
+   "icon": "extensions/mod-tools/icon.png",
+   "color": "#9b3a30",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/mod-tools"
+  },
+  {
+   "id": "room-info",
+   "name": "Room info",
+   "description": "Everyone in the room with their look and where they stand. Whisper to someone or walk to them. :roominfo",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "game",
+    "send"
+   ],
+   "source": "extensions/room-info/",
+   "reviewed": true,
+   "icon": "extensions/room-info/icon.png",
+   "color": "#377998",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-info"
+  },
+  {
+   "id": "outfits",
+   "name": "Outfits",
+   "description": "Save the looks you like and put one on with a click. :outfits",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "send",
+    "storage"
+   ],
+   "source": "extensions/outfits/",
+   "reviewed": true,
+   "icon": "extensions/outfits/icon.png",
+   "color": "#9b6ad6",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/outfits"
+  },
+  {
+   "id": "furni-finder",
+   "name": "Furni finder",
+   "description": "Search the furni in the room by name and walk to it. :find",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "game",
+    "send"
+   ],
+   "source": "extensions/furni-finder/",
+   "reviewed": true,
+   "icon": "extensions/furni-finder/icon.png",
+   "color": "#2f7d6b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/furni-finder"
+  },
+  {
+   "id": "catalog-watch",
+   "name": "Catalog watch",
+   "description": "When the hotel updates its catalogue, shows what changed: new and removed pages, and new and removed offers with their prices. :catalog",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "uses": [
+    "packets",
+    "game",
+    "storage"
+   ],
+   "icon": "extensions/catalog-watch/icon.png",
+   "color": "#c27c0e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/catalog-watch",
+   "source": "extensions/catalog-watch/",
+   "reviewed": true
+  }
+ ]
+}
