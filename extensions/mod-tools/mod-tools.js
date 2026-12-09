@@ -41,7 +41,7 @@ ext.game.on("message", ({ user, text, type }) => {
   const id = ext.game.room?.id;
   if (!id || !user) return;
   const room = roomOf(id);
-  room.lines.push({ time: Date.now(), id: user.id, name: user.name, text: type === "chat" ? text : `(${type}) ${text}`, marked: type === "whisper" });
+  room.lines.push({ time: Date.now(), id: user.id, name: user.name, text: type === "chat" ? text : `(${type}) ${text}` });
   if (room.lines.length > LINES) room.lines.splice(0, room.lines.length - LINES);
   room.seen = Date.now();
   later();
@@ -68,7 +68,7 @@ const record = (packet, room, lines) => {
   packet.append("roomId", "s").append(1, "y").append(room.id, "i");
   packet.append("roomName", "s").append(2, "y").append(room.name, "s");
   packet.append(lines.length, "u");
-  for (const line of lines) packet.append(clock(line.time), "s").append(line.id, "i").append(line.name, "s").append(line.text, "s").append(Boolean(line.marked), "b");
+  for (const line of lines) packet.append(clock(line.time), "s").append(line.id, "i").append(line.name, "s").append(line.text, "s").append(false, "b");
 };
 
 const answer = {
@@ -111,16 +111,17 @@ const answer = {
 const lookups = new Map();
 ext.packets.intercept("in", "ExtendedProfile", (message) => {
   const data = message.values.data;
-  const key = [`id ${data?.userId}`, `name ${String(data?.userName ?? "").toLowerCase()}`].find((entry) => lookups.has(entry));
-  if (!key) return;
+  const key = `id ${data?.userId}`;
+  if (!lookups.has(key)) return;
   message.block();
   lookups.get(key)(data);
   lookups.delete(key);
 });
-const profileOf = (key, name, values) =>
+const profileOf = (id) =>
   new Promise((done) => {
+    const key = `id ${id}`;
     lookups.set(key, done);
-    ext.packets.send(name, ...values);
+    ext.packets.send("GetExtendedProfile", id, false);
     ext.setTimeout(() => {
       if (lookups.get(key) !== done) return;
       lookups.delete(key);
@@ -130,17 +131,14 @@ const profileOf = (key, name, values) =>
 
 const userInfo = async (id) => {
   const seen = ext.game.room?.user(id);
-  const profile = await profileOf(`id ${id}`, "GetExtendedProfile", [id, false]);
+  const profile = await profileOf(id);
   const created = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(profile?.creationDate ?? "");
   const age = created ? Math.max(0, Math.round((Date.now() - new Date(+created[3], created[2] - 1, +created[1]).getTime()) / 60000)) : 0;
-  const level = profile?.accountLevel ?? profile?._accountLevel;
-  const groups = profile?.guilds?.length ?? 0;
-  const summary = profile ? [level && `level ${level}`, `${profile.friendCount ?? 0} friends`, `${groups} group${groups === 1 ? "" : "s"}`, profile.achievementScore && `${profile.achievementScore} score`, profile.banned && "banned"].filter(Boolean).join(", ") : "";
   const packet = Packet.of("in", "ModeratorUserInfo");
   packet.append(id, "i").append(profile?.userName ?? seen?.name ?? `User ${id}`, "s").append(profile?.figure ?? seen?.figure ?? "", "s");
   packet.append(age, "i").append(Math.round((profile?.lastAccessSinceInSeconds ?? 0) / 60), "i").append(Boolean(seen) || profile?.onlineStatus > 0, "b");
   for (let at = 0; at < 5; at++) packet.append(0, "i");
-  packet.append("", "s").append("", "s").append(0, "i").append(0, "i").append("No identity", "s").append(summary, "s");
+  packet.append("", "s").append("", "s").append(0, "i").append(0, "i").append("", "s").append("", "s");
   return packet;
 };
 
@@ -159,7 +157,6 @@ ext.packets.intercept("out", "*", (message) => {
     ext.setTimeout(() => ext.packets.inject(packet), 50);
   } else if (name === "PeerUsersClassification") {
     message.block();
-    ext.ui.toast("The hotel list only exists on the hotel, so it is not asked for.");
   } else if (name === "GetModeratorUserInfo") {
     message.block();
     userInfo((message.args ?? [])[0]).then((packet) => ext.packets.inject(packet));
@@ -185,18 +182,7 @@ ext.packets.intercept("in", "UserRights", (message) => {
 });
 ext.game.on("login", () => ext.setTimeout(raise, 1500));
 if (ext.game.me) raise();
-let tools = null;
-ext.wrap("ModerationManager", "getXmlWindow", function (next, ...args) {
-  tools = this;
-  return next(...args);
-});
-const openUser = async (name) => {
-  const profile = await profileOf(`name ${name.toLowerCase()}`, "GetExtendedProfileByName", [name]);
-  if (!profile) return ext.ui.toast(`No Habbo called ${name} was found.`);
-  if (!tools) return ext.ui.toast("Open the mod tools once, then try again.");
-  tools.windowTracker.show(new (oc.class("UserInfoFrameCtrl"))(tools, profile.userId), null, false, false, false);
-};
-ext.ui.command(":mod", (rest) => (rest.trim() ? openUser(rest.trim()) : raise()));
+ext.ui.command(":mod", raise);
 ext.own(() => {
   save();
   const data = session();

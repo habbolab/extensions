@@ -1,10 +1,10 @@
 {
  "name": "Mod tools",
- "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. :mod",
+ "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. Open with :mod.",
  "author": "habbolab",
  "version": "2.1.0",
  "icon": "icon.png",
- "color": "#9b3a30",
+ "color": "#d0473a",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/mod-tools",
  "uses": [
   "packets",

@@ -1,10 +1,10 @@
 {
  "name": "Furni finder",
- "description": "Search the furni in the room by name and walk to it. :find",
+ "description": "Search the furni in the room by name and walk to it. Open with :find.",
  "author": "habbolab",
  "version": "1.0.0",
  "icon": "icon.png",
- "color": "#2f7d6b",
+ "color": "#e0862a",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/furni-finder",
  "uses": [
   "game",

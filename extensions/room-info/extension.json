@@ -1,10 +1,10 @@
 {
  "name": "Room info",
- "description": "Everyone in the room with their look and where they stand. Whisper to someone or walk to them. :roominfo",
+ "description": "Everyone in the room with their look and where they stand. Whisper to someone or walk to them. Open with :roominfo.",
  "author": "habbolab",
  "version": "1.0.0",
  "icon": "icon.png",
- "color": "#377998",
+ "color": "#2c9c8f",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-info",
  "uses": [
   "game",

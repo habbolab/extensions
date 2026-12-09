@@ -1,10 +1,10 @@
 {
  "name": "Chat log",
- "description": "Keeps every line said in the room in a window you can scroll and copy. :chatlog",
+ "description": "Keeps every line said in the room in a window you can scroll and copy. Open with :chatlog.",
  "author": "habbolab",
  "version": "1.0.0",
  "icon": "icon.png",
- "color": "#377998",
+ "color": "#e2b21c",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/chatlog",
  "uses": [
   "game"

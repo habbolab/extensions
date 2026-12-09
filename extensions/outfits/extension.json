@@ -1,13 +1,14 @@
 {
  "name": "Outfits",
- "description": "Save the looks you like and put one on with a click. :outfits",
+ "description": "Save the looks you like and put one on with a click. Open with :outfits.",
  "author": "habbolab",
  "version": "1.0.0",
  "icon": "icon.png",
- "color": "#9b6ad6",
+ "color": "#d0699c",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/outfits",
  "uses": [
   "send",
+  "game",
   "storage"
  ],
  "files": [
