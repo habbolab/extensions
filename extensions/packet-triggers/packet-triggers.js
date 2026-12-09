@@ -12,14 +12,27 @@ const parseWhen = (text) => {
 };
 const comboOf = (event) => [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.key.length === 1 ? event.key.toUpperCase() : event.key].filter(Boolean).join("+");
 
-const fire = (rule) => {
+const pick = (values, path) => path.split(".").reduce((value, key) => (value == null ? undefined : value[key]), values);
+const fillIn = (text, message) => {
+  if (!message || !text.includes("$")) return text;
+  let values = null;
+  return text.replace(/\$(\d+|[A-Za-z_][\w.]*)/g, (whole, key) => {
+    if (/^\d+$/.test(key)) return String(message.parts?.[Number(key) - 1]?.[1] ?? whole);
+    values ??= ext.packets.plain(message.values) ?? {};
+    const found = pick(values, key);
+    return found == null || typeof found == "object" ? whole : String(found);
+  });
+};
+
+const fire = (rule, message = null) => {
   const now = Date.now();
   if (now - (last.get(rule.id) ?? 0) < MIN_GAP) return;
   last.set(rule.id, now);
+  const text = fillIn(rule.then, message);
   ext.setTimeout(() => {
     own = true;
     try {
-      const done = rule.then.trim().startsWith("{in:") ? ext.packets.inject(rule.then) : ext.packets.send(rule.then);
+      const done = text.trim().startsWith("{in:") ? ext.packets.inject(text) : ext.packets.send(text);
       rule.count = (rule.count ?? 0) + 1;
       if (!done) rule.failed = (rule.failed ?? 0) + 1;
     } catch (error) {
@@ -42,7 +55,7 @@ ext.packets.intercept("*", "*", (message) => {
       const text = new oc.Packet(message.packet.bytes, { id: message.id, name: message.name, direction: message.direction }).toExpression(message.parts ?? undefined);
       if (!text.toLowerCase().includes(rule.contains.toLowerCase())) continue;
     }
-    fire(rule);
+    fire(rule, message);
   }
 });
 

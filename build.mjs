@@ -28,6 +28,10 @@ function entry(id) {
   }
 
   const icon = /^https?:/.test(meta.icon) ? meta.icon : dir + meta.icon;
+  const screenshots = (meta.screenshots ?? []).map((file) => {
+    if (!existsSync(dir + file)) problems.push(`${dir}${file} is missing`);
+    return dir + file;
+  });
   return {
     id,
     name: meta.name,
@@ -40,6 +44,7 @@ function entry(id) {
     icon,
     color: meta.color,
     homepage: meta.homepage,
+    ...(screenshots.length ? { screenshots } : {}),
   };
 }
 

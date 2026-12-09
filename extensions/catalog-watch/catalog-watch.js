@@ -67,7 +67,7 @@ const handle = async (root) => {
   const saved = ext.storage.get(key, null);
   ext.storage.set(key, [...after]);
   if (!saved) {
-    ext.ui.toast(`Catalogue saved: ${after.size} pages. Changes show from the next update.`);
+    ext.ui.toast(`Catalog saved: ${after.size} pages. Changes show from the next update.`);
     return;
   }
   const changes = await compare(new Map(saved), after);
