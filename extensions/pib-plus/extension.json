@@ -1,0 +1,26 @@
+{
+ "name": "PIB+",
+ "description": "Place wall items anywhere, on the floor or in the black around the room, and turn them with R. Turn it on or off with :pib.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "icon": "icon.png",
+ "color": "#d0473a",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/pib-plus",
+ "uses": [
+  "game",
+  "storage"
+ ],
+ "settings": [
+  {
+   "key": "on",
+   "label": "Place wall items anywhere",
+   "default": true
+  }
+ ],
+ "screenshots": [
+  "screenshot.png"
+ ],
+ "files": [
+  "pib-plus.js"
+ ]
+}

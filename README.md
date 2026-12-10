@@ -19,6 +19,7 @@ choose openclient and go to the Store tab, or type :store in a room.
 | [Market average](extensions/market-average) | Shows the marketplace price of a furni when you click it in a room. |
 | [Plant care](extensions/plant-care) | Treats all monster plants in the room in one go. |
 | [Packet triggers](extensions/packet-triggers) | When a packet arrives, is sent, or a key is pressed, send a packet of your own. |
+| [PIB+](extensions/pib-plus) | Move and place wall items anywhere, on the floor or in the black around the room; R turns them. |
 
 [The extension guide](https://github.com/habbolab/openclient/blob/main/docs/extensions.md) describes the API.
 
