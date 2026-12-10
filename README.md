@@ -26,7 +26,8 @@ choose openclient and go to the Store tab, or type :store in a room.
 ## Adding an extension
 
 To add one to this repository, make a folder under `extensions/` with its `extension.json`, `README.md`, `icon.png` and
-scripts, then run `node build.mjs` to write `index.json`. `node build.mjs --check` and the tests in `test/` (`node --test`) run on every push and pull request.
+scripts, then run `node build.mjs` to write `index.json`. `node build.mjs --check` runs on every push and pull
+request.
 
 For an extension that lives elsewhere, open a pull request that adds an entry to `index.json`:
 

@@ -1,6 +1,8 @@
 const ext = oc.extension();
 const MIN_GAP = 250;
-const state = ext.state({ rules: ext.storage.get("rules", []), picked: null, when: "in:Chat", contains: "", then: "", delay: 0 });
+const stored = ext.storage.get("rules", []);
+const rules = (Array.isArray(stored) ? stored : []).filter((rule) => rule && Number.isFinite(rule.id) && typeof rule.when == "string" && typeof rule.then == "string");
+const state = ext.state({ rules, picked: null, when: "in:Chat", contains: "", then: "", delay: 0 });
 const last = new Map();
 let own = false;
 
@@ -10,7 +12,14 @@ const parseWhen = (text) => {
   const name = rest.join(":").trim();
   return ["in", "out", "key"].includes(side) && name ? { side, name } : null;
 };
-const comboOf = (event) => [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.key.length === 1 ? event.key.toUpperCase() : event.key].filter(Boolean).join("+");
+const keyOf = (event) => {
+  if (/^[a-z]$/i.test(event.key)) return event.key.toUpperCase();
+  if (/^Digit\d$/.test(event.code)) return event.code.slice(5);
+  if (/^Key[A-Z]$/.test(event.code)) return event.code.slice(3);
+  if (event.key === " ") return "Space";
+  return event.key.length === 1 ? event.key.toUpperCase() : event.key;
+};
+const comboOf = (event) => [event.ctrlKey && "Ctrl", event.metaKey && "Meta", event.altKey && "Alt", event.shiftKey && "Shift", keyOf(event)].filter(Boolean).join("+");
 
 const pick = (values, path) => path.split(".").reduce((value, key) => (value == null ? undefined : value[key]), values);
 const fillIn = (text, message) => {
@@ -52,10 +61,7 @@ ext.packets.intercept("*", "*", (message) => {
     if (!rule.on) continue;
     const when = parseWhen(rule.when);
     if (!when || when.side !== message.direction || when.name.toLowerCase() !== String(message.name).toLowerCase()) continue;
-    if (rule.contains) {
-      const text = new oc.Packet(message.packet.bytes, { id: message.id, name: message.name, direction: message.direction }).toExpression(message.parts ?? undefined);
-      if (!text.toLowerCase().includes(rule.contains.toLowerCase())) continue;
-    }
+    if (rule.contains && !message.toExpression().toLowerCase().includes(rule.contains.toLowerCase())) continue;
     fire(rule, message);
   }
 });
@@ -72,7 +78,8 @@ ext.listen(window, "keydown", (event) => {
 const add = () => {
   if (!parseWhen(state.when)) return ext.ui.toast("When is in:Name, out:Name or key:Combo, like key:Ctrl+1.");
   if (!state.then.trim().startsWith("{")) return ext.ui.toast("Then is a packet, like {out:AvatarExpression}{i:1}.");
-  state.rules = [...state.rules, { id: Date.now(), on: true, when: state.when.trim(), contains: state.contains.trim(), then: state.then.trim(), delay: Number(state.delay) || 0, count: 0 }];
+  const id = Math.max(0, ...state.rules.map((rule) => rule.id)) + 1;
+  state.rules = [...state.rules, { id, on: true, when: state.when.trim(), contains: state.contains.trim(), then: state.then.trim(), delay: Number(state.delay) || 0, count: 0 }];
   save();
 };
 const picked = () => state.rules.find((rule) => rule.id === state.picked) ?? null;
@@ -90,7 +97,12 @@ const view = ext.ui.window({ title: "Packet triggers", width: 560, watch: state 
     columns: [["on", "", 0.08], ["when", "When", 0.3], ["then", "Then", 0.46], ["count", "Ran", 0.16]],
     rows: () => state.rules,
     key: (rule) => `${rule.id}:${rule.on}:${rule.count ?? 0}`,
-    format: (rule, column) => (column === "on" ? (rule.on ? "on" : "off") : column === "when" ? `${rule.when}${rule.contains ? ` "${rule.contains}"` : ""}` : column === "count" ? String(rule.count ?? 0) : rule.then),
+    format: (rule, column) => ({
+      on: rule.on ? "on" : "off",
+      when: rule.contains ? `${rule.when} "${rule.contains}"` : rule.when,
+      then: rule.then,
+      count: String(rule.count ?? 0),
+    })[column],
     onSelect: (rule) => (state.picked = rule?.id ?? null),
   }),
   ui.row(

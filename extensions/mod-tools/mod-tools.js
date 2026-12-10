@@ -3,8 +3,17 @@ const MODERATOR = 5;
 const LINES = 300;
 const ROOMS = 40;
 const { Packet } = oc;
-const rooms = new Map(Object.entries(ext.storage.get("rooms", {})));
-const visits = new Map(Object.entries(ext.storage.get("visits", {})));
+const stored = (key) => {
+  const value = ext.storage.get(key, {});
+  return new Map(value && typeof value == "object" && !Array.isArray(value) ? Object.entries(value) : []);
+};
+const rooms = stored("rooms");
+const visits = stored("visits");
+for (const [key, room] of rooms) {
+  if (!room || typeof room != "object") rooms.delete(key);
+  else Object.assign(room, { lines: Array.isArray(room.lines) ? room.lines : [], tags: Array.isArray(room.tags) ? room.tags : [] });
+}
+for (const [key, list] of visits) if (!Array.isArray(list)) visits.delete(key);
 let own = null;
 let ownTop = null;
 
@@ -14,16 +23,13 @@ const save = () => {
   ext.storage.set("rooms", Object.fromEntries(keep));
   ext.storage.set("visits", Object.fromEntries([...visits].slice(-500)));
 };
-const later = (() => {
-  let timer = null;
-  return () => {
-    if (timer) return;
-    timer = setTimeout(() => {
-      timer = null;
-      save();
-    }, 5000);
-  };
-})();
+let saving = null;
+const later = () => {
+  saving ??= ext.setTimeout(() => {
+    saving = null;
+    save();
+  }, 5000);
+};
 
 const roomOf = (id) => {
   let room = rooms.get(String(id));
@@ -110,25 +116,27 @@ const answer = {
 };
 
 const lookups = new Map();
+const answered = new Map();
 ext.packets.intercept("in", "ExtendedProfile", (message) => {
   const data = message.values.data;
-  const key = `id ${data?.userId}`;
-  if (!lookups.has(key)) return;
+  const done = answered.get(data?.userId);
+  if (!done) return;
   message.block();
-  lookups.get(key)(data);
-  lookups.delete(key);
+  done(data);
 });
-const profileOf = (id) =>
-  new Promise((done) => {
-    const key = `id ${id}`;
-    lookups.set(key, done);
-    ext.packets.send("GetExtendedProfile", id, false);
-    ext.setTimeout(() => {
-      if (lookups.get(key) !== done) return;
-      lookups.delete(key);
-      done(null);
-    }, 5000);
-  });
+const profileOf = (id) => {
+  if (!lookups.has(id))
+    lookups.set(id, new Promise((done) => {
+      answered.set(id, done);
+      ext.packets.send("GetExtendedProfile", id, false);
+      ext.setTimeout(() => done(null), 5000);
+    }).then((data) => {
+      lookups.delete(id);
+      answered.delete(id);
+      return data;
+    }));
+  return lookups.get(id);
+};
 
 const userInfo = async (id) => {
   const seen = ext.game.room?.user(id);

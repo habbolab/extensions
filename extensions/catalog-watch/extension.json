@@ -2,7 +2,7 @@
  "name": "Catalog watch",
  "description": "When the hotel updates its catalog, shows what changed: new and removed pages, and new and removed offers with their prices. Open with :catalog.",
  "author": "habbolab",
- "version": "1.0.4",
+ "version": "1.0.7",
  "uses": [
   "packets",
   "send",

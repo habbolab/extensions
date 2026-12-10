@@ -4,19 +4,20 @@ const stats = new Map();
 const waiting = new Map();
 const asked = new Map();
 let shown = null;
+let stand = null;
 
-const VARIABLES = [["antialias_type", "advanced", "String"], ["auto_size", "left", "String"], ["text_color", "0xffffff", "hex"], ["word_wrap", "true", "Boolean"]]
-  .map(([key, value, type]) => `<var key="${key}" value="${value}" type="${type}"/>`).join("");
-const SPACER = '<container width="170" height="1" params="16" style="0" name="market_spacer" background="true"/>';
-const TEXT = `<text width="170" height="13" params="16" style="0" name="market_text"><variables>${VARIABLES}</variables></text>`;
+const { node, variable } = ext.ui.xml;
+const SPACER = node("container", { width: 170, height: 1, params: 16, style: 0, name: "market_spacer", background: "true" });
+const TEXT = node("text", { width: 170, height: 13, params: 16, style: 0, name: "market_text" }, "",
+  variable("antialias_type", "advanced", "String") + variable("auto_size", "left", "String") + variable("text_color", "0xffffff", "hex") + variable("word_wrap", "true", "Boolean"));
 
 const keyOf = (category, typeId) => `${category}:${typeId}`;
-const line = (found) =>
-  !found
-    ? ""
-    : found.offerCount || found.averagePrice
-      ? `Marketplace: ${found.averagePrice} on average\n${found.offerCount} for sale${found.lowestCurrentPrice ? `, lowest ${found.lowestCurrentPrice}` : ""}`
-      : "Marketplace: not sold lately";
+const line = (found) => {
+  if (!found) return "";
+  if (!found.offerCount && !found.averagePrice) return "Marketplace: not sold lately";
+  const offers = `${found.offerCount} for sale${found.lowestCurrentPrice ? `, lowest ${found.lowestCurrentPrice}` : ""}`;
+  return found.averagePrice ? `Marketplace: ${found.averagePrice} on average\n${offers}` : `Marketplace: ${offers}`;
+};
 
 ext.packets.intercept("in", "MarketplaceItemStats", (message) => {
   const key = keyOf(message.values.furniCategoryId, message.values.furniTypeId);
@@ -48,6 +49,7 @@ const lookup = (category, typeId) => {
 const show = (view, text) => {
   const list = view._infostandElementList;
   if (!list) return;
+  stand = view;
   let [spacer, field] = [list.getListItemByName("market_spacer"), list.getListItemByName("market_text")];
   if (!field) {
     if (!text) return;
@@ -62,6 +64,15 @@ const show = (view, text) => {
   field.height = text ? field.textHeight + 5 : 0;
   view.updateWindow();
 };
+
+ext.own(() => {
+  const list = stand?._infostandElementList;
+  for (const name of ["market_text", "market_spacer"]) {
+    const item = list?.getListItemByName(name);
+    if (item) list.removeListItem(item)?.dispose?.();
+  }
+  stand?.updateWindow();
+});
 
 ext.wrap("InfoStandFurniView", "update", function (next, data, ...args) {
   const result = next(data, ...args);

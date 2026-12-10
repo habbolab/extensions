@@ -5,7 +5,7 @@ let known = false;
 
 ext.packets.intercept("in", "FriendListFragment", (message) => {
   for (const friend of message.values.friendFragment ?? []) friends.add(friend.id);
-  known = true;
+  if (message.values.fragmentNo >= message.values.totalFragments - 1) known = true;
 });
 ext.packets.intercept("in", "FriendListUpdate", (message) => {
   for (const id of message.values.removedFriendIds ?? []) friends.delete(id);
@@ -18,8 +18,8 @@ ext.on("disconnect", () => {
 
 ext.packets.intercept("in", "TradingOpen", (message) => {
   const me = ext.game.me?.id;
-  const starter = message.values.userID;
-  if (!state.on || !known || !me || starter === me || friends.has(starter)) return;
+  const starter = message.values?.userID;
+  if (!state.on || !known || !me || starter == null || starter === me || friends.has(starter)) return;
   message.block();
   ext.packets.send("CloseTrading");
   state.blocked++;

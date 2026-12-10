@@ -14,7 +14,16 @@ function entry(id) {
   }
   if (!existsSync(dir + "extension.json")) return null;
 
-  const meta = JSON.parse(readFileSync(dir + "extension.json", "utf8"));
+  let meta;
+  try {
+    meta = JSON.parse(readFileSync(dir + "extension.json", "utf8"));
+  } catch (error) {
+    problems.push(`${dir}extension.json is not valid JSON: ${error.message}`);
+    return null;
+  }
+  if (!meta.name) problems.push(`${dir}extension.json has no name`);
+  if (!meta.files?.length) problems.push(`${dir}extension.json lists no files`);
+  if (meta.icon && !/^https?:/.test(meta.icon) && !existsSync(dir + meta.icon)) problems.push(`${dir}${meta.icon} is missing`);
   for (const file of meta.files ?? []) {
     if (!existsSync(dir + file)) {
       problems.push(`${dir}${file} is missing`);
@@ -27,7 +36,7 @@ function entry(id) {
     }
   }
 
-  const icon = /^https?:/.test(meta.icon) ? meta.icon : dir + meta.icon;
+  const icon = !meta.icon ? undefined : /^https?:/.test(meta.icon) ? meta.icon : dir + meta.icon;
   const screenshots = (meta.screenshots ?? []).map((file) => {
     if (!existsSync(dir + file)) problems.push(`${dir}${file} is missing`);
     return dir + file;

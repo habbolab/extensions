@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const settings = ext.settings;
+const { settings } = ext;
 const Vector3d = oc.class("Vector3d");
 const MouseEvent = oc.class("RoomObjectMouseEvent");
 const TileEvent = oc.class("RoomObjectTileMouseEvent");
@@ -71,23 +71,29 @@ const follow = (handler, event, roomId, placing) => {
 
 for (const method of ["handleObjectMove", "handleObjectPlace"])
   ext.wrap("RoomObjectEventHandler", method, function (next, event, roomId) {
-    if (!follow(this, event, roomId, method === "handleObjectPlace")) next(event, roomId);
+    if (follow(this, event, roomId, method === "handleObjectPlace")) return;
+    moving = null;
+    restoreClicks();
+    next(event, roomId);
   });
 
 ext.wrap("RoomObjectEventHandler", "resetSelectedObjectData", function (next, roomId) {
+  moving = null;
   restoreClicks();
   return next(roomId);
 });
+ext.own(restoreClicks);
 
 ext.listen(globalThis, "keydown", (event) => {
   if (event.key.toLowerCase() !== "r" || event.ctrlKey || event.altKey || event.metaKey || !settings.on || !moving) return;
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "")) return;
   if (moving.handler.getSelectedObjectData(moving.roomId)?.id !== moving.selected.id) return void (moving = null);
   event.preventDefault();
+  event.stopPropagation();
   direction = direction === LEFT ? RIGHT : LEFT;
   const { handler, engine, roomId, selected, point, placing } = moving;
   put(handler, engine, roomId, selected, point, placing);
-});
+}, true);
 
 const toggle = () => {
   settings.on = !settings.on;

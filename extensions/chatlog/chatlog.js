@@ -1,12 +1,19 @@
 const ext = oc.extension();
+const MAX_LINES = 2000;
 const lines = [];
 const state = ext.state({ filter: "" });
 
 ext.game.on("message", ({ type, user, text }) => {
   lines.push({ time: new Date().toTimeString().slice(0, 8), type, name: user?.name ?? "?", text });
-  if (lines.length > 2000) lines.shift();
+  if (lines.length > MAX_LINES) lines.shift();
   view.refresh();
 });
+ext.game.on("roomEnter", ({ id }) => {
+  if (!lines.length) return;
+  lines.push({ time: new Date().toTimeString().slice(0, 8), type: "room", name: "", text: `Room ${id}` });
+  view.refresh();
+});
+const textOf = (line) => (line.type === "chat" ? line.text : `(${line.type}) ${line.text}`);
 
 const shown = () => {
   const filter = state.filter.trim().toLowerCase();
@@ -20,11 +27,14 @@ const view = ext.ui.window({ title: "Chat log", width: 460, watch: state }, (ui)
     follow: true,
     columns: [["time", "Time", 0.16], ["name", "Name", 0.22], ["text", "Text", 0.62]],
     rows: shown,
-    format: (line, column) => (column === "text" && line.type !== "chat" ? `(${line.type}) ${line.text}` : line[column]),
+    format: (line, column) => (column === "text" ? textOf(line) : line[column]),
   }),
   ui.row(
-    ui.button("Copy", () => navigator.clipboard?.writeText(shown().map((line) => `${line.time} ${line.name}: ${line.text}`).join("\n"))),
-    ui.button("Clear", () => (lines.length = 0), { red: true }),
+    ui.button("Copy", () => navigator.clipboard?.writeText(shown().map((line) => `${line.time} ${line.name ? `${line.name}: ` : ""}${textOf(line)}`).join("\n"))),
+    ui.button("Clear", () => {
+      lines.length = 0;
+      view.refresh();
+    }, { red: true }),
   ),
 ]);
 

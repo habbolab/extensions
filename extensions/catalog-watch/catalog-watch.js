@@ -1,32 +1,54 @@
 const ext = oc.extension();
 const MODE = "NORMAL";
 const MAX_PAGES = 8;
+const READ_EVERY = 900;
 const hotel = () => String(oc.session?.server ?? "hotel");
-for (const name of Object.keys(ext.storage.all())) if (name.startsWith("index:") || name === "reports") ext.storage.remove(name);
+const pause = (ms) => new Promise((done) => ext.setTimeout(done, ms));
 const state = ext.state({ reports: ext.storage.get("history", []), shown: 0, busy: "" });
+const FORMAT = 2;
 const asking = new Set();
+const playerWants = new Set();
+let ownRequest = null;
 let indexWanted = false;
 
-const flatten = (node, path = [], out = new Map()) => {
-  if (node.pageId > 0) out.set(node.pageId, { name: node.pageName, caption: node.localization, visible: node.visible, path: path.join(" / "), offers: [...node.offerIds].sort((a, b) => a - b) });
-  const here = node.pageId > 0 ? [...path, node.localization || node.pageName] : path;
-  for (const child of node.children ?? []) flatten(child, here, out);
+const flatten = (node, parent = 0, out = new Map()) => {
+  if (node.pageId > 0) out.set(node.pageId, { caption: node.localization || node.pageName, visible: Boolean(node.visible), parent, offers: [...node.offerIds].sort((a, b) => a - b) });
+  for (const child of node.children ?? []) flatten(child, node.pageId > 0 ? node.pageId : parent, out);
   return out;
 };
+const pathOf = (pages, id) => {
+  const names = [];
+  for (let at = pages.get(id)?.parent; at && names.length < 32; at = pages.get(at)?.parent) names.unshift(pages.get(at)?.caption ?? "");
+  return names.filter(Boolean).join(" / ");
+};
 
+const packOffers = (ids) => ids.map((id, at) => (id - (ids[at - 1] ?? 0)).toString(36)).join(",");
+const unpackOffers = (text) => {
+  let last = 0;
+  return text ? text.split(",").map((step) => (last += parseInt(step, 36))) : [];
+};
+const pack = (pages) => [...pages].map(([id, page]) => [id, page.caption, page.visible ? 1 : 0, page.parent, packOffers(page.offers)]);
+const unpack = (rows) => new Map(rows.map(([id, caption, visible, parent, offers]) => [id, { caption, visible: visible === 1, parent, offers: unpackOffers(offers) }]));
+
+const POINTS = { 0: "duckets", 5: "diamonds" };
 const furniName = (offer) => {
   const product = offer.products?.[0];
   const data = ext.game.engine?.sessionDataManager;
-  const item = product && data ? data.getFloorItemData?.(product.furniClassId) ?? data.getWallItemData?.(product.furniClassId) : null;
+  const item = !product || !data ? null : product.productType === "i" ? data.getWallItemData?.(product.furniClassId) : product.productType === "s" ? data.getFloorItemData?.(product.furniClassId) : null;
   return item?.localizedName || offer.localizationId;
 };
-const price = (offer) => [offer.priceInCredits && `${offer.priceInCredits} credits`, offer.priceInActivityPoints && `${offer.priceInActivityPoints} ${offer.activityPointType === 5 ? "diamonds" : "duckets"}`].filter(Boolean).join(" + ") || "free";
+const price = (offer) => [offer.priceInCredits && `${offer.priceInCredits} credits`, offer.priceInActivityPoints && `${offer.priceInActivityPoints} ${POINTS[offer.activityPointType] ?? "points"}`].filter(Boolean).join(" + ") || "free";
 
 const fetchPage = async (pageId) => {
   asking.add(pageId);
   try {
     const reply = ext.packets.waitFor("in", "CatalogPage", { timeout: 8000, where: (message) => message.values.pageId === pageId });
-    ext.packets.send("GetCatalogPage", pageId, -1, MODE);
+    ownRequest = pageId;
+    try {
+      ext.packets.send("GetCatalogPage", pageId, -1, MODE);
+    } finally {
+      ownRequest = null;
+    }
     return (await reply).values;
   } finally {
     ext.setTimeout(() => asking.delete(pageId), 500);
@@ -38,17 +60,17 @@ const compare = async (before, after) => {
   for (const [id, page] of after) {
     const old = before.get(id);
     if (!old) {
-      changes.push({ kind: "New page", page: page.caption || page.name, detail: page.path, id });
+      changes.push({ kind: "New page", page: page.caption, detail: pathOf(after, id), id });
       continue;
     }
     if (old.caption !== page.caption) changes.push({ kind: "Renamed", page: page.caption, detail: `was ${old.caption}`, id });
-    if (old.visible !== page.visible) changes.push({ kind: page.visible ? "Shown" : "Hidden", page: page.caption, detail: page.path, id });
+    if (old.visible !== page.visible) changes.push({ kind: page.visible ? "Shown" : "Hidden", page: page.caption, detail: pathOf(after, id), id });
     const added = page.offers.filter((offer) => !old.offers.includes(offer));
     const removed = old.offers.filter((offer) => !page.offers.includes(offer));
     if (added.length) changes.push({ kind: "New offers", page: page.caption, detail: `${added.length} new`, id, added });
     if (removed.length) changes.push({ kind: "Removed offers", page: page.caption, detail: `${removed.length} gone`, id });
   }
-  for (const [id, page] of before) if (!after.has(id)) changes.push({ kind: "Removed page", page: page.caption || page.name, detail: page.path, id });
+  for (const [id, page] of before) if (!after.has(id)) changes.push({ kind: "Removed page", page: page.caption, detail: pathOf(before, id), id });
   const detailed = changes.filter((change) => change.added || change.kind === "New page").slice(0, MAX_PAGES);
   for (const change of detailed) {
     state.busy = `Reading ${change.page}`;
@@ -57,21 +79,24 @@ const compare = async (before, after) => {
       const offers = (page.offers ?? []).filter((offer) => !change.added || change.added.includes(offer.offerId));
       change.items = offers.map((offer) => `${furniName(offer)} (${price(offer)})`);
     } catch {}
-    await new Promise((done) => setTimeout(done, 900));
+    await pause(READ_EVERY);
   }
   return changes;
 };
 
 const key = () => `catalog:${hotel()}`;
-const baseline = () => ext.storage.get(key(), null);
+const baseline = () => {
+  const saved = ext.storage.get(key(), null);
+  return saved?.format === FORMAT && Array.isArray(saved.pages) ? saved : null;
+};
 
 const handle = async (root) => {
   const after = flatten(root);
   const saved = baseline();
-  ext.storage.set(key(), { time: new Date().toISOString(), pages: [...after] });
+  ext.storage.set(key(), { format: FORMAT, time: new Date().toISOString(), pages: pack(after) });
   state.busy = "";
   if (!saved) return view.refresh();
-  const changes = await compare(new Map(saved.pages), after);
+  const changes = await compare(unpack(saved.pages), after);
   state.busy = "";
   if (!changes.length || changes.length > after.size / 2) return view.refresh();
   const report = { time: new Date().toISOString(), hotel: hotel(), changes };
@@ -95,8 +120,14 @@ const check = () => {
   }, 15000);
 };
 
+ext.packets.intercept("out", "GetCatalogPage", (message) => {
+  const pageId = message.args?.[0];
+  if (pageId !== ownRequest) playerWants.add(pageId);
+});
 ext.packets.intercept("in", "CatalogPage", (message) => {
-  if (asking.has(message.values.pageId)) message.block();
+  const pageId = message.values.pageId;
+  if (playerWants.delete(pageId)) return;
+  if (asking.has(pageId)) message.block();
 });
 ext.packets.intercept("in", "CatalogIndex", (message) => {
   if (message.values.catalogType !== MODE || !message.values.root) return;

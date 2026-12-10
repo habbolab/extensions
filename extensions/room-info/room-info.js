@@ -5,10 +5,11 @@ const TRADES = { 0: "Not allowed", 1: "With rights only", 2: "Allowed" };
 const WHO = { 0: "Owner only", 1: "Users with rights", 2: "Everyone", 4: "Group admins", 5: "Group admins and rights" };
 const FLOOD = { 0: "Strict", 1: "Normal", 2: "Loose" };
 const RIGHTS = { 0: "None", 1: "Rights", 2: "Group rights", 3: "Group admin", 4: "Owner", 5: "Moderator" };
+const WIRED = /^(?:wf_|test_)(?:proto_|ltdproto_|test_)?(?:trg|cnd|act|slc|xtra|var)(?:_|$)/;
 const LABEL = 96;
 const guests = new Map();
 const categories = new Map();
-let room = {};
+let known = {};
 let asked = null;
 
 const current = () => ext.game.room;
@@ -22,26 +23,27 @@ ext.packets.intercept("in", "UserFlatCats", (message) => {
   for (const node of message.values.nodes ?? []) categories.set(node.nodeId, node.visibleName ?? node.nodeName);
 });
 ext.packets.intercept("in", "RoomReady", (message) => {
-  room = { id: message.values.roomId, model: message.values.roomType };
+  known = { id: message.values.roomId, model: message.values.roomType };
+  if (!categories.size) ext.packets.send("GetUserFlatCats");
 });
 ext.packets.intercept("in", "RoomProperty", (message) => {
   const { floorType, wallType, landscapeType } = message.values;
-  Object.assign(room, floorType ? { floor: floorType } : {}, wallType ? { wall: wallType } : {}, landscapeType ? { landscape: landscapeType } : {});
+  Object.assign(known, floorType ? { floor: floorType } : {}, wallType ? { wall: wallType } : {}, landscapeType ? { landscape: landscapeType } : {});
 });
 ext.packets.intercept("in", "FloorHeightMap", (message) => {
   const tiles = String(message.values.text ?? "").split(/\r\n?|\n/).join("").replace(/x/gi, "").length;
-  Object.assign(room, { width: message.values.width, height: message.values.height, tiles });
+  Object.assign(known, { width: message.values.width, height: message.values.height, tiles });
 });
 ext.packets.intercept("in", "RoomVisualizationSettings", (message) => {
   const { wallsHidden, wallThicknessMultiplier, floorThicknessMultiplier } = message.values;
-  Object.assign(room, { wallsHidden, walls: wallThicknessMultiplier, floors: floorThicknessMultiplier });
+  Object.assign(known, { wallsHidden, walls: wallThicknessMultiplier, floors: floorThicknessMultiplier });
 });
-ext.packets.intercept("in", "RoomRating", (message) => Object.assign(room, { rating: message.values.rating }));
+ext.packets.intercept("in", "RoomRating", (message) => Object.assign(known, { rating: message.values.rating }));
 ext.packets.intercept("in", "RoomEvent", (message) => {
   const data = message.values.data;
-  room.event = data && data.adId >= 0 && data.eventName ? { name: data.eventName, description: data.eventDescription, by: data.ownerAvatarName, ends: data.expirationDate } : null;
+  known.event = data && data.adId >= 0 && data.eventName ? { name: data.eventName, by: data.ownerAvatarName, ends: data.expirationDate } : null;
 });
-ext.packets.intercept("in", "RoomEventCancel", () => (room.event = null));
+ext.packets.intercept("in", "RoomEventCancel", () => (known.event = null));
 ext.packets.intercept("in", "GetGuestRoomResult", (message) => {
   const { data, staffPick, roomModerationSettings: moderation, chatSettings } = message.values;
   if (!data?.flatId) return;
@@ -73,11 +75,15 @@ const ask = () => {
   asked = id;
   ext.packets.send("GetGuestRoom", id, false, false);
 };
-ext.game.on("roomEnter", () => (asked = null));
+ext.game.on("roomEnter", () => {
+  asked = null;
+  state.picked = null;
+});
 
 const facts = () => {
   const here = current();
   const data = guest();
+  const room = here && known.id === here.id ? known : {};
   const furni = here?.furni ?? [];
   return {
     name: data?.name ?? (here ? `Room ${here.id}` : "Go into a room first."),
@@ -87,7 +93,7 @@ const facts = () => {
     description: or(data?.description, "No description"),
     tags: data?.tags.length ? data.tags.join(", ") : "No tags",
     group: or(data?.group, "No group"),
-    event: room.event ? `${room.event.name}, by ${room.event.by}, until ${room.event.ends.toTimeString().slice(0, 5)}` : "No event",
+    event: room.event ? [room.event.name, room.event.by && `by ${room.event.by}`, room.event.ends instanceof Date && `until ${room.event.ends.toTimeString().slice(0, 5)}`].filter(Boolean).join(", ") : "No event",
     door: or(DOORS[data?.door]),
     users: data ? `${people("user").length} here, room for ${data.max}` : `${people("user").length} here`,
     trade: or(TRADES[data?.trade]),
@@ -99,7 +105,7 @@ const facts = () => {
     look: [room.floor && `floor ${room.floor}`, room.wall && `wall ${room.wall}`, room.landscape && `landscape ${room.landscape}`].filter(Boolean).join(", ") || "Not known",
     walls: room.walls ? (room.wallsHidden ? "Hidden" : "Shown") : "Not known",
     thickness: room.walls ? `Walls ${room.walls}x, floor ${room.floors}x` : "Not known",
-    furni: `${furni.length} on the floor, ${here?.wallItems.length ?? 0} on the walls, ${furni.filter((item) => item.className.startsWith("wf_")).length} wired`,
+    furni: `${furni.length} on the floor, ${here?.wallItems.length ?? 0} on the walls, ${furni.filter((item) => WIRED.test(item.className ?? "")).length} wired`,
     present: `${count(people("user").length, "user")}, ${count(people("pet").length, "pet")}, ${count(people("bot").length, "bot")}`,
     mute: or(WHO[data?.mute]),
     kick: or(WHO[data?.kick]),
@@ -181,7 +187,7 @@ const view = ext.ui.window({ title: "Room info", width: 460, watch: state, refre
           ], { width: 132 }),
         ),
         ui.row(
-          ui.input(null, state.ref("message")),
+          ui.input("Message", state.ref("message")),
           ui.button("Whisper", () => {
             const user = picked();
             if (!user || !state.message.trim()) return;

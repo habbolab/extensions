@@ -1,9 +1,10 @@
 const ext = oc.extension();
 const state = ext.state({ outfits: [], picked: -1, name: "" }, { persist: "outfits" });
+state.outfits = (Array.isArray(state.outfits) ? state.outfits : []).filter((outfit) => typeof outfit?.figure == "string" && outfit.figure);
 
 const current = () => state.outfits[state.picked] ?? null;
 
-const view = ext.ui.window({ title: "Outfits", width: 400, watch: state }, (ui) => [
+const view = ext.ui.window({ title: "Outfits", width: 400, watch: state, onOpen: () => (state.picked = -1) }, (ui) => [
   ui.row(
     ui.card([
       ui.card(ui.avatar(() => current()?.figure ?? ext.game.me?.figure ?? "", { height: 110 }), { padding: 24, edge: "0xffffffff" }),

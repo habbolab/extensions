@@ -1,11 +1,11 @@
 const ext = oc.extension();
 const KINDS = [
-  ["trg", "trigger", "Triggers"],
-  ["cnd", "condition", "Conditions"],
-  ["act", "effect", "Effects"],
-  ["slc", "selector", "Selectors"],
-  ["xtra", "add-on", "Add-ons"],
-  ["var", "variable", "Variables"],
+  ["trg", "Trigger", "triggers"],
+  ["cnd", "Condition", "conditions"],
+  ["act", "Effect", "effects"],
+  ["slc", "Selector", "selectors"],
+  ["xtra", "Add-on", "add-ons"],
+  ["var", "Variable", "variables"],
 ];
 const BOX = /^(?:wf_|test_)(?:proto_|ltdproto_|test_)?(trg|cnd|act|slc|xtra|var)(?:_|$)/;
 const state = ext.state({ picked: null });
@@ -28,8 +28,11 @@ const stacks = () => {
   for (const stack of found.values()) stack.items.sort((a, b) => a.z - b.z);
   return [...found.values()].sort((a, b) => a.y - b.y || a.x - b.x);
 };
-const count = (stack, kind) => stack.items.filter((item) => item.kind === kind).length;
-const summary = (stack) => KINDS.map(([, kind, title]) => [count(stack, kind), title.toLowerCase()]).filter(([amount]) => amount).map(([amount, title]) => `${amount} ${amount === 1 ? title.replace(/s$/, "") : title}`).join(", ");
+const summary = (stack) =>
+  KINDS.map(([, kind, many]) => [stack.items.filter((item) => item.kind === kind).length, kind.toLowerCase(), many])
+    .filter(([amount]) => amount)
+    .map(([amount, one, many]) => `${amount} ${amount === 1 ? one : many}`)
+    .join(", ");
 const picked = () => stacks().find((stack) => stack.key === state.picked) ?? stacks()[0] ?? null;
 
 const view = ext.ui.window({ title: "Wired overview", width: 520, watch: state, refresh: 2000 }, (ui) => [
@@ -53,7 +56,10 @@ const view = ext.ui.window({ title: "Wired overview", width: 520, watch: state, 
     format: (item, column) => (column === "kind" ? item.kind : column === "name" ? item.name || item.className : Number(item.z).toFixed(2)),
   }),
   ui.row(
-    ui.text(() => (picked() ? `Tile ${picked().x}, ${picked().y}` : "Pick a stack")),
+    ui.text(() => {
+      const stack = picked();
+      return stack ? `Tile ${stack.x}, ${stack.y}` : "Pick a stack";
+    }),
     ui.button("Walk there", () => {
       const stack = picked();
       if (stack) ext.game.walk(stack.x, stack.y);
