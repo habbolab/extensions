@@ -9,6 +9,6 @@ Make rules of the form: when this happens, send that.
 
 In **Then**, `$1`, `$2` and so on stand for the values of the packet that set the rule off, in order, and `$name` for a field by its name, like `$text` or `$data.userName`. A rule `in:Whisper` with Then `{out:Chat}{s:"heard: $2"}{i:0}{i:-1}` repeats each whisper out loud.
 
-A rule runs at most four times a second, and packets sent by a rule do not set off rules again. Keys work while the game has focus, so pick combinations you do not type in chat.
+A rule runs at most four times a second. Packets a rule sends, and your own chat coming back from the hotel, do not set off rules. Keys work while the game has focus, so pick combinations you do not type in chat.
 
 Open it with `:triggers` or from the settings menu.

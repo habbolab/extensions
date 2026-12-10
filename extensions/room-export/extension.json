@@ -2,7 +2,7 @@
  "name": "Room export",
  "description": "Lists every furni and user in the room, and copies them as JSON. Open with :export.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "icon": "icon.png",
  "color": "#418db0",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-export",
@@ -11,5 +11,8 @@
  ],
  "files": [
   "room-export.js"
+ ],
+ "screenshots": [
+  "screenshot.png"
  ]
 }

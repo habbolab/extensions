@@ -14,14 +14,17 @@
    "reviewed": true,
    "icon": "extensions/chatlog/icon.png",
    "color": "#e2b21c",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/chatlog"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/chatlog",
+   "screenshots": [
+    "extensions/chatlog/screenshot.png"
+   ]
   },
   {
    "id": "auto-greet",
    "name": "Auto greet",
    "description": "Says hello to everyone who walks into the room. Turn it on under Settings.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "game",
     "send"
@@ -37,7 +40,7 @@
    "name": "Room export",
    "description": "Lists every furni and user in the room, and copies them as JSON. Open with :export.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "game"
    ],
@@ -45,7 +48,10 @@
    "reviewed": true,
    "icon": "extensions/room-export/icon.png",
    "color": "#418db0",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-export"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-export",
+   "screenshots": [
+    "extensions/room-export/screenshot.png"
+   ]
   },
   {
    "id": "no-typing",
@@ -67,7 +73,7 @@
    "name": "Mod tools",
    "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. Open with :mod.",
    "author": "habbolab",
-   "version": "2.1.0",
+   "version": "2.1.1",
    "uses": [
     "packets",
     "send",
@@ -83,9 +89,9 @@
   {
    "id": "room-info",
    "name": "Room info",
-   "description": "Everyone in the room with their look and where they stand. Whisper to someone or walk to them. Open with :roominfo.",
+   "description": "Everything about the room you are in: owner, settings, event, layout, furni and moderation, and everyone in it. Open with :roominfo.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "uses": [
     "game",
     "send"
@@ -94,14 +100,17 @@
    "reviewed": true,
    "icon": "extensions/room-info/icon.png",
    "color": "#2c9c8f",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-info"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-info",
+   "screenshots": [
+    "extensions/room-info/screenshot.png"
+   ]
   },
   {
    "id": "outfits",
    "name": "Outfits",
    "description": "Save the looks you like and put one on with a click. Open with :outfits.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "send",
     "game",
@@ -111,14 +120,17 @@
    "reviewed": true,
    "icon": "extensions/outfits/icon.png",
    "color": "#d0699c",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/outfits"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/outfits",
+   "screenshots": [
+    "extensions/outfits/screenshot.png"
+   ]
   },
   {
    "id": "furni-finder",
    "name": "Furni finder",
    "description": "Search the furni in the room by name and walk to it. Open with :find.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "game",
     "send"
@@ -127,14 +139,17 @@
    "reviewed": true,
    "icon": "extensions/furni-finder/icon.png",
    "color": "#e0862a",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/furni-finder"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/furni-finder",
+   "screenshots": [
+    "extensions/furni-finder/screenshot.png"
+   ]
   },
   {
    "id": "catalog-watch",
    "name": "Catalog watch",
    "description": "When the hotel updates its catalog, shows what changed: new and removed pages, and new and removed offers with their prices. Open with :catalog.",
    "author": "habbolab",
-   "version": "1.0.2",
+   "version": "1.0.4",
    "uses": [
     "packets",
     "send",
@@ -155,7 +170,7 @@
    "name": "Wired overview",
    "description": "Every wired stack in the room in one list, with what is in each stack. Open with :wired.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.2",
    "uses": [
     "game"
    ],
@@ -163,7 +178,10 @@
    "reviewed": true,
    "icon": "extensions/wired-overview/icon.png",
    "color": "#1d5a75",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/wired-overview"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/wired-overview",
+   "screenshots": [
+    "extensions/wired-overview/screenshot.png"
+   ]
   },
   {
    "id": "trade-blocker",
@@ -188,7 +206,7 @@
    "name": "Market average",
    "description": "Shows the marketplace price of a furni when you click it in a room.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "uses": [
     "packets",
     "send"
@@ -213,14 +231,17 @@
    "reviewed": true,
    "icon": "extensions/plant-care/icon.png",
    "color": "#2c9c8f",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/plant-care"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/plant-care",
+   "screenshots": [
+    "extensions/plant-care/screenshot.png"
+   ]
   },
   {
    "id": "packet-triggers",
    "name": "Packet triggers",
    "description": "When a packet arrives, is sent, or a key is pressed, send a packet of your own. Open with :triggers.",
    "author": "habbolab",
-   "version": "1.1.1",
+   "version": "1.1.2",
    "uses": [
     "packets",
     "send",

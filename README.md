@@ -1,27 +1,31 @@
 # extensions
 
 The extension store of [openclient](https://github.com/habbolab/openclient). In the game, open the settings menu,
-choose openclient and go to the Store tab (or type `:store` in a room). The store reads
-`https://habbolab.github.io/extensions/index.json`.
+choose openclient and go to the Store tab, or type :store in a room.
 
-| Extension | What it shows |
+| Extension | What it does |
 |---|---|
-| [chatlog](extensions/chatlog) | game events and a window with a filter and a table |
-| [auto-greet](extensions/auto-greet) | settings from `extension.json`, timers, sending chat |
-| [room-export](extensions/room-export) | reading the room's furni and users |
-| [no-typing](extensions/no-typing) | blocking outgoing packets, in one line |
-| [room-info](extensions/room-info) | a window in the client's own style: a table, an avatar, whispering and walking |
-| [outfits](extensions/outfits) | state that is saved in the browser, avatar previews, changing your look |
-| [furni-finder](extensions/furni-finder) | searching the room's furni, a toggle that changes a table |
-| [catalog-watch](extensions/catalog-watch) | reacting to a message, asking the hotel and hiding the answer from the client, comparing with saved data |
-| [mod-tools](extensions/mod-tools) | changing what the client believes, and injecting a message |
+| [Chat log](extensions/chatlog) | Keeps every line said in the room in a window you can scroll and copy. |
+| [Auto greet](extensions/auto-greet) | Says hello to everyone who walks into the room. Turn it on under Settings. |
+| [Room export](extensions/room-export) | Lists every furni and user in the room, and copies them as JSON. |
+| [No typing bubble](extensions/no-typing) | Others no longer see the typing bubble above you while you write. |
+| [Mod tools](extensions/mod-tools) | The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. |
+| [Room info](extensions/room-info) | Everything about the room you are in: owner, settings, event, layout, furni and moderation, and everyone in it. |
+| [Outfits](extensions/outfits) | Save the looks you like and put one on with a click. |
+| [Furni finder](extensions/furni-finder) | Search the furni in the room by name and walk to it. |
+| [Catalog watch](extensions/catalog-watch) | When the hotel updates its catalog, shows what changed: new and removed pages, and new and removed offers with their prices. |
+| [Wired overview](extensions/wired-overview) | Every wired stack in the room in one list, with what is in each stack. |
+| [Trade blocker](extensions/trade-blocker) | Refuses trades from people who are not your friend. |
+| [Market average](extensions/market-average) | Shows the marketplace price of a furni when you click it in a room. |
+| [Plant care](extensions/plant-care) | Treats all monster plants in the room in one go. |
+| [Packet triggers](extensions/packet-triggers) | When a packet arrives, is sent, or a key is pressed, send a packet of your own. |
 
 [The extension guide](https://github.com/habbolab/openclient/blob/main/docs/extensions.md) describes the API.
 
 ## Adding an extension
 
 To add one to this repository, make a folder under `extensions/` with its `extension.json`, `README.md`, `icon.png` and
-scripts, then run `node build.mjs` to write `index.json`. `node build.mjs --check` runs on every push and pull request.
+scripts, then run `node build.mjs` to write `index.json`. `node build.mjs --check` and the tests in `test/` (`node --test`) run on every push and pull request.
 
 For an extension that lives elsewhere, open a pull request that adds an entry to `index.json`:
 
@@ -47,11 +51,12 @@ or its github.com address), or the https address of a folder with an `extension.
 `packets` (reads or changes packets), `send` (sends messages), `game` (reads the room), `storage` (keeps data).
 
 An extension's folder holds an `extension.json` (`name`, `description`, `author`, `version`, `icon`, `color`,
-`homepage`, `uses`, `settings` and `files`, the scripts in the order they run), an `icon.png` of 64 by 64 and a
-`README.md`, which the openclient window shows on the extension's page. `icon` in `index.json` is shown in the store.
+`homepage`, `uses`, `settings`, `screenshots` and `files`, the scripts in the order they run), an `icon.png` of at
+most 64 by 64 (transparent edges are trimmed) and a `README.md`, which the openclient window shows on the extension's
+page with its screenshots on top. `icon` in `index.json` is shown in the store.
 
 An extension can do anything the client can, with the account that is logged in. An entry is `"reviewed": true` once
-its code at `commit` has been read; a new version is a new `commit`. Without `commit` the store installs the latest
-version, and the player is warned first.
+its code has been read; the store asks the player to confirm before it installs one that is not. With `commit` the
+store installs that exact version, and a new version is a new `commit`; without it, the latest.
 
 Anyone can also add an extension without the store: paste its GitHub link under Add from a link in the Extensions tab.

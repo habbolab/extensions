@@ -45,8 +45,9 @@ const fire = (rule, message = null) => {
   }, Math.max(0, Number(rule.delay) || 0));
 };
 
+const mine = (message) => message.direction === "in" && /^(Chat|Shout|Whisper)$/.test(message.name) && message.values?.userId === ext.game.me?.index;
 ext.packets.intercept("*", "*", (message) => {
-  if (own) return;
+  if (own || mine(message)) return;
   for (const rule of state.rules) {
     if (!rule.on) continue;
     const when = parseWhen(rule.when);

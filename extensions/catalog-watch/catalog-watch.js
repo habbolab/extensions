@@ -2,7 +2,8 @@ const ext = oc.extension();
 const MODE = "NORMAL";
 const MAX_PAGES = 8;
 const hotel = () => String(oc.session?.server ?? "hotel");
-const state = ext.state({ reports: ext.storage.get("reports", []), shown: 0, busy: "" });
+for (const name of Object.keys(ext.storage.all())) if (name.startsWith("index:") || name === "reports") ext.storage.remove(name);
+const state = ext.state({ reports: ext.storage.get("history", []), shown: 0, busy: "" });
 const asking = new Set();
 let indexWanted = false;
 
@@ -61,21 +62,21 @@ const compare = async (before, after) => {
   return changes;
 };
 
+const key = () => `catalog:${hotel()}`;
+const baseline = () => ext.storage.get(key(), null);
+
 const handle = async (root) => {
   const after = flatten(root);
-  const key = `index:${hotel()}`;
-  const saved = ext.storage.get(key, null);
-  ext.storage.set(key, [...after]);
-  if (!saved) {
-    ext.ui.toast(`Catalog saved: ${after.size} pages. Changes show from the next update.`);
-    return;
-  }
-  const changes = await compare(new Map(saved), after);
+  const saved = baseline();
+  ext.storage.set(key(), { time: new Date().toISOString(), pages: [...after] });
   state.busy = "";
-  if (!changes.length) return;
+  if (!saved) return view.refresh();
+  const changes = await compare(new Map(saved.pages), after);
+  state.busy = "";
+  if (!changes.length || changes.length > after.size / 2) return view.refresh();
   const report = { time: new Date().toISOString(), hotel: hotel(), changes };
   state.reports = [report, ...state.reports].slice(0, 20);
-  ext.storage.set("reports", state.reports);
+  ext.storage.set("history", state.reports);
   state.shown = 0;
   const pages = changes.filter((change) => change.kind === "New page").length;
   const offers = changes.reduce((sum, change) => sum + (change.added?.length ?? 0), 0);
@@ -87,6 +88,11 @@ const check = () => {
   indexWanted = true;
   state.busy = "Asking for the catalog";
   ext.packets.send("GetCatalogIndex", MODE);
+  ext.setTimeout(() => {
+    if (!indexWanted) return;
+    indexWanted = false;
+    state.busy = "The hotel did not answer. Try again in a moment.";
+  }, 15000);
 };
 
 ext.packets.intercept("in", "CatalogPage", (message) => {
@@ -105,6 +111,11 @@ ext.packets.intercept("in", "CatalogIndex", (message) => {
   });
 });
 ext.packets.intercept("in", "CatalogPublished", () => ext.setTimeout(check, 4000 + Math.random() * 4000));
+const first = () => {
+  if (!baseline()) check();
+};
+ext.game.on("login", () => ext.setTimeout(first, 5000));
+if (oc.session && ext.game.ready) ext.setTimeout(first, 2000);
 
 const current = () => state.reports[state.shown] ?? null;
 const rows = () => (current()?.changes ?? []).flatMap((change) => [change, ...(change.items ?? []).map((item) => ({ kind: "", page: "", detail: item }))]);
@@ -114,17 +125,17 @@ const view = ext.ui.window({ title: "Catalog watch", width: 560, watch: state },
     ui.select(null, state.ref("shown"), () => state.reports.map((report, at) => [at, `${new Date(report.time).toLocaleString()}, ${report.changes.length} changes`])),
     ui.button("Check now", check, { width: 110 }),
   ),
-  ui.text(() => state.busy || (current() ? `${current().changes.length} changes on ${current().hotel}` : "No changes seen yet. The first check saves the catalog to compare with.")),
+  ui.text(() => state.busy || (current() ? `${current().changes.length} changes on ${current().hotel}` : baseline() ? `No changes since ${new Date(baseline().time).toLocaleString()}.` : "No catalog saved yet. It is saved after login.")),
   ui.table({
     height: 300,
-    columns: [["kind", "Change", 0.2], ["page", "Page", 0.3], ["detail", "Details", 0.5]],
+    columns: [["kind", "Change", 0.24], ["page", "Page", 0.26], ["detail", "Details", 0.5]],
     rows,
     key: (row, at) => `${state.shown}:${at}`,
   }),
   ui.row(
     ui.button("Copy", () => navigator.clipboard?.writeText(rows().map((row) => [row.kind, row.page, row.detail].filter(Boolean).join("  ")).join("\n"))),
     ui.button("Forget the saved catalog", () => {
-      ext.storage.remove(`index:${hotel()}`);
+      ext.storage.remove(key());
       state.busy = "Forgotten. The next check saves the catalog again.";
     }, { red: true }),
   ),

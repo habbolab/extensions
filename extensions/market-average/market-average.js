@@ -5,15 +5,25 @@ const waiting = new Map();
 const asked = new Map();
 let shown = null;
 
+const VARIABLES = [["antialias_type", "advanced", "String"], ["auto_size", "left", "String"], ["text_color", "0xffffff", "hex"], ["word_wrap", "true", "Boolean"]]
+  .map(([key, value, type]) => `<var key="${key}" value="${value}" type="${type}"/>`).join("");
+const SPACER = '<container width="170" height="1" params="16" style="0" name="market_spacer" background="true"/>';
+const TEXT = `<text width="170" height="13" params="16" style="0" name="market_text"><variables>${VARIABLES}</variables></text>`;
+
 const keyOf = (category, typeId) => `${category}:${typeId}`;
 const line = (found) =>
-  !found ? "" : found.offerCount || found.averagePrice ? `Marketplace: ${found.averagePrice} credits on average, ${found.offerCount} for sale${found.lowestCurrentPrice ? `, from ${found.lowestCurrentPrice}` : ""}.` : "Marketplace: not sold there lately.";
+  !found
+    ? ""
+    : found.offerCount || found.averagePrice
+      ? `Marketplace: ${found.averagePrice} on average\n${found.offerCount} for sale${found.lowestCurrentPrice ? `, lowest ${found.lowestCurrentPrice}` : ""}`
+      : "Marketplace: not sold lately";
 
 ext.packets.intercept("in", "MarketplaceItemStats", (message) => {
   const key = keyOf(message.values.furniCategoryId, message.values.furniTypeId);
   if (!waiting.has(key)) return;
   message.block();
-  stats.set(key, { ...message.values, time: Date.now() });
+  const { averagePrice, offerCount, lowestCurrentPrice } = message.values;
+  stats.set(key, { averagePrice, offerCount, lowestCurrentPrice, time: Date.now() });
   waiting.get(key)();
 });
 
@@ -35,13 +45,32 @@ const lookup = (category, typeId) => {
   return asked.get(key);
 };
 
+const show = (view, text) => {
+  const list = view._infostandElementList;
+  if (!list) return;
+  let [spacer, field] = [list.getListItemByName("market_spacer"), list.getListItemByName("market_text")];
+  if (!field) {
+    if (!text) return;
+    [spacer, field] = [ext.ui.build(SPACER), ext.ui.build(TEXT)];
+    const at = list.getListItemIndex(view._border?.findChildByName("furni_details_spacer"));
+    list.addListItemAt(field, at >= 0 ? at : list.numListItems);
+    list.addListItemAt(spacer, at >= 0 ? at : list.numListItems - 1);
+  }
+  spacer.color = view._border?.findChildByName("owner_spacer")?.color ?? 4281545523;
+  spacer.visible = field.visible = Boolean(text);
+  field.text = text;
+  field.height = text ? field.textHeight + 5 : 0;
+  view.updateWindow();
+};
+
 ext.wrap("InfoStandFurniView", "update", function (next, data, ...args) {
   const result = next(data, ...args);
   shown = data;
+  show(this, "");
   if (data?.tradeable && data.classId > 0 && !data.isNft) {
     const view = this;
     lookup(data.isWallItem ? 2 : 1, data.classId).then((found) => {
-      if (shown === data && found) view.description = `${data.description ?? ""}\n\n${line(found)}`;
+      if (shown === data && found) show(view, line(found));
     });
   }
   return result;

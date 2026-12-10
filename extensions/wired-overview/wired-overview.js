@@ -1,15 +1,19 @@
 const ext = oc.extension();
 const KINDS = [
-  ["wf_trg_", "trigger", "Triggers"],
-  ["wf_cnd_", "condition", "Conditions"],
-  ["wf_act_", "effect", "Effects"],
-  ["wf_slc_", "selector", "Selectors"],
-  ["wf_xtra_", "extra", "Extras"],
-  ["wf_var_", "variable", "Variables"],
+  ["trg", "trigger", "Triggers"],
+  ["cnd", "condition", "Conditions"],
+  ["act", "effect", "Effects"],
+  ["slc", "selector", "Selectors"],
+  ["xtra", "add-on", "Add-ons"],
+  ["var", "variable", "Variables"],
 ];
+const BOX = /^(?:wf_|test_)(?:proto_|ltdproto_|test_)?(trg|cnd|act|slc|xtra|var)(?:_|$)/;
 const state = ext.state({ picked: null });
 
-const kindOf = (item) => KINDS.find(([prefix]) => item.className.startsWith(prefix))?.[1] ?? (item.className.startsWith("wf_") ? "other" : null);
+const kindOf = (item) => {
+  const code = BOX.exec(item.className ?? "")?.[1];
+  return KINDS.find(([part]) => part === code)?.[1] ?? null;
+};
 const stacks = () => {
   const room = ext.game.room;
   if (!room) return [];
@@ -26,7 +30,7 @@ const stacks = () => {
 };
 const count = (stack, kind) => stack.items.filter((item) => item.kind === kind).length;
 const summary = (stack) => KINDS.map(([, kind, title]) => [count(stack, kind), title.toLowerCase()]).filter(([amount]) => amount).map(([amount, title]) => `${amount} ${amount === 1 ? title.replace(/s$/, "") : title}`).join(", ");
-const picked = () => stacks().find((stack) => stack.key === state.picked) ?? null;
+const picked = () => stacks().find((stack) => stack.key === state.picked) ?? stacks()[0] ?? null;
 
 const view = ext.ui.window({ title: "Wired overview", width: 520, watch: state, refresh: 2000 }, (ui) => [
   ui.text(() => {

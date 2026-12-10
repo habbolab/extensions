@@ -20,7 +20,7 @@ const view = ext.ui.window({ title: "Furni finder", width: 440, watch: state, re
   ui.row(ui.input(null, state.ref("search")), ui.toggle("Group by name", state.ref("grouped"), { width: 140 })),
   ui.table({
     height: 240,
-    columns: [["name", "Name", 0.52], ["where", "Where", 0.26], ["id", "Id", 0.22]],
+    columns: [["name", "Name", 0.62], ["where", "Where", 0.2], ["id", "Id", 0.18]],
     rows,
     key: (item) => (state.grouped ? `${item.name}:${item.count}` : `${item.id}:${item.x}:${item.y}`),
     format: (item, column) => {

@@ -3,30 +3,30 @@ const state = ext.state({ outfits: [], picked: -1, name: "" }, { persist: "outfi
 
 const current = () => state.outfits[state.picked] ?? null;
 
-const view = ext.ui.window({ title: "Outfits", width: 380, watch: state }, (ui) => [
+const view = ext.ui.window({ title: "Outfits", width: 400, watch: state }, (ui) => [
   ui.row(
+    ui.card([
+      ui.card(ui.avatar(() => current()?.figure ?? ext.game.me?.figure ?? "", { height: 110 }), { padding: 24, edge: "0xffffffff" }),
+      ui.text(() => current()?.name ?? "Your look now", { bold: true, align: "center" }),
+    ], { width: 132 }),
     ui.table({
-      height: 170,
+      height: 196,
       columns: [["name", "Outfit", 1]],
       rows: () => state.outfits,
       key: (outfit, index) => `${index}:${outfit.name}`,
       onSelect: (outfit) => (state.picked = state.outfits.indexOf(outfit)),
     }),
-    ui.column(
-      ui.avatar(() => current()?.figure ?? ext.game.me?.figure ?? "", { width: 64, height: 110 }),
-      ui.text(() => current()?.name ?? "Your look now", { bold: true, width: 100 }),
-    ),
   ),
   ui.row(
-    ui.button("Wear", () => {
-      const outfit = current();
-      if (outfit) ext.packets.send("UpdateFigureData", outfit.figure, outfit.gender);
-    }),
     ui.button("Remove", () => {
       if (!current()) return;
       state.outfits = state.outfits.filter((_, index) => index !== state.picked);
       state.picked = -1;
     }, { red: true }),
+    ui.button("Wear", () => {
+      const outfit = current();
+      if (outfit) ext.packets.send("UpdateFigureData", outfit.figure, outfit.gender);
+    }),
   ),
   ui.section(
     "Save what you wear now",
@@ -37,7 +37,7 @@ const view = ext.ui.window({ title: "Outfits", width: 380, watch: state }, (ui) 
         if (!me) return;
         state.outfits = [...state.outfits, { name: state.name.trim() || `Outfit ${state.outfits.length + 1}`, figure: me.figure, gender: me.gender }];
         state.name = "";
-      }, { width: 80 }),
+      }),
     ),
   ),
 ]);

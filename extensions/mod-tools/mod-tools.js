@@ -6,6 +6,7 @@ const { Packet } = oc;
 const rooms = new Map(Object.entries(ext.storage.get("rooms", {})));
 const visits = new Map(Object.entries(ext.storage.get("visits", {})));
 let own = null;
+let ownTop = null;
 
 const session = () => ext.game.engine?.sessionDataManager ?? null;
 const save = () => {
@@ -170,6 +171,7 @@ const raise = () => {
   const data = session();
   if (!data) return false;
   own ??= data._securityLevel;
+  ownTop ??= data._topSecurityLevel;
   data._securityLevel = Math.max(data._securityLevel, MODERATOR);
   data._topSecurityLevel = Math.max(data._topSecurityLevel, MODERATOR);
   ext.packets.inject("{in:ModeratorInit}{i:0}{i:0}{i:0}{b:true}{b:true}{b:true}{b:true}{b:true}{b:true}{b:true}{i:0}");
@@ -187,4 +189,5 @@ ext.own(() => {
   save();
   const data = session();
   if (data && own != null) data._securityLevel = own;
+  if (data && ownTop != null) data._topSecurityLevel = ownTop;
 });
