@@ -35,8 +35,9 @@ const cursorPoint = (engine, event, roomId) => {
   if (Object.getPrototypeOf(event ?? {}) !== MouseEvent?.prototype) return null;
   const canvas = engine.getRoomCanvas(roomId, engine._activeRoomActiveCanvas);
   const geometry = engine.getRoomGeometry(roomId);
-  if (!canvas || !geometry) return null;
-  const screen = { x: canvas._mouseLocation.x - canvas._canvasWidth / 2, y: canvas._mouseLocation.y - canvas._canvasHeight / 2 };
+  const mouse = canvas?._mouseLocation;
+  if (!mouse || !geometry) return null;
+  const screen = { x: mouse.x - canvas._canvasWidth / 2, y: mouse.y - canvas._canvasHeight / 2 };
   const floor = geometry.getPlanePosition(screen, new Vector3d(0, 0, 0), new Vector3d(1, 0, 0), new Vector3d(0, 1, 0));
   return floor ? [floor.x, floor.y, 0] : null;
 };

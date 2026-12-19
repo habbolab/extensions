@@ -1,7 +1,7 @@
 const ext = oc.extension();
 const PLANT = "16 ";
 const GAP = 700;
-const state = ext.state({ busy: "" });
+const state = ext.state({ busy: "", treating: false });
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const fit = (field, text) => {
@@ -10,18 +10,32 @@ const fit = (field, text) => {
 };
 const plants = () => (ext.game.room?.users ?? []).filter((user) => user.kind === "pet" && String(user.figure ?? "").startsWith(PLANT));
 
-const treatAll = async () => {
+const treat = async () => {
   const list = plants();
   const room = ext.game.room?.id;
-  if (!list.length) return (state.busy = "No monster plants in this room.");
+  if (!list.length) return "No monster plants in this room.";
+  let treated = 0;
   for (const [at, plant] of list.entries()) {
-    if (ext.game.room?.id !== room) return (state.busy = "Stopped: you left the room.");
+    if (ext.game.room?.id !== room) return `Stopped: you left the room after ${plural(treated, "plant")}.`;
     if (!plants().some((other) => other.id === plant.id)) continue;
     state.busy = `Treating ${at + 1} of ${list.length}: ${plant.name}`;
     ext.packets.send("RespectPet", plant.id);
+    treated++;
     await new Promise((done) => ext.setTimeout(done, GAP));
   }
-  state.busy = `Treated ${plural(list.length, "plant")}.`;
+  return `Treated ${plural(treated, "plant")}.`;
+};
+const treatAll = async () => {
+  if (state.treating) return;
+  state.treating = true;
+  try {
+    state.busy = await treat();
+  } catch (error) {
+    state.busy = "";
+    throw error;
+  } finally {
+    state.treating = false;
+  }
 };
 
 const win = ext.ui.layout("layouts/plant_care.xml", { command: ":plants", menu: true, center: true });
@@ -48,7 +62,7 @@ const refresh = () => {
   win.show("empty", !list.length)
     .text("count", list.length ? `${plural(list.length, "monster plant")} here` : "No monster plants here")
     .text("status", state.busy)
-    .enable("treat", list.length > 0 && !state.busy.startsWith("Treating"));
+    .enable("treat", list.length > 0 && !state.treating);
 };
 win.open = () => (show(), refresh(), win);
 win.click("treat", treatAll);

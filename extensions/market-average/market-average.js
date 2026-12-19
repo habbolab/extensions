@@ -1,5 +1,6 @@
 const ext = oc.extension();
 const KEEP = 15 * 60 * 1000;
+const SPACER_COLOR = 0xff333333;
 const stats = new Map();
 const asked = new Map();
 let shown = null;
@@ -47,7 +48,7 @@ const show = (view, text) => {
     list.addListItemAt(field, at >= 0 ? at : list.numListItems);
     list.addListItemAt(spacer, at >= 0 ? at : list.numListItems - 1);
   }
-  spacer.color = view._border?.findChildByName("owner_spacer")?.color ?? 4281545523;
+  spacer.color = view._border?.findChildByName("owner_spacer")?.color ?? SPACER_COLOR;
   spacer.visible = field.visible = Boolean(text);
   field.text = text;
   field.height = text ? field.textHeight + 5 : 0;

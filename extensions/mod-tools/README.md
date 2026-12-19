@@ -2,7 +2,9 @@
 
 Opens the client's own moderator tools.
 
-Everything is filled from what the client itself has seen. Moderator requests and actions never reach the hotel.
+Everything is filled from what the client itself has seen. Moderator requests and actions never reach the hotel. The
+moderator window can only send the requests answered here and a visit to a user's room; anything else it tries is
+kept in the client.
 
 ## What it fills in
 

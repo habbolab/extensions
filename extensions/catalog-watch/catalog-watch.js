@@ -6,10 +6,13 @@ const hotel = () => String(oc.session?.server ?? "hotel");
 const pause = (ms) => new Promise((done) => ext.setTimeout(done, ms));
 const state = ext.state({ reports: ext.storage.get("history", []), shown: 0, busy: "" });
 const FORMAT = 2;
+const REPLACED = 0.5;
+const HISTORY = 20;
 const asking = new Set();
 const playerWants = new Set();
 let ownRequest = null;
 let indexWanted = false;
+let handling = Promise.resolve();
 
 const flatten = (node, parent = 0, out = new Map()) => {
   if (node.pageId > 0) out.set(node.pageId, { caption: node.localization || node.pageName, visible: Boolean(node.visible), parent, offers: [...node.offerIds].sort((a, b) => a - b) });
@@ -55,7 +58,7 @@ const fetchPage = async (pageId) => {
   }
 };
 
-const compare = async (before, after) => {
+const diff = (before, after) => {
   const changes = [];
   for (const [id, page] of after) {
     const old = before.get(id);
@@ -71,6 +74,10 @@ const compare = async (before, after) => {
     if (removed.length) changes.push({ kind: "Removed offers", page: page.caption, detail: `${removed.length} gone`, id });
   }
   for (const [id, page] of before) if (!after.has(id)) changes.push({ kind: "Removed page", page: page.caption, detail: pathOf(before, id), id });
+  return changes;
+};
+
+const describe = async (changes) => {
   const detailed = changes.filter((change) => change.added || change.kind === "New page").slice(0, MAX_PAGES);
   for (const change of detailed) {
     state.busy = `Reading ${change.page}`;
@@ -78,31 +85,32 @@ const compare = async (before, after) => {
       const page = await fetchPage(change.id);
       const offers = (page.offers ?? []).filter((offer) => !change.added || change.added.includes(offer.offerId));
       change.items = offers.map((offer) => `${furniName(offer)} (${price(offer)})`);
-    } catch {}
+    } catch {
+      change.detail = `${change.detail}, not read`;
+    }
     await pause(READ_EVERY);
   }
-  return changes;
 };
 
-const key = () => `catalog:${hotel()}`;
-const baseline = () => {
-  const saved = ext.storage.get(key(), null);
+const key = (where = hotel()) => `catalog:${where}`;
+const baseline = (where) => {
+  const saved = ext.storage.get(key(where), null);
   return saved?.format === FORMAT && Array.isArray(saved.pages) ? saved : null;
 };
 
 const count = (n) => `${n} ${n === 1 ? "change" : "changes"}`;
 
-const handle = async (root) => {
+const handle = async (root, where) => {
   const after = flatten(root);
-  const saved = baseline();
-  ext.storage.set(key(), { format: FORMAT, time: new Date().toISOString(), pages: pack(after) });
-  state.busy = "";
-  if (!saved) return view.refresh();
-  const changes = await compare(unpack(saved.pages), after);
-  state.busy = "";
-  if (!changes.length || changes.length > after.size / 2) return view.refresh();
-  const report = { time: new Date().toISOString(), hotel: hotel(), changes };
-  state.reports = [report, ...state.reports].slice(0, 20);
+  const saved = baseline(where);
+  const changes = saved ? diff(unpack(saved.pages), after) : [];
+  const replaced = changes.length > after.size * REPLACED;
+  if (changes.length && !replaced) await describe(changes);
+  ext.storage.set(key(where), { format: FORMAT, time: new Date().toISOString(), pages: pack(after) });
+  state.busy = replaced ? `New catalog saved, ${count(changes.length)}` : "";
+  if (!changes.length || replaced) return view.refresh();
+  const report = { time: new Date().toISOString(), hotel: where, changes };
+  state.reports = [report, ...state.reports].slice(0, HISTORY);
   ext.storage.set("history", state.reports);
   state.shown = 0;
   const pages = changes.filter((change) => change.kind === "New page").length;
@@ -137,7 +145,8 @@ ext.packets.intercept("in", "CatalogIndex", (message) => {
     indexWanted = false;
     message.block();
   }
-  handle(root).catch((error) => {
+  const where = hotel();
+  handling = handling.then(() => handle(root, where)).catch((error) => {
     state.busy = "";
     ext.fail(error, "comparing the catalog");
   });

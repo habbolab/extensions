@@ -79,14 +79,19 @@ Then run `node build.mjs` to write `index.json`. `node build.mjs --check` runs o
 | Field | What it sets |
 |---|---|
 | `id` | the store id; the folder name unless set here |
-| `name`, `description`, `author`, `version` | what the store shows; `version` is like `1.0.0` |
-| `icon`, `color`, `homepage` | the logo, the accent colour and a link for players |
+| `name`, `description`, `author`, `version` | what the store shows, all required; `version` is like `1.0.0` |
+| `icon`, `color`, `homepage` | the logo, the accent colour like `#377998` and an https link for players |
 | `uses` | what it does, see [Uses](#uses) |
 | `client` | the oldest openclient build it works with, like `">=2026.12.19"`; older clients show it in the store but do not install it |
 | `files` | the scripts, in the order they run |
 | `settings` | a settings window in the openclient window |
 | `screenshots` | up to three PNGs, shown above the readme |
-| `layouts` | window layout XML files, for `ext.ui.layout` |
+| `images` | more PNGs the script draws itself |
+| `layouts` | up to 32 window layout XML files of up to 256 KB, for `ext.ui.layout` |
+| `readme` | another file to show instead of `README.md` |
+| `reviewed` | `false` to have the store ask before it installs; a folder here is reviewed when it is merged |
+
+Paths are relative to the folder and stay inside it. PNGs are at most 256 KB.
 
 ### From somewhere else
 
@@ -109,7 +114,7 @@ For an extension that lives elsewhere, open a pull request that adds an entry to
 }
 ```
 
-`icon` in `index.json` is shown in the store. `source` is one of:
+`icon` in `index.json` is an https address shown in the store. `source` is one of:
 
 | Source | Example |
 |---|---|
@@ -134,3 +139,15 @@ With `commit` the store installs that exact version, and a new version is a new 
 An extension can do anything the client can, with the account that is logged in. An entry is `"reviewed": true` once
 its code has been read. For an entry from elsewhere, that is when `reviewed.json` maps its id to its `commit`. The
 store asks the player to confirm before it installs one that is not reviewed.
+
+## Contributing
+
+1. Add or change a folder under `extensions/`, or an entry in `index.json`.
+2. Raise `version` in `extension.json` for any change to an extension, so installed copies update.
+3. Run `node build.mjs` and `node --test`; both run on every push and pull request.
+4. Open a pull request. Code from elsewhere is marked reviewed only once a maintainer adds its commit to
+   `reviewed.json`.
+
+## License
+
+[MIT](LICENSE)

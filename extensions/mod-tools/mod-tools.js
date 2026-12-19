@@ -2,6 +2,7 @@ const ext = oc.extension();
 const MODERATOR = 5;
 const LINES = 300;
 const ROOMS = 40;
+const ANSWER_DELAY = 50;
 const { Packet } = oc;
 const stored = (key) => {
   const value = ext.storage.get(key, {});
@@ -152,28 +153,49 @@ const userInfo = async (id) => {
   return packet;
 };
 
-ext.packets.intercept("out", "*", (message) => {
-  const name = message.name;
-  if (answer[name]) {
-    message.block();
-    const packet = answer[name](message.args ?? []);
-    ext.setTimeout(() => ext.packets.inject(packet), 50);
-  } else if (name === "RoomUsersClassification") {
-    message.block();
-    const packet = Packet.of("in", "UserClassification");
-    const users = ext.game.room?.users ?? [];
-    packet.append(users.length, "i");
-    for (const user of users) packet.append(user.id, "i").append(user.name, "s").append(user.kind, "s");
-    ext.setTimeout(() => ext.packets.inject(packet), 50);
-  } else if (name === "GetModeratorUserInfo") {
-    message.block();
-    userInfo((message.args ?? [])[0]).then((packet) => ext.packets.inject(packet)).catch((error) => ext.fail(error, "moderator user info"));
-  } else if (name === "PeerUsersClassification" || name === "ModToolPreferences") {
-    message.block();
-  } else if (/^(Mod[A-Z]|Moderator|ModerateRoom|GetCfhChatlog|PickIssue|ReleaseIssue|CloseIssue|DefaultSanction)/.test(name)) {
-    message.block();
-    ext.ui.toast(`${name} stays in the client: moderator actions are not sent to the hotel.`);
-  }
+const classify = () => {
+  const packet = Packet.of("in", "UserClassification");
+  const users = ext.game.room?.users ?? [];
+  packet.append(users.length, "i");
+  for (const user of users) packet.append(user.id, "i").append(user.name, "s").append(user.kind, "s");
+  return packet;
+};
+const reply = (packet) => ext.setTimeout(() => ext.packets.inject(packet), ANSWER_DELAY);
+const answers = {
+  ...Object.fromEntries(Object.entries(answer).map(([name, make]) => [name, (args) => reply(make(args))])),
+  RoomUsersClassification: () => reply(classify()),
+  GetModeratorUserInfo: ([id]) => userInfo(id).then((packet) => ext.packets.inject(packet)).catch((error) => ext.fail(error, "moderator user info")),
+  PeerUsersClassification: () => {},
+};
+const ALLOWED = new Set([...Object.keys(answers), "VisitUser"]);
+const QUIET = new Set(["ModToolPreferences"]);
+const nameOf = (composer) => String(composer?.constructor?.name ?? "").replace(/(Message)?Composer$/, "");
+
+ext.packets.intercept("out", Object.keys(answers), (message) => {
+  message.block();
+  answers[message.name](message.args ?? []);
+});
+
+const guarded = new WeakMap();
+const guard = (connection) => {
+  if (!connection || typeof connection != "object") return connection;
+  if (!guarded.has(connection))
+    guarded.set(connection, new Proxy(connection, {
+      get(target, key) {
+        if (key === "send") return (composer) => {
+          const name = nameOf(composer);
+          if (ALLOWED.has(name)) return target.send(composer);
+          if (!QUIET.has(name)) ext.ui.toast(`${name || "A moderator message"} stays in the client: moderator actions are not sent to the hotel.`);
+          return false;
+        };
+        const value = Reflect.get(target, key, target);
+        return typeof value == "function" ? value.bind(target) : value;
+      },
+    }));
+  return guarded.get(connection);
+};
+ext.wrap("ModerationManager", "connection", function (next) {
+  return guard(next());
 });
 
 const raise = () => {
