@@ -4,6 +4,10 @@ const GAP = 700;
 const state = ext.state({ busy: "" });
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const fit = (field, text) => {
+  field.caption = text;
+  for (let end = text.length; end > 1 && field.textWidth > field.width - 4; ) field.caption = `${text.slice(0, --end).trimEnd()}...`;
+};
 const plants = () => (ext.game.room?.users ?? []).filter((user) => user.kind === "pet" && String(user.figure ?? "").startsWith(PLANT));
 
 const treatAll = async () => {
@@ -20,14 +24,34 @@ const treatAll = async () => {
   state.busy = `Treated ${plural(list.length, "plant")}.`;
 };
 
-ext.ui.window({ title: "Plant care", width: 380, watch: [state, ext.game], command: ":plants", menu: true }, (ui) => [
-  ui.table({
-    height: 180,
-    columns: [{ label: "Plant", value: "name", width: 0.6 }, { label: "Where", value: (plant) => `${plant.x}, ${plant.y}`, width: 0.4 }],
-    rows: plants,
-  }),
-  ui.row(
-    ui.text(() => state.busy || (plants().length ? `${plural(plants().length, "monster plant")} here` : "No monster plants here")),
-    ui.button("Treat all", treatAll, { kind: "green", width: 110, disabled: () => state.busy.startsWith("Treating") }),
-  ),
-]);
+const win = ext.ui.layout("layouts/plant_care.xml", { command: ":plants", menu: true, center: true });
+const show = win.open.bind(win);
+let template = null;
+let listed = "";
+const refresh = () => {
+  const rows = win.find("plants");
+  if (!rows) return;
+  template ??= rows.removeListItem(rows.getListItemByName("plant_row"));
+  const list = plants();
+  const key = JSON.stringify(list.map((plant) => [plant.id, plant.name, plant.x, plant.y]));
+  if (key !== listed) {
+    listed = key;
+    rows.destroyListItems();
+    for (const [at, plant] of list.entries()) {
+      const row = template.clone();
+      row.color = at % 2 ? 0xfff4f4f1 : 0xffffffff;
+      fit(row.findChildByName("plant_name"), String(plant.name ?? ""));
+      row.findChildByName("plant_where").caption = `${plant.x}, ${plant.y}`;
+      rows.addListItem(row);
+    }
+  }
+  win.show("empty", !list.length)
+    .text("count", list.length ? `${plural(list.length, "monster plant")} here` : "No monster plants here")
+    .text("status", state.busy)
+    .enable("treat", list.length > 0 && !state.busy.startsWith("Treating"));
+};
+win.open = () => (show(), refresh(), win);
+win.click("treat", treatAll);
+ext.own(state.watch(refresh));
+ext.game.watch(refresh);
+ext.own(() => template?.dispose());

@@ -26,7 +26,10 @@ ext.packets.intercept("in", "TradingOpen", (message) => {
   ext.ui.toast(`Trade from ${name} refused: not a friend.`);
 });
 
-ext.ui.window({ title: "Trade blocker", width: 360, watch: state, command: ":tradeblock", menu: true }, (ui) => [
-  ui.toggle("Refuse trades from non-friends", state.ref("on")),
-  ui.text(() => (state.known ? `${state.blocked} trade${state.blocked === 1 ? "" : "s"} refused so far.` : "Works from your next login.")),
-]);
+const win = ext.ui.layout("layouts/trade_blocker.xml", { command: ":tradeblock", menu: true, center: true });
+const show = win.open.bind(win);
+const refresh = () => win.text("status", state.known ? `${state.blocked} trade${state.blocked === 1 ? "" : "s"} refused so far.` : "Works from your next login.");
+win.open = () => (show(), refresh(), win);
+win.bind("on", state.ref("on"));
+ext.own(state.watch(refresh));
+win.click("on_label", () => win.checked("on", !win.checked("on")));

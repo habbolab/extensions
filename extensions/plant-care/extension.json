@@ -2,7 +2,7 @@
  "name": "Plant care",
  "description": "Treats all monster plants in the room in one go. Open with :plants.",
  "author": "habbolab",
- "version": "1.1.0",
+ "version": "1.2.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#2c9c8f",
@@ -13,6 +13,9 @@
  ],
  "files": [
   "plant-care.js"
+ ],
+ "layouts": [
+  "layouts/plant_care.xml"
  ],
  "screenshots": [
   "screenshot.png"

@@ -61,6 +61,8 @@ win.open();
 Download zip in openGlaze gives this folder ready made. `ext.ui.layout` needs a recent openclient, so set `client`
 to keep older ones from installing it.
 
+[Trade blocker](extensions/trade-blocker) and [Plant care](extensions/plant-care) are made this way.
+
 ## Adding an extension
 
 ### To this repository

@@ -71,6 +71,10 @@ function entry(folder) {
     }
   }
 
+  for (const file of meta.layouts ?? []) {
+    if (!existsSync(dir + file)) problems.push(`${dir}${file} is missing`);
+  }
+
   const icon = remoteIcon ? iconFile : existsSync(dir + iconFile) ? dir + iconFile : undefined;
   const screenshots = (meta.screenshots ?? []).map((file) => {
     if (!existsSync(dir + file)) problems.push(`${dir}${file} is missing`);

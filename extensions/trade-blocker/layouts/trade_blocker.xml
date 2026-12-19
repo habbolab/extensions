@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="trade_blocker" width="320" height="120" version="0.1">
+  <window>
+    <frame x="80" y="60" width="320" height="120" params="1073774593" style="3" name="trade_blocker_frame" caption="Trade blocker" color="0xff418db0">
+      <children>
+        <container x="4" y="4" width="304" height="70" params="16" style="3" name="card" color="0xffa1a19b" background="true">
+          <children>
+            <container x="1" y="1" width="302" height="68" params="16" style="3" name="card_inner" color="0xffffffff" background="true">
+              <children>
+                <checkbox x="10" y="8" width="20" height="20" params="17" style="3" name="on"/>
+                <region x="34" y="8" width="210" height="20" params="1" style="3" name="on_label">
+                  <children>
+                    <text x="2" y="1" width="206" height="18" params="16" style="3" name="on_text" caption="Refuse trades from non-friends">
+                      <variables>
+                        <var key="text_style" value="u_bold" type="String"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <container x="10" y="34" width="282" height="1" params="16" style="3" name="divider" color="0xffd8d8d1" background="true"/>
+                <static_bitmap x="10" y="43" width="40" height="16" params="16" style="0" name="icon">
+                  <variables>
+                    <var key="asset_uri" value="inventory_furni_no_trade_icon" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text x="56" y="42" width="236" height="18" params="16" style="3" name="status" caption="Works from your next login.">
+                  <variables>
+                    <var key="text_color" value="0xff666666" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
+          </children>
+        </container>
+      </children>
+    </frame>
+  </window>
+</layout>
