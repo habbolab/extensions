@@ -13,21 +13,20 @@ const summary = () => {
 };
 const exported = () => {
   const room = ext.game.room;
-  return room ? { room: room.id, furni: room.furni, wallItems: room.wallItems, users: room.users } : null;
+  return JSON.stringify(room ? { room: room.id, furni: room.furni, wallItems: room.wallItems, users: room.users } : null, null, 1);
 };
 
-const view = ext.ui.window({ title: "Room export", width: 460, watch: state, refresh: 2000 }, (ui) => [
+ext.ui.window({ title: "Room export", width: 460, watch: [state, ext.game], command: ":export", menu: true }, (ui) => [
   ui.text(summary),
   ui.select("Show", state.ref("show"), [["furni", "Furni"], ["users", "Users, pets and bots"]]),
   ui.table({
     height: 240,
-    columns: [["name", "Name", 0.62], ["where", "Where", 0.2], ["id", "Id", 0.18]],
+    columns: [
+      { label: "Name", value: (item) => item.name || item.className, width: 0.62 },
+      { label: "Where", value: (item) => (item.wall ? "wall" : `${item.x}, ${item.y}`), width: 0.2 },
+      { label: "Id", value: "id", width: 0.18 },
+    ],
     rows,
-    key: (item) => `${item.index ?? item.id}:${item.x}:${item.y}`,
-    format: (item, column) => (column === "where" ? (item.wall ? "wall" : `${item.x}, ${item.y}`) : column === "name" ? item.name || item.className : item[column]),
   }),
-  ui.button("Copy as JSON", () => navigator.clipboard?.writeText(JSON.stringify(exported(), null, 1)), { disabled: () => !ext.game.room }),
+  ui.copy("Copy as JSON", exported, { disabled: () => !ext.game.room }),
 ]);
-
-ext.ui.command(":export", () => view.open());
-ext.ui.menu("Room export", () => view.open());

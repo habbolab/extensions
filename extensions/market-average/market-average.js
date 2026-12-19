@@ -1,7 +1,6 @@
 const ext = oc.extension();
 const KEEP = 15 * 60 * 1000;
 const stats = new Map();
-const waiting = new Map();
 const asked = new Map();
 let shown = null;
 let stand = null;
@@ -19,29 +18,19 @@ const line = (found) => {
   return found.averagePrice ? `Marketplace: ${found.averagePrice} on average\n${offers}` : `Marketplace: ${offers}`;
 };
 
-ext.packets.intercept("in", "MarketplaceItemStats", (message) => {
-  const key = keyOf(message.values.furniCategoryId, message.values.furniTypeId);
-  if (!waiting.has(key)) return;
-  message.block();
-  const { averagePrice, offerCount, lowestCurrentPrice } = message.values;
-  stats.set(key, { averagePrice, offerCount, lowestCurrentPrice, time: Date.now() });
-  waiting.get(key)();
-});
-
 const lookup = (category, typeId) => {
   const key = keyOf(category, typeId);
   const cached = stats.get(key);
   if (cached && Date.now() - cached.time < KEEP) return Promise.resolve(cached);
   if (!asked.has(key)) {
-    asked.set(key, new Promise((done) => {
-      waiting.set(key, done);
-      ext.packets.send("GetMarketplaceItemStats", category, typeId);
-      ext.setTimeout(done, 6000);
-    }).then(() => {
-      waiting.delete(key);
-      asked.delete(key);
-      return stats.get(key) ?? null;
-    }));
+    const where = (m) => {
+      if (keyOf(m.values.furniCategoryId, m.values.furniTypeId) !== key) return false;
+      m.block();
+      return true;
+    };
+    asked.set(key, ext.packets.request("GetMarketplaceItemStats", [category, typeId], "MarketplaceItemStats", { timeout: 6000, where })
+      .then(({ values: { averagePrice, offerCount, lowestCurrentPrice } }) => stats.set(key, { averagePrice, offerCount, lowestCurrentPrice, time: Date.now() }).get(key), () => stats.get(key) ?? null)
+      .finally(() => asked.delete(key)));
   }
   return asked.get(key);
 };

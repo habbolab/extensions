@@ -90,6 +90,8 @@ const baseline = () => {
   return saved?.format === FORMAT && Array.isArray(saved.pages) ? saved : null;
 };
 
+const count = (n) => `${n} ${n === 1 ? "change" : "changes"}`;
+
 const handle = async (root) => {
   const after = flatten(root);
   const saved = baseline();
@@ -105,8 +107,7 @@ const handle = async (root) => {
   state.shown = 0;
   const pages = changes.filter((change) => change.kind === "New page").length;
   const offers = changes.reduce((sum, change) => sum + (change.added?.length ?? 0), 0);
-  ext.ui.toast(`The catalog changed: ${pages} new pages, ${offers} new offers, ${changes.length} changes in all. :catalog`);
-  view.refresh();
+  ext.ui.toast(`The catalog changed: ${pages} new pages, ${offers} new offers, ${count(changes.length)} in all. :catalog`);
 };
 
 const check = () => {
@@ -151,26 +152,22 @@ if (oc.session && ext.game.ready) ext.setTimeout(first, 2000);
 const current = () => state.reports[state.shown] ?? null;
 const rows = () => (current()?.changes ?? []).flatMap((change) => [change, ...(change.items ?? []).map((item) => ({ kind: "", page: "", detail: item }))]);
 
-const view = ext.ui.window({ title: "Catalog watch", width: 560, watch: state }, (ui) => [
+const view = ext.ui.window({ title: "Catalog watch", width: 560, watch: state, command: ":catalog", menu: true }, (ui) => [
   ui.row(
-    ui.select(null, state.ref("shown"), () => state.reports.map((report, at) => [at, `${new Date(report.time).toLocaleString()}, ${report.changes.length} changes`])),
+    ui.select(null, state.ref("shown"), () => state.reports.map((report, at) => [at, `${new Date(report.time).toLocaleString()}, ${count(report.changes.length)}`])),
     ui.button("Check now", check, { width: 110 }),
   ),
-  ui.text(() => state.busy || (current() ? `${current().changes.length} changes on ${current().hotel}` : baseline() ? `No changes since ${new Date(baseline().time).toLocaleString()}.` : "No catalog saved yet. It is saved after login.")),
+  ui.text(() => state.busy || (current() ? `${count(current().changes.length)} on ${current().hotel}` : baseline() ? `No changes since ${new Date(baseline().time).toLocaleString()}.` : "No catalog saved")),
   ui.table({
     height: 300,
     columns: [["kind", "Change", 0.24], ["page", "Page", 0.26], ["detail", "Details", 0.5]],
     rows,
-    key: (row, at) => `${state.shown}:${at}`,
   }),
   ui.row(
-    ui.button("Copy", () => navigator.clipboard?.writeText(rows().map((row) => [row.kind, row.page, row.detail].filter(Boolean).join("  ")).join("\n"))),
+    ui.copy("Copy", () => rows().map((row) => [row.kind, row.page, row.detail].filter(Boolean).join("  ")).join("\n")),
     ui.button("Forget the saved catalog", () => {
       ext.storage.remove(key());
-      state.busy = "Forgotten. The next check saves the catalog again.";
-    }, { red: true }),
+      state.busy = "Forgotten";
+    }, { kind: "red" }),
   ),
 ]);
-
-ext.ui.command(":catalog", () => view.open());
-ext.ui.menu("Catalog watch", () => view.open());

@@ -21,7 +21,8 @@ const session = () => ext.game.engine?.sessionDataManager ?? null;
 const save = () => {
   const keep = [...rooms].sort((a, b) => b[1].seen - a[1].seen).slice(0, ROOMS);
   ext.storage.set("rooms", Object.fromEntries(keep));
-  ext.storage.set("visits", Object.fromEntries([...visits].slice(-500)));
+  const recent = [...visits].sort((a, b) => (b[1].at(-1)?.time ?? 0) - (a[1].at(-1)?.time ?? 0)).slice(0, 500);
+  ext.storage.set("visits", Object.fromEntries(recent));
 };
 let saving = null;
 const later = () => {
@@ -164,15 +165,15 @@ ext.packets.intercept("out", "*", (message) => {
     packet.append(users.length, "i");
     for (const user of users) packet.append(user.id, "i").append(user.name, "s").append(user.kind, "s");
     ext.setTimeout(() => ext.packets.inject(packet), 50);
-  } else if (name === "PeerUsersClassification") {
-    message.block();
   } else if (name === "GetModeratorUserInfo") {
     message.block();
-    userInfo((message.args ?? [])[0]).then((packet) => ext.packets.inject(packet));
-  } else if (/^(Mod[A-Z]|Moderator|ModTool|GetCfhChatlog|PickIssues|ReleaseIssues|CloseIssues|DefaultSanction)/.test(name) && name !== "ModToolPreferences") {
+    userInfo((message.args ?? [])[0]).then((packet) => ext.packets.inject(packet)).catch((error) => ext.fail(error, "moderator user info"));
+  } else if (name === "PeerUsersClassification" || name === "ModToolPreferences") {
+    message.block();
+  } else if (/^(Mod[A-Z]|Moderator|ModerateRoom|GetCfhChatlog|PickIssue|ReleaseIssue|CloseIssue|DefaultSanction)/.test(name)) {
     message.block();
     ext.ui.toast(`${name} stays in the client: moderator actions are not sent to the hotel.`);
-  } else if (name === "ModToolPreferences") message.block();
+  }
 });
 
 const raise = () => {

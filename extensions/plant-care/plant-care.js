@@ -20,19 +20,14 @@ const treatAll = async () => {
   state.busy = `Treated ${plural(list.length, "plant")}.`;
 };
 
-const view = ext.ui.window({ title: "Plant care", width: 380, watch: state, refresh: 2000 }, (ui) => [
+ext.ui.window({ title: "Plant care", width: 380, watch: [state, ext.game], command: ":plants", menu: true }, (ui) => [
   ui.table({
     height: 180,
-    columns: [["name", "Plant", 0.6], ["where", "Where", 0.4]],
+    columns: [{ label: "Plant", value: "name", width: 0.6 }, { label: "Where", value: (plant) => `${plant.x}, ${plant.y}`, width: 0.4 }],
     rows: plants,
-    key: (plant) => `${plant.id}:${plant.x}:${plant.y}`,
-    format: (plant, column) => (column === "name" ? plant.name : `${plant.x}, ${plant.y}`),
   }),
   ui.row(
     ui.text(() => state.busy || (plants().length ? `${plural(plants().length, "monster plant")} here` : "No monster plants here")),
-    ui.button("Treat all", treatAll, { green: true, width: 110, disabled: () => state.busy.startsWith("Treating") }),
+    ui.button("Treat all", treatAll, { kind: "green", width: 110, disabled: () => state.busy.startsWith("Treating") }),
   ),
 ]);
-
-ext.ui.command(":plants", () => view.open());
-ext.ui.menu("Plant care", () => view.open());
