@@ -1,34 +1,92 @@
 # extensions
 
-The extension store of [openclient](https://github.com/habbolab/openclient). In the game, open the settings menu,
-choose openclient and go to the Store tab, or type :store in a room.
+The extension store of [openclient](https://github.com/habbolab/openclient): small scripts that add windows, commands
+and tools to the game, installed in one click.
 
-| Extension | What it does |
-|---|---|
-| [Chat log](extensions/chatlog) | Keeps every line said in the room in a window you can scroll and copy. |
-| [Auto greet](extensions/auto-greet) | Says hello to everyone who walks into the room. Turn it on under Settings. |
-| [Room export](extensions/room-export) | Lists every furni and user in the room, and copies them as JSON. |
-| [No typing bubble](extensions/no-typing) | Others no longer see the typing bubble above you while you write. |
-| [Mod tools](extensions/mod-tools) | The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. |
-| [Room info](extensions/room-info) | Everything about the room you are in: owner, settings, event, layout, furni and moderation, and everyone in it. |
-| [Outfits](extensions/outfits) | Save the looks you like and put one on with a click. |
-| [Furni finder](extensions/furni-finder) | Search the furni in the room by name and walk to it. |
-| [Catalog watch](extensions/catalog-watch) | When the hotel updates its catalog, shows what changed: new and removed pages, and new and removed offers with their prices. |
-| [Wired overview](extensions/wired-overview) | Every wired stack in the room in one list, with what is in each stack. |
-| [Trade blocker](extensions/trade-blocker) | Refuses trades from people who are not your friend. |
-| [Market average](extensions/market-average) | Shows the marketplace price of a furni when you click it in a room. |
-| [Plant care](extensions/plant-care) | Treats all monster plants in the room in one go. |
-| [Packet triggers](extensions/packet-triggers) | When a packet arrives, is sent, or a key is pressed, send a packet of your own. |
-| [PIB+](extensions/pib-plus) | Move and place wall items anywhere, on the floor or in the black around the room; R turns them. |
-| [Admin mode](extensions/admin-mode) | Shows ids, types, owners and positions in the info panel of furni and users. |
+![Chat log, Room info and Wired overview from the store](docs/images/store.png)
 
-[The extension guide](https://github.com/habbolab/openclient/blob/main/docs/extensions.md) describes the API.
+**[Open the store in openclient](https://habbolab.github.io/openclient)** ·
+**[openclient](https://github.com/habbolab/openclient)** ·
+**[Write an extension](https://github.com/habbolab/openclient/blob/main/docs/extensions.md)** ·
+**[Design windows with openGlaze](https://github.com/habbolab/openglaze)**
+
+In the game, open the settings menu, pick openclient and then Store, or type :store in a room.
+
+## In the store
+
+| | Extension | What it does |
+|---|---|---|
+| <img src="extensions/chatlog/icon.png" width="32" alt=""> | [Chat log](extensions/chatlog) | Keeps every line said in the room in a window you can scroll and copy. |
+| <img src="extensions/auto-greet/icon.png" width="32" alt=""> | [Auto greet](extensions/auto-greet) | Says hello to everyone who walks into the room. Turn it on under Settings. |
+| <img src="extensions/room-export/icon.png" width="32" alt=""> | [Room export](extensions/room-export) | Lists every furni and user in the room, and copies them as JSON. |
+| <img src="extensions/no-typing/icon.png" width="32" alt=""> | [No typing bubble](extensions/no-typing) | Others no longer see the typing bubble above you while you write. |
+| <img src="extensions/mod-tools/icon.png" width="32" alt=""> | [Mod tools](extensions/mod-tools) | The client's moderator tools, filled with what the client sees. Nothing moderator-like is sent to the hotel. |
+| <img src="extensions/room-info/icon.png" width="32" alt=""> | [Room info](extensions/room-info) | Everything about the room you are in, and everyone in it. |
+| <img src="extensions/outfits/icon.png" width="32" alt=""> | [Outfits](extensions/outfits) | Save the looks you like and put one on with a click. |
+| <img src="extensions/furni-finder/icon.png" width="32" alt=""> | [Furni finder](extensions/furni-finder) | Search the furni in the room by name and walk to it. |
+| <img src="extensions/catalog-watch/icon.png" width="32" alt=""> | [Catalog watch](extensions/catalog-watch) | Shows what changed when the hotel updates its catalog: pages, offers and prices. |
+| <img src="extensions/wired-overview/icon.png" width="32" alt=""> | [Wired overview](extensions/wired-overview) | Every wired stack in the room in one list, with what is in each stack. |
+| <img src="extensions/trade-blocker/icon.png" width="32" alt=""> | [Trade blocker](extensions/trade-blocker) | Refuses trades from people who are not your friend. |
+| <img src="extensions/market-average/icon.png" width="32" alt=""> | [Market average](extensions/market-average) | Shows the marketplace price of a furni when you click it in a room. |
+| <img src="extensions/plant-care/icon.png" width="32" alt=""> | [Plant care](extensions/plant-care) | Treats all monster plants in the room in one go. |
+| <img src="extensions/packet-triggers/icon.png" width="32" alt=""> | [Packet triggers](extensions/packet-triggers) | When a packet arrives, is sent, or a key is pressed, sends a packet of your own. |
+| <img src="extensions/pib-plus/icon.png" width="32" alt=""> | [PIB+](extensions/pib-plus) | Place wall items anywhere, on the floor or in the black around the room, and turn them with R. |
+| <img src="extensions/admin-mode/icon.png" width="32" alt=""> | [Admin mode](extensions/admin-mode) | Shows ids, types, owners and positions in the info panel of furni and users. |
+
+You can also add an extension that is not in the store: paste its GitHub link under Add from a link in the
+Extensions tab.
+
+## Windows with openGlaze
+
+[openGlaze](https://github.com/habbolab/openglaze) designs windows in Habbo's own layout XML, drawn by a live
+openclient. Put the saved `.xml` in the extension's folder and list it under `layouts` in `extension.json`; the client
+hands its text to the script in `ext.layouts`, and `ext.ui.layout` builds the window:
+
+```json
+{
+ "name": "My window",
+ "version": "1.0.0",
+ "files": ["my-window.js"],
+ "layouts": ["windows/my_window.xml"]
+}
+```
+
+```js
+const ext = oc.extension();
+const win = ext.ui.layout(ext.layouts["windows/my_window.xml"], { menu: "My window", command: ":my_window" });
+win.click("save", () => win.text("title", win.value("greeting")));
+win.open();
+```
+
+Download zip in openGlaze gives this folder ready made. `ext.ui.layout` needs a recent openclient, so set `client`
+to keep older ones from installing it.
 
 ## Adding an extension
 
-To add one to this repository, make a folder under `extensions/` with its `extension.json`, `README.md`, `icon.png` and
-scripts, then run `node build.mjs` to write `index.json`. `node build.mjs --check` runs on every push and pull
-request.
+### To this repository
+
+Make a folder under `extensions/` with:
+
+- `extension.json`, see the fields below;
+- `README.md`, shown on the extension's page in the openclient window, with its screenshots on top;
+- `icon.png`, at most 64 by 64; transparent edges are trimmed;
+- the scripts, and any screenshots and layouts it lists.
+
+Then run `node build.mjs` to write `index.json`. `node build.mjs --check` runs on every push and pull request.
+
+| Field | What it sets |
+|---|---|
+| `id` | the store id; the folder name unless set here |
+| `name`, `description`, `author`, `version` | what the store shows; `version` is like `1.0.0` |
+| `icon`, `color`, `homepage` | the logo, the accent colour and a link for players |
+| `uses` | what it does, see [Uses](#uses) |
+| `client` | the oldest openclient build it works with, like `">=2026.12.19"`; older clients show it in the store but do not install it |
+| `files` | the scripts, in the order they run |
+| `settings` | a settings window in the openclient window |
+| `screenshots` | up to three PNGs, shown above the readme |
+| `layouts` | window layout XML files, for `ext.ui.layout` |
+
+### From somewhere else
 
 For an extension that lives elsewhere, open a pull request that adds an entry to `index.json`:
 
@@ -49,21 +107,28 @@ For an extension that lives elsewhere, open a pull request that adds an entry to
 }
 ```
 
-`source` is a folder in this repository (`"extensions/chatlog/"`), a repository (`github:owner/repo`, `github:owner/repo/folder`,
-or its github.com address), or the https address of a folder with an `extension.json`. `uses` says what it does:
-`packets` (reads or changes packets), `send` (sends messages), `game` (reads the room), `storage` (keeps data),
-`client` (wraps or changes the client's own code).
+`icon` in `index.json` is shown in the store. `source` is one of:
 
-An extension's folder holds an `extension.json` (`name`, `description`, `author`, `version`, `icon`, `color`,
-`homepage`, `uses`, `settings`, `screenshots` and `files`, the scripts in the order they run), an `icon.png` of at
-most 64 by 64 (transparent edges are trimmed) and a `README.md`, which the openclient window shows on the extension's
-page with its screenshots on top. `icon` in `index.json` is shown in the store.
-`id` is the folder name unless `extension.json` sets another. `client` (`">=2026.12.19"`) is the oldest openclient
-build the extension works with; older clients show it in the store but do not install it.
+| Source | Example |
+|---|---|
+| a folder in this repository | `"extensions/chatlog/"` |
+| a repository | `github:owner/repo`, `github:owner/repo/folder`, or its github.com address |
+| a folder on the web | the https address of a folder with an `extension.json` |
+
+With `commit` the store installs that exact version, and a new version is a new `commit`; without it, the latest.
+
+### Uses
+
+| Use | Means it |
+|---|---|
+| `packets` | reads or changes packets |
+| `send` | sends messages |
+| `game` | reads the room |
+| `storage` | keeps data |
+| `client` | wraps or changes the client's own code |
+
+### Reviewed
 
 An extension can do anything the client can, with the account that is logged in. An entry is `"reviewed": true` once
-its code has been read; for an entry from elsewhere, that is when `reviewed.json` maps its id to its `commit`;
-the store asks the player to confirm before it installs one that is not. With `commit` the
-store installs that exact version, and a new version is a new `commit`; without it, the latest.
-
-Anyone can also add an extension without the store: paste its GitHub link under Add from a link in the Extensions tab.
+its code has been read. For an entry from elsewhere, that is when `reviewed.json` maps its id to its `commit`. The
+store asks the player to confirm before it installs one that is not reviewed.
