@@ -1,5 +1,3 @@
-# Translate
-
 Reads the chat in your language. Open it with `:translate`, or from the openclient menu.
 
 ## What others say

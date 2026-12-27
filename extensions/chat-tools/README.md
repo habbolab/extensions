@@ -1,5 +1,3 @@
-# Chat tools
-
 Help with writing. Open it with `:chattools`, or from the openclient menu.
 
 ## The bar

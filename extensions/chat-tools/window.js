@@ -149,7 +149,7 @@ class View {
   }
   setUp() {
     const [x, y] = ext.storage.get("place", [90, 30]);
-    Object.assign(this.win.element, { x: Math.max(0, Math.min(x, innerWidth - 80)), y: Math.max(0, Math.min(y, innerHeight - 60)) });
+    Object.assign(this.win.element, { x: Math.max(0, Math.min(x, innerWidth - this.width)), y: Math.max(0, Math.min(y, innerHeight - this.height)) });
     this.pictures.clear();
     this.boxes.clear();
     this.image("head_icon", ext.images["icon.png"]);

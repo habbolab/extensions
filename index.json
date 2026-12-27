@@ -74,9 +74,10 @@
   {
    "id": "mod-tools",
    "name": "Mod tools",
-   "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. Open with :mod.",
+   "description": "Keeps order in rooms where you have rights: mute, kick, ban and unban, from a list or with a click. And the client's moderator tools, filled with what the client sees. Open with :order and :mod.",
    "author": "habbolab",
-   "version": "2.3.0",
+   "version": "2.4.0",
+   "client": ">=2026.12.19",
    "uses": [
     "packets",
     "send",
@@ -88,7 +89,11 @@
    "reviewed": true,
    "icon": "extensions/mod-tools/icon.png",
    "color": "#d0473a",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/mod-tools"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/mod-tools",
+   "screenshots": [
+    "extensions/mod-tools/people.png",
+    "extensions/mod-tools/banned.png"
+   ]
   },
   {
    "id": "room-info",
@@ -352,6 +357,78 @@
     "extensions/room-tools/rooms.png",
     "extensions/room-tools/check.png",
     "extensions/room-tools/build.png"
+   ]
+  },
+  {
+   "id": "chat-tools",
+   "name": "Chat tools",
+   "description": "A bar with colours and special characters at the chat and in wired texts, phrases you type with one word, and what Enter does. Open with :chattools.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "client",
+    "game",
+    "send",
+    "storage"
+   ],
+   "source": "extensions/chat-tools/",
+   "reviewed": true,
+   "icon": "extensions/chat-tools/icon.png",
+   "color": "#c2447a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/chat-tools",
+   "screenshots": [
+    "extensions/chat-tools/bar.png",
+    "extensions/chat-tools/phrases.png",
+    "extensions/chat-tools/wired.png"
+   ]
+  },
+  {
+   "id": "comfort",
+   "name": "Comfort",
+   "description": "Click through people, hide who and what is in the way, less noise, and walk with the keyboard. Only in your own client. Open with :comfort.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/comfort/",
+   "reviewed": true,
+   "icon": "extensions/comfort/icon.png",
+   "color": "#c77d1e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/comfort",
+   "screenshots": [
+    "extensions/comfort/people.png",
+    "extensions/comfort/quiet.png",
+    "extensions/comfort/look.png"
+   ]
+  },
+  {
+   "id": "translate",
+   "name": "Translate",
+   "description": "Reads the chat in your language, with the translator of your browser or a server of your own, and says what you type in the language of the room. Open with :translate.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "client",
+    "game",
+    "send",
+    "storage"
+   ],
+   "source": "extensions/translate/",
+   "reviewed": true,
+   "icon": "extensions/translate/icon.png",
+   "color": "#2f8f86",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/translate",
+   "screenshots": [
+    "extensions/translate/chat.png",
+    "extensions/translate/lines.png"
    ]
   }
  ]
