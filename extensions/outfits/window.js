@@ -148,7 +148,7 @@ class View {
     Object.assign(this.state, { page, ...(this.sections.some(([id]) => id === page) && { section: page }) });
   }
   setUp() {
-    const [x, y] = ext.storage.get("place", [90, 30]);
+    const [x, y] = ext.storage.get("place", [Math.max(0, Math.min(90, innerWidth - this.width)), 30]);
     Object.assign(this.win.element, { x: Math.max(0, Math.min(x, innerWidth - 80)), y: Math.max(0, Math.min(y, innerHeight - 60)) });
     this.pictures.clear();
     this.boxes.clear();
