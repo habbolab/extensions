@@ -204,8 +204,8 @@ class View {
     frame.visible = Boolean(source);
     if (!source || this.pictures.get(name) === source) return;
     this.pictures.set(name, source);
-    // The bitmap of an address is shared, so a window must not throw it away with what it shows next.
-    ext.ui.bitmap(source).then((bitmap) => this.pictures.get(name) === source && this.find(name) && Object.assign(this.find(name), { disposesBitmap: false, bitmap })).catch(() => {});
+    // The client throws a picture away with its window, or when another takes its place, and this one is kept for later.
+    ext.ui.bitmap(source).then((bitmap) => this.pictures.get(name) === source && this.find(name) && (this.find(name).bitmap = bitmap.clone())).catch(() => {});
   }
   // The client draws an avatar somewhere in a bigger picture, so it is centred by what is drawn.
   avatar(name, figure) {

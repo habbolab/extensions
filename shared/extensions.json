@@ -1,6 +1,6 @@
 {
  "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js"],
- "build-tools": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
+ "build-tools": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js"],
  "wired-overview": ["window.js", "core.js", "room.js", "wired.js"],
  "comfort": ["window.js"],
  "friends": ["window.js"],

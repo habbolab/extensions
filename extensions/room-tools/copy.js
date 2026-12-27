@@ -50,7 +50,7 @@ async function readSettings() {
 const PICTURE = [130, 106];
 const INKS = ["#d9822b", "#5aa3c4", "#5cb56a", "#c9c0b0", "#b0588f", "#e0c34a", "#8d7ac2", "#c96a5a"];
 const shade = (hex, by) => `#${[1, 3, 5].map((at) => Math.round(parseInt(hex.slice(at, at + 2), 16) * by).toString(16).padStart(2, "0")).join("")}`;
-const inkOf = (name) => (kindOf(name) ? "#e6dfca" : INKS[[...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % INKS.length]);
+const inkOf = ({ name, map }) => (map?.r !== undefined ? `#${[map.r, map.g, map.b].map((value) => Number(value).toString(16).padStart(2, "0")).join("")}` : kindOf(name) ? "#e6dfca" : INKS[[...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % INKS.length]);
 // A small drawing of the room, from its floor and its furni.
 function drawing({ map, floor, area }) {
   const [width, height] = PICTURE;
@@ -78,9 +78,9 @@ function drawing({ map, floor, area }) {
   const top4 = (x, y, z) => [at(x, y, z), at(x + 1, y, z), at(x + 1, y + 1, z), at(x, y + 1, z)];
   for (const [x, y] of spots) face(top4(x, y, 0), (x + y) % 2 ? "#d3cdbd" : "#dcd7c9");
   const tall = new Map();
-  for (const item of [...floor].sort((a, b) => a.z - b.z)) for (const [x, y] of tilesOf(item)) if (ground.has(`${x} ${y}`)) tall.set(`${x} ${y}`, [x, y, item.name, item.z]);
-  for (const [x, y, name, z] of [...tall.values()].sort((a, b) => a[0] + a[1] - b[0] - b[1])) {
-    const ink = inkOf(name);
+  for (const item of [...floor].sort((a, b) => a.z - b.z)) for (const [x, y] of tilesOf(item)) if (ground.has(`${x} ${y}`)) tall.set(`${x} ${y}`, [x, y, item, item.z]);
+  for (const [x, y, item, z] of [...tall.values()].sort((a, b) => a[0] + a[1] - b[0] - b[1])) {
+    const ink = inkOf(item);
     const up = Math.min(scale * 2.2, scale * (0.35 + Math.max(0, z) * 0.35));
     face([at(x, y + 1), at(x + 1, y + 1), at(x + 1, y + 1, up), at(x, y + 1, up)], shade(ink, 0.76));
     face([at(x + 1, y + 1), at(x + 1, y), at(x + 1, y, up), at(x + 1, y + 1, up)], shade(ink, 0.6));

@@ -55,11 +55,13 @@ const remove = (id) => {
 
 // From the moment another room is asked for, what is sent can arrive in either of them.
 let given = null;
-ext.packets.intercept("out", "OpenFlatConnection", () => {
+const leaving = () => {
   room.leaving = true;
   given?.();
   given = ext.setTimeout(() => (room.leaving = false), 8000);
-});
+};
+ext.packets.intercept("out", "OpenFlatConnection", leaving);
+ext.packets.intercept("in", ["RoomForward", "CloseConnection"], leaving);
 listen("RoomReady", ({ roomId }) => {
   given?.();
   Object.assign(room, { leaving: false, id: roomId, map: "", door: null, look: {}, bots: [], complete: false });

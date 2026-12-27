@@ -363,9 +363,9 @@
   {
    "id": "room-tools",
    "name": "Super Room Tools",
-   "description": "Copies rooms and sections with all their wired, and builds them again. Open with :roomtools.",
+   "description": "Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. Open with :roomtools.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -550,6 +550,30 @@
    "screenshots": [
     "extensions/script-pad/list.png",
     "extensions/script-pad/editor.png"
+   ]
+  },
+  {
+   "id": "build-tools",
+   "name": "Build tools",
+   "description": "Moves, turns, stacks and picks up furni in a room where you have rights, sets heights and cuts the floor. Open with :build.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/build-tools/",
+   "reviewed": true,
+   "icon": "extensions/build-tools/icon.png",
+   "color": "#c9860e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/build-tools",
+   "screenshots": [
+    "extensions/build-tools/move.png",
+    "extensions/build-tools/stack.png",
+    "extensions/build-tools/pickup.png"
    ]
   }
  ]

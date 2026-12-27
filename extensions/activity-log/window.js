@@ -536,7 +536,7 @@ function draw() {
 }
 
 function setUp() {
-  const icon = (name, file) => ext.ui.bitmap(ext.images[file]).then((bitmap) => (find(name).bitmap = bitmap)).catch(() => {});
+  const icon = (name, file) => ext.ui.bitmap(ext.images[file]).then((bitmap) => (find(name).bitmap = bitmap.clone())).catch(() => {});
   icon("head_icon", "icon.png");
   for (const [id] of TABS) {
     icon(`nav_${id}_icon`, `nav/${id}.png`);
