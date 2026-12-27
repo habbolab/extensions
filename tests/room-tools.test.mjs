@@ -15,7 +15,7 @@ test("furni is only picked up in the room it was asked in", async () => {
   const { parts, sent } = start();
   const { room } = parts;
   const fill = (id) => {
-    room.id = id;
+    Object.assign(room, { id, complete: true });
     room.floor.clear();
     for (let at = 0; at < 50; at++) room.floor.set(at, chair(at));
   };
@@ -34,6 +34,24 @@ test("furni is only picked up in the room it was asked in", async () => {
   assert.equal(sent.length, before);
   assert.equal(parts.work.failed, true);
   assert.equal(room.floor.size, 50);
+});
+
+test("a room that is being entered again is not taken for an empty one", async () => {
+  const { parts, sent } = start();
+  const { room } = parts;
+  Object.assign(room, { id: 1, complete: true });
+  for (let at = 0; at < 20; at++) room.floor.set(at, chair(at));
+  let left = null;
+  const job = parts.run("Picking up", ["Furni"], async () => {
+    parts.stay();
+    left = await parts.pickUp([...room.floor.keys()]);
+  });
+  while (sent.length < 3) await settle(1);
+  room.floor.clear();
+  room.complete = false;
+  await job;
+  assert.equal(parts.work.failed, true);
+  assert.equal(left, null);
 });
 
 test("a number that is another furni by now is left alone", async () => {

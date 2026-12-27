@@ -168,7 +168,7 @@ const whole = async () => {
 // From here on, everything is for this room only.
 const stay = () => {
   const { id } = room;
-  stayWhile(() => room.id === id && !room.leaving && ext.game.room?.id === id);
+  stayWhile(() => room.id === id && room.complete && !room.leaving && ext.game.room?.id === id);
 };
 const leave = () => stayWhile(null);
 const rights = () => (ext.game.room?.controllerLevel ?? 0) > 0 || Boolean(ext.game.room?.isOwner);

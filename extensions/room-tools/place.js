@@ -253,6 +253,7 @@ async function pickUp(ids, seen) {
       if (names.get(id) && room.floor.get(id)?.name === names.get(id)) await send("pickup", "PickupObject", id, FLOOR, true);
     }
     for (let wait = 0; wait < 15 && [...left].some((id) => room.floor.has(id)); wait++) await sleep(100);
+    await gate();
     for (const id of [...left]) if (!room.floor.has(id)) {
       left.delete(id);
       seen?.();
