@@ -5,6 +5,7 @@ const { options, engine } = ext.parts;
 const UP = [-1, -1], RIGHT = [1, -1], DOWN = [1, 1], LEFT = [-1, 1];
 const ARROWS = { ArrowUp: UP, ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT };
 const LETTERS = { KeyW: UP, KeyD: RIGHT, KeyS: DOWN, KeyA: LEFT };
+const AHEAD = 2;
 const held = new Map();
 let asked = "";
 
@@ -27,22 +28,41 @@ const isTile = (x, y) => {
   const map = engine().getFurniStackingHeightMap(engine().activeRoomId);
   return !map || map.validateLocation(x, y, 1, 1, -1, -1, 0, 0, true);
 };
+const go = ([x, y]) => {
+  const wanted = `${x},${y}`;
+  if (wanted === asked) return;
+  asked = wanted;
+  ext.game.walk(x, y);
+};
+const ahead = ({ x, y }) => {
+  const [dx, dy] = towards([...held.values()], engine().getRoomCanvasIsFlipped(engine().activeRoomId));
+  const tiles = [];
+  for (let at = 1; at <= AHEAD && (dx || dy) && isTile(x + dx * at, y + dy * at); at++) tiles.push([x + dx * at, y + dy * at]);
+  return tiles;
+};
+// It asks two tiles ahead: one tile reaches the hotel too late, and you would stop on every tile.
+let next = null;
 const step = (from) => {
   const room = ext.game.session;
   if (!held.size || !room || room.isSpectatorMode || engine().isMoveBlocked()) return;
-  const [dx, dy] = towards([...held.values()], engine().getRoomCanvasIsFlipped(engine().activeRoomId));
-  const [x, y] = [from.x + dx, from.y + dy];
-  const wanted = `${x},${y}`;
-  if ((!dx && !dy) || wanted === asked || !isTile(x, y)) return;
-  asked = wanted;
-  ext.game.walk(x, y);
+  const tiles = ahead(from);
+  next = tiles.length > 1 ? tiles[0] : null;
+  if (tiles.length) go(tiles.at(-1));
 };
 const start = () => {
   const me = ext.game.me;
   asked = "";
   if (me?.x != null) step({ x: Math.round(me.x), y: Math.round(me.y) });
 };
-const letGo = () => held.clear();
+const letGo = () => {
+  held.clear();
+  if (next && ext.game.session) go(next);
+  next = null;
+};
+const forget = () => {
+  held.clear();
+  next = null;
+};
 
 ext.listen(window, "keydown", (event) => {
   const way = wayOf(event.code);
@@ -53,10 +73,12 @@ ext.listen(window, "keydown", (event) => {
   held.set(event.code, way);
   start();
 }, { capture: true });
-ext.listen(window, "keyup", (event) => held.delete(event.code), { capture: true });
+ext.listen(window, "keyup", ({ code }) => {
+  if (held.delete(code) && !held.size) letGo();
+}, { capture: true });
 ext.listen(window, "blur", letGo);
-ext.listen(window, "mousedown", letGo, { capture: true });
-ext.game.on("roomLeave", letGo);
+ext.listen(window, "mousedown", forget, { capture: true });
+ext.game.on("roomLeave", forget);
 options.watch(letGo);
 
 // Every step the hotel makes you take asks for the next one, as long as the key is down.
