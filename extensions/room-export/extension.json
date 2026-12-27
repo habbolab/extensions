@@ -1,19 +1,32 @@
 {
  "name": "Room export",
- "description": "Lists every furni and user in the room, and copies them as JSON. Open with :export.",
+ "description": "Lists every furni, user and score board in the room, and copies or saves them as CSV or JSON. Open with :export.",
  "author": "habbolab",
- "version": "1.1.0",
+ "version": "1.2.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#418db0",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-export",
  "uses": [
-  "game"
+  "packets",
+  "game",
+  "storage"
  ],
  "files": [
+  "window.js",
+  "here.js",
+  "lists.js",
   "room-export.js"
  ],
  "screenshots": [
-  "screenshot.png"
+  "furni.png",
+  "users.png",
+  "scores.png"
+ ],
+ "images": [
+  "nav/furni.png",
+  "nav/users.png",
+  "nav/scores.png",
+  "icon.png"
  ]
 }

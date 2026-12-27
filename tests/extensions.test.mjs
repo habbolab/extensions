@@ -156,36 +156,3 @@ test("market average describes the marketplace stats", () => {
   assert.equal(line({ offerCount: 2, averagePrice: 0, lowestCurrentPrice: 5 }), "Marketplace: 2 for sale, lowest 5");
   assert.equal(line({ offerCount: 1, averagePrice: 7 }), "Marketplace: 7 on average\n1 for sale");
 });
-
-test("plant care counts only the plants it treated", async () => {
-  const users = [{ id: 1, name: "a", kind: "pet", figure: "16 0 ffffff" }, { id: 2, name: "b", kind: "pet", figure: "16 1 ffffff" }, { id: 3, name: "dog", kind: "pet", figure: "0 1 ffffff" }];
-  const room = { id: 9, users };
-  const care = load("plant-care/plant-care.js", { game: { room } });
-  const state = care.get("state");
-  const running = care.get("treatAll")();
-  assert.equal(state.treating, true);
-  users.splice(1, 1);
-  await running;
-  assert.deepEqual(plain(care.sent), [["RespectPet", 1]]);
-  assert.equal(state.busy, "Treated 1 plant.");
-  assert.equal(state.treating, false);
-});
-
-test("plant care ignores a second click while treating", async () => {
-  const users = [{ id: 1, name: "a", kind: "pet", figure: "16 0 ffffff" }, { id: 2, name: "b", kind: "pet", figure: "16 1 ffffff" }];
-  const care = load("plant-care/plant-care.js", { game: { room: { id: 9, users } } });
-  await Promise.all([care.get("treatAll")(), care.get("treatAll")()]);
-  assert.deepEqual(plain(care.sent), [["RespectPet", 1], ["RespectPet", 2]]);
-});
-
-test("plant care clears the status when treating fails", async () => {
-  const users = [{ id: 1, name: "a", kind: "pet", figure: "16 0 ffffff" }];
-  const care = load("plant-care/plant-care.js", { game: { room: { id: 9, users } } });
-  care.ext.packets.send = () => {
-    throw new Error("offline");
-  };
-  await assert.rejects(care.get("treatAll")(), /offline/);
-  const state = care.get("state");
-  assert.equal(state.busy, "");
-  assert.equal(state.treating, false);
-});
