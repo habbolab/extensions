@@ -18,7 +18,7 @@ const GREEN = "3f9b4c";
 const AMBER = "c27c0e";
 const RED = "c0392b";
 
-const state = ext.state({ tab: "rooms", more: false, find: "", rooms: "", sections: "", build: "", project: "", box: 0, boxes: "problems", unfinished: "", reading: false });
+const state = ext.state({ tab: "rooms", more: false, picture: false, find: "", rooms: "", sections: "", build: "", project: "", box: 0, boxes: "problems", unfinished: "", reading: false });
 const options = ext.state({ where: "new", from: "club", missing: "block", wired: true, walls: true, bots: true, translate: false, settings: true, backup: true }, { persist: true });
 const CHOICES = {
   where: [["new", "A new room"], ["here", "This room"]],
@@ -69,7 +69,7 @@ const doing = (what, task) => async (...args) => {
   }
   await look();
 };
-const go = (tab, changes) => Object.assign(state, { tab, more: false, find: "", ...changes });
+const go = (tab, changes) => Object.assign(state, { tab, more: false, picture: false, find: "", ...changes });
 const optionsNow = async () => ({ ...options, ...(options.translate && { texts: await textsFor(hotel()) }) });
 
 const copyThis = doing("copying the room", async (title) => {
@@ -228,12 +228,13 @@ const layout = () =>
       label(10, PAGE_H - 28, 130, 17, "", "me_text", { tint: "888888" })) +
     container(166, 98, PAGE_W, PAGE_H, "pages",
       page("rooms", about("rooms") + field(0, CARD + 8, PAGE_W - 158, "find_rooms", "Search") + action(PAGE_W - 150, CARD + 7, 150, "copy_room", "Copy this room", "green", 26) + listed(0, LIST, PAGE_W, PAGE_H - LIST, "rooms")) +
-      page("sections", about("sections") + action(0, CARD + 7, 126, "copy_section", "Copy section", "green", 26) + action(134, CARD + 7, 96, "move", "Move", "", 26) + action(238, CARD + 7, 96, "pick_up", "Pick up", "", 26) + field(342, CARD + 8, PAGE_W - 342, "find_sections", "Search") + listed(0, LIST, PAGE_W, PAGE_H - LIST, "sections")) +
+      page("sections", about("sections") + action(0, CARD + 7, 110, "copy_section", "Copy section", "green", 26) + action(116, CARD + 7, 112, "from_picture", "From a picture", "", 26) + action(234, CARD + 7, 64, "move", "Move", "", 26) + action(304, CARD + 7, 70, "pick_up", "Pick up", "", 26) + field(380, CARD + 8, PAGE_W - 380, "find_sections", "Search") + listed(0, LIST, PAGE_W, PAGE_H - LIST, "sections")) +
       page("more",
         action(0, 0, 90, "back", "Back") + label(100, 4, 300, 17, "", "more_where", { tint: "999999" }) +
         container(0, 32, PAGE_W, CARD, "", about("more")) +
         listed(0, CARD + 40, PAGE_W, PAGE_H - CARD - 74, "facts") +
         field(0, PAGE_H - 25, PAGE_W - 220, "title", "Name") + action(PAGE_W - 212, PAGE_H - 26, 110, "save_copy", SAVES ? "Save as file" : "Copy as text") + action(PAGE_W - 96, PAGE_H - 26, 96, "delete_copy", "Delete", "red")) +
+      page("picture", drawing.layout) +
       page("build", about("build") +
         container(0, CARD + 8, PAGE_W, PAGE_H - CARD - 8, "build_none", small(2, 2, "Not finished") + listed(0, 22, PAGE_W, PAGE_H - CARD - 66, "unfinished") + action(PAGE_W - 110, PAGE_H - CARD - 36, 110, "go_on", "Go on", "green", 28) + action(PAGE_W - 228, PAGE_H - CARD - 36, 110, "forget", "Forget", "", 28)) +
         container(0, CARD + 8, PAGE_W, PAGE_H - CARD - 8, "build_check",
@@ -313,7 +314,7 @@ const pictured = (name, source) => {
   frame.visible = Boolean(source);
   if (!source || pictures.get(name) === source) return;
   pictures.set(name, source);
-  ext.ui.bitmap(source).then((bitmap) => pictures.get(name) === source && find(`${name}_picture`) && (find(`${name}_picture`).bitmap = bitmap)).catch(() => {});
+  ext.ui.bitmap(source).then((bitmap) => pictures.get(name) === source && find(`${name}_picture`) && (find(`${name}_picture`).bitmap = bitmap.clone())).catch(() => {});
 };
 const CARD_TEXT = PAGE_W - TEXT_X - 120;
 const drawCard = (at, { source = "", title = "", from, status, tone = GREEN, counts, line, buttons = [] }) => {
@@ -490,6 +491,15 @@ function busyPage(record) {
   tint("build_line", problems.length ? RED : GREY);
 }
 
+const drawing = ext.parts.picturePage({
+  W: PAGE_W, H: PAGE_H, CARD, GREEN, AMBER, about, small, menu, Menu, find, fill, valueOf, onClick, onChange, reveal, drawCard, pictured, doing, count,
+  render: () => render(),
+  open: () => go("sections", { picture: true }),
+  close: () => (state.picture = false),
+  done: (id) => go("sections", { sections: id }),
+});
+pages.picture = drawing.draw;
+
 let frame = 0;
 const render = () => {
   if (!win?.isOpen) return;
@@ -499,7 +509,7 @@ const render = () => {
   });
 };
 function draw() {
-  const shown = state.more && state.tab in LISTS ? "more" : state.tab;
+  const shown = state.picture ? "picture" : state.more && state.tab in LISTS ? "more" : state.tab;
   for (const name of Object.keys(pages)) reveal(`page_${name}`, name === shown);
   for (const [id] of TABS) {
     reveal(`nav_${id}_on`, id === state.tab);
@@ -514,7 +524,7 @@ function draw() {
 }
 
 function setUp() {
-  const icon = (name, file) => ext.ui.bitmap(ext.images[file]).then((bitmap) => (find(name).bitmap = bitmap)).catch(() => {});
+  const icon = (name, file) => ext.ui.bitmap(ext.images[file]).then((bitmap) => (find(name).bitmap = bitmap.clone())).catch(() => {});
   icon("head_icon", "icon.png");
   for (const [id] of TABS) {
     icon(`nav_${id}_icon`, `nav/${id}.png`);
@@ -549,9 +559,9 @@ function setUp() {
     writing?.();
     writing = ext.setTimeout(doing("naming a copy", async () => store.put("records", { ...(await store.get("records", id)), title: title.trim() })), 400);
   });
-  for (const at of ["rooms", "sections", "more", "build", "wired", "projects"]) for (const [button] of BUTTONS) onClick(`${at}_${button}`, () => presses[`${at}_${button}`]?.());
+  for (const at of ["rooms", "sections", "more", "picture", "build", "wired", "projects"]) for (const [button] of BUTTONS) onClick(`${at}_${button}`, () => presses[`${at}_${button}`]?.());
   const presser = {
-    copy_room: () => copyThis(), copy_section: () => copyPart(), move, pick_up: pickUp, read_wired: readWired, open_files: pickFiles,
+    copy_room: () => copyThis(), copy_section: () => copyPart(), from_picture: drawing.pick, move, pick_up: pickUp, read_wired: readWired, open_files: pickFiles,
     back: () => (state.more = false),
     pause_build: () => pause(!work.paused),
     stop_build: stop,
@@ -575,6 +585,7 @@ function setUp() {
     }),
   };
   for (const [name, run] of Object.entries(presser)) onClick(name, run);
+  drawing.setUp();
   const { WINDOW_EVENT_SELECTED: on, WINDOW_EVENT_UNSELECTED: off } = oc.class("WindowEvent");
   for (const key of ["wired", "walls", "bots", "translate", "settings", "backup"]) {
     find(`${key}_box`).addEventListener(on, ext.guard(() => options[key] || (options[key] = true), key));
@@ -604,6 +615,7 @@ const toggle = () => (win?.isOpen ? win.close() : open());
 
 state.watch(render);
 work.watch(render);
+drawing.shape.watch(render);
 options.watch(() => {
   needs.at = 0;
   render();

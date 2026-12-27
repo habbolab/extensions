@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { load, settle } from "./fake.mjs";
 
-const FILES = ["core", "room", "wired", "store", "variables", "copy", "posters", "place", "build", "sections", "check", "projects"].map((name) => `room-tools/${name}.js`);
+const FILES = ["core", "room", "wired", "store", "variables", "copy", "posters", "place", "build", "sections", "check", "projects", "picture"].map((name) => `room-tools/${name}.js`);
 const start = (game = {}) => {
   const loaded = load(FILES, { game: { room: { id: 1, isOwner: true }, ...game } });
   return { ...loaded, parts: loaded.ext.parts };
@@ -133,4 +133,20 @@ test("rooms of a project are linked by the numbers of their linkers", () => {
   const { linksBetween } = start().parts;
   const room = (id, target) => ({ floor: [{ id, name: "wf_room_linker" }], links: { [id]: target } });
   assert.equal(linksBetween([room(1, 2), room(2, 1), room(3, 99)]), 2);
+});
+
+test("a picture becomes blocks in the colours there are, on the floor or as a wall", () => {
+  const { mosaic, sectionOf, widest } = start().parts.picture;
+  const palette = [0xffffff, 0x222222, 0xe14218];
+  const pixels = [[250, 20, 20, 255], [10, 10, 10, 255], [240, 240, 240, 255], [0, 0, 0, 0]].flat();
+  const tiles = mosaic({ width: 2, height: 2, data: Uint8ClampedArray.from(pixels) }, palette);
+  assert.deepEqual(plain(tiles), [[0xe14218, 0x222222], [0xffffff, null]]);
+  const made = (way) => plain(sectionOf(tiles, { title: "Mine", block: "bc_block_1_recolorable", way }));
+  const spots = ({ floor }) => floor.map(({ x, y, z }) => [x, y, z]);
+  assert.deepEqual(spots(made("flat")), [[0, 0, 0], [1, 0, 0], [0, 1, 0]]);
+  assert.deepEqual(spots(made("left")), [[0, 0, 1], [1, 0, 1], [0, 0, 0]]);
+  assert.deepEqual(spots(made("right")), [[0, 1, 1], [0, 0, 1], [0, 1, 0]]);
+  assert.deepEqual([made("flat").floor[0].map, made("flat").floor[0].state, made("left").floor[0].state], [{ r: 0xe1, g: 0x42, b: 0x18 }, "4", "0"]);
+  assert.deepEqual([made("right").part, made("right").area], [true, { x: 0, y: 0, w: 1, h: 2 }]);
+  assert.equal(widest({ naturalWidth: 100, naturalHeight: 400 }), 15);
 });

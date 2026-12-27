@@ -6,6 +6,7 @@ openclient menu.
 - Rooms: copies a whole room, with its floor, furni, wall items, wired, variables, links, bots and settings, and builds it
   again in a new room
 - Sections: copies a part of a room, and pastes it, updates one that stands somewhere, moves it or picks it up
+- From a picture: makes a section of coloured blocks from a PNG or JPG, on the floor or standing as a wall. Paste builds it
 - Build: shows what you have and what is missing before you start, and what went wrong after. You can pause, stop, and go
   on later
 - Wired: reads every box in the room and finds what is wrong: furni or variables that are gone, signals nobody sends,
@@ -29,6 +30,6 @@ Your copies are in your browser. Save as file keeps one for yourself or for some
 
 ## Good to know
 
-- Only Builders Club members can change a floor and place blocks
+- Only Builders Club members can change a floor and place blocks, so also pictures
 - You need rights in a room to copy its wired and to build in it
 - A copy of a room somebody else made is theirs. Ask first
