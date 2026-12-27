@@ -2,6 +2,7 @@ const ext = oc.extension();
 const { ask, sleep, stayWhile, nameOf, work } = ext.parts;
 
 // The room as the hotel describes it. The client's own copy shows furni halfway a move, and a bit higher than it is.
+const names = new Map();
 const room = { id: 0, floor: new Map(), wall: new Map(), map: "", door: null, look: {}, walls: {}, labels: new Map(), bots: [], complete: false, leaving: false };
 const listeners = new Set();
 const listen = (names, run) => {
@@ -65,6 +66,12 @@ listen("RoomReady", ({ roomId }) => {
   for (const map of [room.floor, room.wall, room.labels]) map.clear();
   tell("room");
 });
+listen("GetGuestRoomResult", ({ data }) => {
+  if (!data?.flatId) return;
+  names.set(data.flatId, data.roomName);
+  if (data.flatId === room.id) tell("room");
+});
+const roomName = () => names.get(room.id) || `Room ${room.id}`;
 listen("CloseConnection", () => {
   Object.assign(room, { id: 0, complete: false });
   tell("room");
@@ -135,6 +142,11 @@ listen("FurnitureLabelsAndRegionsUpdate", ({ addedOrUpdated, removedIds }) => {
   removedIds.forEach((id) => room.labels.delete(id));
 });
 
+// The hotel leaves out the empty rows and columns at the end of a floor.
+const sameFloor = (a, b) => {
+  const trimmed = (map) => map.split("\r").map((row) => row.replace(/x+$/, "")).join("\r").replace(/\r+$/, "");
+  return trimmed(a) === trimmed(b);
+};
 const rows = () => room.map.split("\r");
 const heightAt = (x, y, map = rows()) => {
   const tile = map[y]?.[x];
@@ -151,6 +163,7 @@ const whole = async () => {
   const id = ext.game.room?.id;
   if (!id) throw new Error("Go into a room first");
   if (!room.complete || !room.map || !room.door || room.id !== id) await enter(id);
+  if (!names.has(id)) await ask("other", "GetGuestRoom", [id, 0, 0], "GetGuestRoomResult", { tries: 1, where: ({ values }) => values.data?.flatId === id }).catch(() => null);
 };
 // From here on, everything is for this room only.
 const stay = () => {
@@ -160,4 +173,4 @@ const stay = () => {
 const leave = () => stayWhile(null);
 const rights = () => (ext.game.room?.controllerLevel ?? 0) > 0 || Boolean(ext.game.room?.isOwner);
 
-Object.assign(ext.parts, { room, watchRoom: watch, rows, heightAt, enter, whole, stay, leave, rights });
+Object.assign(ext.parts, { room, roomName, watchRoom: watch, rows, sameFloor, heightAt, enter, whole, stay, leave, rights });

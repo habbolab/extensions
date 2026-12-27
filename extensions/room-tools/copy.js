@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { run, tick, problem, room, whole, rights, hotel, ask, readBoxes, readObject, kindOf, titleOf, readVariables, readHolders, rememberVariables, store, each, SNAPSHOTS, tilesOf, heightAt } = ext.parts;
+const { run, tick, problem, room, roomName, whole, rights, hotel, ask, readBoxes, readObject, kindOf, titleOf, readVariables, readHolders, rememberVariables, store, each, SNAPSHOTS, tilesOf, heightAt } = ext.parts;
 
 const READ = /^(conf_area_hide|wf_room_linker|roombg_color)$/;
 const SCREEN = /^wf_ui_/;
@@ -167,7 +167,6 @@ async function backUp(step) {
 }
 
 const botsOf = () => (ext.game.room?.users ?? []).filter(({ kind }) => kind === "bot").map(({ name, x, y, dir }) => ({ name, x, y, dir }));
-const roomName = () => ext.game.session?.roomName || document.title.split(" | ")[1] || `Room ${room.id}`;
 
 const copyRoom = (title) =>
   run("Copying the room", STEPS, async (step) => {
@@ -189,4 +188,4 @@ const copySection = (title, area) =>
     return finish(step, record, title);
   });
 
-Object.assign(ext.parts, { copyRoom, copySection, backUp, roomName, readWired, inside, usedBy, drawing, SHARED, NOTE, where });
+Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, inside, usedBy, drawing, SHARED, NOTE, where });

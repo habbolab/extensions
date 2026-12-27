@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { run, tick, problem, sleep, gate, each, ask, send, room, rows, heightAt, enter, whole, stay, rights, hotel, furni, titleOf, tilesOf, isMember, kindOf, SNAPSHOTS, NAMED, readBox, readBoxes, saveBox, sameBox, readObject, setObject, setAltitude, setState, moveTo, MAKE, TAKE, readVariables, between, Names, store, readInventory, inventory, Placer, modern, STACKING, layCarpet, setHeight, pickUp, tileKey, usedBy, SHARED, NOTE, where } = ext.parts;
+const { run, tick, problem, sleep, gate, each, ask, send, room, rows, sameFloor, heightAt, enter, whole, stay, rights, hotel, furni, titleOf, tilesOf, isMember, kindOf, SNAPSHOTS, NAMED, readBox, readBoxes, saveBox, sameBox, readObject, setObject, setAltitude, setState, moveTo, MAKE, TAKE, readVariables, between, Names, store, readInventory, inventory, Placer, modern, STACKING, layCarpet, setHeight, pickUp, tileKey, usedBy, SHARED, NOTE, where } = ext.parts;
 
 const STEPS = ["Room", "Backup", "Stacking tiles", "Furni", "Heights", "States", "Wall items", "Variables", "Wired", "Settings", "Links and bots", "Check", "Clean up"];
 const DISABLER = "conf_wired_disable";
@@ -36,8 +36,8 @@ async function setFloor(map, door, walls = {}) {
   const answer = await Promise.race([fresh, refused.then((error) => error ?? fresh)]);
   if (answer instanceof Error) throw answer;
   await sleep(800);
-  if (room.map !== map) await enter(room.id);
-  if (room.map !== map) throw new Error("The hotel did not take the floor");
+  if (!sameFloor(room.map, map)) await enter(room.id);
+  if (!sameFloor(room.map, map)) throw new Error("The hotel did not take the floor");
 }
 
 const USUAL = { description: "", password: "", maximumVisitors: 25, categoryId: 13, tags: [], tradeMode: 0, allowPets: true, allowFoodConsume: false, allowWalkThrough: true, hideWalls: false, wallThickness: 0, floorThickness: 0, whoCanMute: 0, whoCanKick: 0, whoCanBan: 0, chatFloodSensitivity: 1, leaveOnDoorTileEnabled: true, idleSleepEnabled: true, idleSleepTimeoutSeconds: 300, idleAutokickEnabled: true, idleAutokickTimeoutSeconds: 900, muteAllPets: false };
@@ -510,14 +510,17 @@ async function begin(progress, step) {
 
 async function work(record, progress, options, step) {
   await step("Room");
-  if (options.where === "new" && !progress.room) progress.room = await makeRoom(options.settings === false ? { ...record, settings: null } : record);
+  if (options.where === "new" && !progress.room) {
+    progress.room = await makeRoom(options.settings === false ? { ...record, settings: null } : record);
+    await store.put("builds", progress);
+  }
   await begin(progress, step);
   if (options.where !== "new" && !progress.ids.length && !progress.carpet.length && room.floor.size) throw new Error("There is furni in this room. A whole room is only built in an empty one");
   const door = record.door ?? room.door;
   const shape = isMember() && record.map;
   const { map, spots } = withSpots(record.map, 2);
-  if (shape && room.map !== map) await setFloor(map, { x: spots[0][0], y: spots[0][1], dir: 2 }, record.walls ?? {});
-  if (!shape && room.map !== record.map) throw new Error("The floor of this room is another one, and only Builders Club members can change it");
+  if (shape && !sameFloor(room.map, map)) await setFloor(map, { x: spots[0][0], y: spots[0][1], dir: 2 }, record.walls ?? {});
+  if (!shape && !sameFloor(room.map, record.map)) throw new Error("The floor of this room is another one, and only Builders Club members can change it");
   await store.put("builds", progress);
   if (!shape) await stepAside();
   await put(record, progress, options, step, { spot: shape ? spots[1] : empty(new Set(record.floor.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)))) });

@@ -53,7 +53,7 @@ const LISTS = {
 
 async function look() {
   records = (await store.all("records")).map(summaryOf).sort((a, b) => b.at - a.at);
-  builds = (await store.all("builds")).filter(({ done, ids }) => !done && ids.length).map(({ ids, saved, carpet, ...build }) => ({ ...build, placed: ids.length })).sort((a, b) => b.at - a.at);
+  builds = (await store.all("builds")).filter(({ done, ids, options: { where } }) => !done && (ids.length || where === "new")).map(({ ids, saved, carpet, ...build }) => ({ ...build, placed: ids.length })).sort((a, b) => b.at - a.at);
   projects = (await store.all("projects")).sort((a, b) => b.at - a.at);
   render();
 }

@@ -36,7 +36,7 @@ async function readInventory() {
       if (error) failed(error);
       else done();
     };
-    oc.send("RequestFurniInventory");
+    oc.send(ext.game.room ? "RequestFurniInventory" : "RequestFurniInventoryWhenNotInRoom");
   });
   return inventory;
 }
