@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, realpathSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { Script } from "node:vm";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -124,9 +124,9 @@ export function build(root = ROOT) {
     for (const file of files) {
       if (!exists(dir + file)) continue;
       try {
-        execFileSync(process.execPath, ["--check", at(dir + file)], { stdio: "pipe" });
+        new Script(readFileSync(at(dir + file), "utf8"), { filename: at(dir + file) });
       } catch (error) {
-        problems.push(`${dir}${file} does not parse:\n${error.stderr}`);
+        problems.push(`${dir}${file} does not parse:\n${error.stack}`);
       }
     }
 

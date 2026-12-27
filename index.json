@@ -189,13 +189,16 @@
   },
   {
    "id": "wired-overview",
-   "name": "Wired overview",
-   "description": "Every wired stack in the room in one list, with what is in each stack. Open with :wired.",
+   "name": "Wired tools",
+   "description": "Every wired stack in the room with what is in it, and sorts the boxes of a stack by kind. Open with :wired.",
    "author": "habbolab",
-   "version": "1.1.0",
+   "version": "2.0.0",
    "client": ">=2026.12.19",
    "uses": [
-    "game"
+    "packets",
+    "send",
+    "game",
+    "storage"
    ],
    "source": "extensions/wired-overview/",
    "reviewed": true,
@@ -203,7 +206,9 @@
    "color": "#1d5a75",
    "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/wired-overview",
    "screenshots": [
-    "extensions/wired-overview/screenshot.png"
+    "extensions/wired-overview/stacks.png",
+    "extensions/wired-overview/stack.png",
+    "extensions/wired-overview/sort.png"
    ]
   },
   {
@@ -324,9 +329,9 @@
   {
    "id": "admin",
    "name": "Admin mode",
-   "description": "Shows ids, types, owners and positions in the info panel of furni and users.",
+   "description": "Shows ids, types, owners and positions in the info panel of furni and users, and what the hotel tells about a gift.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "uses": [
     "game",
     "client"
@@ -340,9 +345,9 @@
   {
    "id": "activity-log",
    "name": "Activity log",
-   "description": "Remembers everything that happens: chat, people, rooms, friends, trades, furni and money, with search, profiles, alerts and statistics. Open with :log.",
+   "description": "Remembers everything that happens: chat, people, rooms, friends, trades, wired chests, furni and money, with search, profiles, alerts and statistics. Open with :log.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
