@@ -329,6 +329,30 @@
     "extensions/activity-log/person.png",
     "extensions/activity-log/statistics.png"
    ]
+  },
+  {
+   "id": "room-tools",
+   "name": "Super Room Tools",
+   "description": "Copies rooms and sections with all their wired, and builds them again. Open with :roomtools.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/room-tools/",
+   "reviewed": true,
+   "icon": "extensions/room-tools/icon.png",
+   "color": "#2f7396",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-tools",
+   "screenshots": [
+    "extensions/room-tools/rooms.png",
+    "extensions/room-tools/check.png",
+    "extensions/room-tools/build.png"
+   ]
   }
  ]
 }
