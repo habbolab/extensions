@@ -1,0 +1,19 @@
+{
+ "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js"],
+ "build-tools": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
+ "wired-overview": ["window.js", "core.js", "room.js", "wired.js"],
+ "comfort": ["window.js"],
+ "friends": ["window.js"],
+ "chat-tools": ["window.js"],
+ "rooms": ["window.js"],
+ "room-look": ["window.js"],
+ "translate": ["window.js"],
+ "script-pad": ["window.js"],
+ "outfits": ["window.js"],
+ "pib-plus": ["window.js"],
+ "plant-care": ["window.js"],
+ "market-average": ["window.js"],
+ "mod-tools": ["window.js"],
+ "packet-triggers": ["window.js"],
+ "room-export": ["window.js"]
+}

@@ -209,8 +209,30 @@ export function build(root = ROOT) {
   return { problems, extensions, current, text: JSON.stringify({ format: 1, extensions }, null, 1) + "\n" };
 }
 
+// Scripts more extensions use are in shared/, and every one of those has a copy, as an extension is a folder on its own.
+export function share(check = false, root = ROOT) {
+  const file = join(root, "shared", "extensions.json");
+  if (!existsSync(file)) return;
+  const stale = [];
+  for (const [folder, names] of Object.entries(JSON.parse(readFileSync(file, "utf8")))) {
+    if (!existsSync(join(root, "extensions", folder))) continue;
+    for (const name of names) {
+      const source = readFileSync(join(root, "shared", name), "utf8");
+      const copy = join(root, "extensions", folder, name);
+      if (existsSync(copy) && readFileSync(copy, "utf8") === source) continue;
+      if (check) stale.push(`extensions/${folder}/${name} is not the same as shared/${name}, run node build.mjs`);
+      else writeFileSync(copy, source);
+    }
+  }
+  if (stale.length) {
+    console.error(stale.join("\n"));
+    process.exit(1);
+  }
+}
+
 function main() {
   const check = process.argv.includes("--check");
+  share(check);
   const { problems, extensions, current, text } = build();
   if (check && text !== current) problems.push("index.json is out of date, run node build.mjs");
   if (problems.length) {

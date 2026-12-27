@@ -127,4 +127,6 @@ const tilesOf = ({ name, x, y, dir }) => {
 // Only Builders Club members can change a floor, and place its blocks.
 const isMember = () => (ext.game.engine?.catalog?.builderSecondsLeft ?? 0) > 0;
 
-ext.parts = { Stopped, work, sleep, gate, stayWhile, turn, send, ask, each, run, tick, problem, pause, stop, data, hotel, furni, wallFurni, nameOf, titleOf, sizeOf, tilesOf, isMember, ANSWER };
+const NOTE = /^post_it/;
+
+ext.parts = { ...ext.parts, NOTE, Stopped, work, sleep, gate, stayWhile, turn, send, ask, each, run, tick, problem, pause, stop, data, hotel, furni, wallFurni, nameOf, titleOf, sizeOf, tilesOf, isMember, ANSWER };

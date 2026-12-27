@@ -1,9 +1,8 @@
 const ext = oc.extension();
-const { run, tick, problem, room, roomName, whole, rights, hotel, ask, readBoxes, readObject, kindOf, titleOf, readVariables, readHolders, rememberVariables, store, each, SNAPSHOTS, tilesOf, heightAt } = ext.parts;
+const { run, tick, problem, room, roomName, whole, rights, hotel, ask, readBoxes, readObject, kindOf, titleOf, readVariables, readHolders, rememberVariables, store, each, SNAPSHOTS, tilesOf, heightAt, NOTE } = ext.parts;
 
 const READ = /^(conf_area_hide|wf_room_linker|roombg_color)$/;
 const SCREEN = /^wf_ui_/;
-const NOTE = /^post_it/;
 const SHARED = 11;
 
 const where = ({ x, y }) => `${x}, ${y}`;
@@ -188,4 +187,4 @@ const copySection = (title, area) =>
     return finish(step, record, title);
   });
 
-Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, inside, usedBy, drawing, SHARED, NOTE, where });
+Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, inside, usedBy, drawing, SHARED, where });

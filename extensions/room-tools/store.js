@@ -50,7 +50,7 @@ const summaryOf = (record) => ({
   picture: record.picture,
 });
 
-// Files of superroomtools (G-Earth).
+// Files of an older room tool.
 const OLD_KINDS = { triggers: "trigger", conditions: "condition", effects: "effect", addons: "addon", selectors: "selector", variables: "variable" };
 const oldBox = (kind) => (box) => ({
   id: box.wiredId,
@@ -111,7 +111,7 @@ function fromRoomTools(file, title) {
   };
 }
 
-// Presets of G-Presets.
+// Files with a preset: furni with their wired.
 const presetBoxes = (wired) => oldWired({ ...wired, bindings: [] });
 function fromPresets(file, title) {
   const furni = file.furni ?? file.furniture;
@@ -143,7 +143,7 @@ function fromPresets(file, title) {
   };
 }
 
-// Other files of superroomtools: texts in other languages, names of variables, and rooms that belong together.
+// Files that go with rooms: texts in other languages, names of variables, and rooms that belong together.
 const LANGUAGES = /^(com|com\.br|com\.tr|de|es|fi|fr|it|nl)$/;
 // Some of those files have their letters written twice.
 const repaired = (text) => {

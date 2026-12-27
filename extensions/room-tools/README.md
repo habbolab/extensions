@@ -24,7 +24,7 @@ the old colours are gone from the hotel, so the new ones take their place in the
 
 ## Files
 
-Open files, under Options, takes rooms, sections, texts, variables and projects of superroomtools, and presets of G-Presets.
+Open files, under Options, takes copies you saved, and rooms, sections, presets, texts and variables of older room tools.
 Your copies are in your browser. Save as file keeps one for yourself or for somebody else.
 
 ## Good to know

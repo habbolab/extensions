@@ -76,7 +76,7 @@ test("nothing is picked up without a yes", async () => {
   assert.deepEqual(sent.filter(([name]) => name === "PickupObject"), []);
 });
 
-test("a copy of superroomtools is read with its snapshots", () => {
+test("a copy of an older room tool is read with its snapshots", () => {
   const { parts } = start();
   const [record] = parts.readFile({
     hotel: "nl", room_id: 7, floor_map: "000\r", entry_x: 0, entry_y: 0,
