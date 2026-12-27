@@ -67,8 +67,14 @@ class Table {
       return new ext.ui.Row({ key: this.keyOf(item), item }, (at) => cells[at], cells.join("\u0001"));
     });
     const drawn = rows.map((row) => `${row.identifier} ${row._shown}`).join("\n");
+    // The client's table leaves rows it already has where they are, so it starts over when they change places.
+    const keys = rows.map((row) => row.identifier);
+    const had = new Set(this.keys);
+    const has = new Set(keys);
+    const kept = keys.filter((key) => had.has(key));
+    if ((this.keys ?? []).filter((key) => has.has(key)).some((key, at) => key !== kept[at])) this.view.setObjects([]);
     if (drawn !== this.drawn) this.view.setObjects(rows);
-    this.drawn = drawn;
+    Object.assign(this, { drawn, keys });
     const key = chosen ? String(this.keyOf(chosen)) : null;
     if ((this.view.selected?.identifier ?? null) !== key) this.view.trySelect(rows.find((row) => row.identifier === key) ?? null);
     this.busy = false;
