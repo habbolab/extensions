@@ -10,7 +10,7 @@ const STEPS = [["1", "1 step"], ["5", "5 steps"], ["10", "10 steps"]];
 const SIDES = [["l", "Left wall"], ["r", "Right wall"]];
 
 const state = ext.state({ find: "", last: 0, copied: "" });
-const saved = ext.state({ step: "1", shape: "row", across: "2", down: "2", columns: "4", slant: true }, { persist: "lineup" });
+const saved = ext.state({ step: "1", shape: "row", across: "4", down: "4", columns: "4", slant: true }, { persist: "lineup" });
 const picked = ext.state({ ids: [] });
 
 const here = () => (roomId() ? `${many(items().length, "wall item")} in ${roomName()}` : "No room");

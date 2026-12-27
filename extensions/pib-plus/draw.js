@@ -8,7 +8,7 @@ const { label, field, action, well, node, picture } = xml;
 
 const EMPTY = "0".repeat(COLUMNS * ROWS);
 const state = ext.state({ start: null, pixels: null, width: 0 });
-const saved = ext.state({ kind: "", apart: "8", slant: true, side: "r", step: "1", show: true, text: "", grid: EMPTY, dark: "50" }, { persist: "drawing" });
+const saved = ext.state({ kind: "", apart: "16", slant: true, side: "r", step: "1", show: true, text: "", grid: EMPTY, dark: "50" }, { persist: "drawing" });
 
 const kindNow = () => bag.kinds.find(({ key }) => key === saved.kind) ?? bag.kinds[0];
 const gridCells = () => [...saved.grid].flatMap((bit, at) => (bit === "1" ? [[at % COLUMNS, Math.floor(at / COLUMNS)]] : []));

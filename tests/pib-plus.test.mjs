@@ -6,12 +6,12 @@ const FILES = ["core", "here", "wall", "arrange", "letters", "make"].map((name) 
 const HEIGHTS = { "3,0": 3.6, "0,5": 3.6, "4,4": 2 };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-function start({ wall = [], floor = true, ...game } = {}) {
+function start({ wall = [], floor = true, scale = 32, ...game } = {}) {
   const objects = new Map();
   const gone = [];
   const engine = {
     _activeRoomActiveCanvas: 1,
-    getLegacyGeometry: () => ({ getTileHeight: (x, y) => HEIGHTS[`${x},${y}`] ?? 0 }),
+    getLegacyGeometry: () => ({ scale, getTileHeight: (x, y) => HEIGHTS[`${x},${y}`] ?? 0 }),
     getFurniStackingHeightMap: () => ({ validateLocation: (x, y) => floor && x >= 1 && y >= 1 && x < 40 && y < 40 }),
     getRoomObject: (room, id) => objects.get(id) ?? null,
     disposeObjectWallItem: (room, id) => gone.push(id),
@@ -47,6 +47,15 @@ test("a place is where the client puts it, to the last step", () => {
   // As the client itself has them.
   assert.deepEqual(point(":w=3,0 l=10,40 r"), [3.125, 0.5, 1.4125]);
   assert.deepEqual(point(":w=0,5 l=10,40 l"), [0.5, 4.875, 1.2875]);
+});
+
+test("a room can have more steps in a tile", () => {
+  const { parts } = start({ scale: 64 });
+  const place = parts.readPlace(":w=5,0 l=10,30 r");
+  const { x, y, z } = parts.pointOf(place);
+  assert.deepEqual([x, y, z].map((value) => Number(value.toFixed(6))), [4.8125, 0.5, -0.78125]);
+  assert.equal(parts.writePlace(parts.placeOf({ x, y, z }, 180)), ":w=5,0 l=10,30 r");
+  assert.equal(parts.writePlace(parts.move(place, 32)), ":w=6,0 l=10,14 r");
 });
 
 test("a place comes back exactly, from text and from the room", () => {

@@ -19,4 +19,4 @@ Open it with `:walls` or from the settings menu.
 
 You see everything on your own screen first. Nothing is sent before you press Place and say yes. It goes one by one, you can stop it, and Undo moves things back. Pick up takes away what Write and Draw placed. Sticky notes are thrown away then, as the hotel does not give them back.
 
-A step is the smallest move the hotel knows, two pixels at normal zoom. You need rights in the room, or the item has to be yours. When you go to another room, it stops.
+A step is the smallest move the hotel knows, in most rooms one pixel at normal zoom. You need rights in the room, or the item has to be yours. When you go to another room, it stops.

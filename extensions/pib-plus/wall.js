@@ -2,8 +2,6 @@ const ext = oc.extension();
 const { roomId } = ext.parts;
 
 const WALL = 20;
-// The hotel counts a tile as 16 steps. A step is two pixels on the screen, sideways as well as down.
-const TILE = 16;
 const LEFT = 90;
 const RIGHT = 180;
 const PLACE = /^:w=(-?\d+),(-?\d+) l=(-?\d+),(-?\d+) ([lr])$/;
@@ -17,32 +15,44 @@ const read = (text) => {
 const write = ({ x, y, left, down, side }) => `:w=${x},${y} l=${left},${down} ${side}`;
 
 const geometry = () => ext.game.engine?.getLegacyGeometry(roomId());
+// How many steps the hotel counts for a tile, which is not the same in every room. In most a step is a pixel.
+const perTile = () => (geometry()?.scale || 64) / 2;
 const heightAt = (x, y) => geometry()?.getTileHeight(x, y) ?? 0;
 
 // Where the client puts it in the room, and back. The client itself cuts the steps off, which can lose one.
-const pointOf = ({ x, y, left, down, side }) =>
-  side === "r"
-    ? { x: x + left / TILE - 0.5, y: y + 0.5, z: heightAt(x, y) - (down - left / 2) / TILE }
-    : { x: x + 0.5, y: y - left / TILE + 0.5, z: heightAt(x, y) - (down - (TILE - left) / 2) / TILE };
+const pointOf = ({ x, y, left, down, side }) => {
+  const size = perTile();
+  return side === "r"
+    ? { x: x + left / size - 0.5, y: y + 0.5, z: heightAt(x, y) - (down - left / 2) / size }
+    : { x: x + 0.5, y: y - left / size + 0.5, z: heightAt(x, y) - (down - (size - left) / 2) / size };
+};
 const placeOf = (point, turned) => {
+  const size = perTile();
   const right = turned === RIGHT;
   const along = right ? point.x + 0.5 : 0.5 - point.y;
-  const steps = Math.round(along * TILE);
-  const tile = right ? Math.floor(steps / TILE) : Math.ceil(steps / TILE) - 1;
-  const left = steps - tile * TILE;
+  const steps = Math.round(along * size);
+  const tile = right ? Math.floor(steps / size) : Math.ceil(steps / size) - 1;
+  const left = steps - tile * size;
   const [x, y] = right ? [tile, Math.round(point.y - 0.5)] : [Math.round(point.x - 0.5), -tile];
-  return { x, y, left, down: Math.round((heightAt(x, y) - point.z) * TILE + (right ? left : TILE - left) / 2), side: right ? "r" : "l" };
+  return { x, y, left, down: Math.round((heightAt(x, y) - point.z) * size + (right ? left : size - left) / 2), side: right ? "r" : "l" };
 };
 
 // Where a place is on the screen, in steps.
-const spotOf = ({ x, y, left, down, side }) => [TILE * (x - y) + left - (side === "r" ? TILE : 0), (TILE / 2) * (x + y) + down - TILE * heightAt(x, y)];
+const spotOf = ({ x, y, left, down, side }) => {
+  const size = perTile();
+  return [size * (x - y) + left - (side === "r" ? size : 0), (size / 2) * (x + y) + down - size * heightAt(x, y)];
+};
 // The same spot on the screen, written from another tile.
-const from = (place, x, y, left = place.left) => ({ ...place, x, y, left, down: Math.round(place.down + (TILE / 2) * (place.x + place.y - x - y) + TILE * (heightAt(x, y) - heightAt(place.x, place.y))) });
+const from = (place, x, y, left = place.left) => {
+  const size = perTile();
+  return { ...place, x, y, left, down: Math.round(place.down + (size / 2) * (place.x + place.y - x - y) + size * (heightAt(x, y) - heightAt(place.x, place.y))) };
+};
 const move = (place, across, down = 0) => {
+  const size = perTile();
   const steps = place.left + across;
   const right = place.side === "r";
-  const tiles = right ? Math.floor(steps / TILE) : Math.ceil(steps / TILE) - 1;
-  return from({ ...place, down: place.down + down }, place.x + (right ? tiles : 0), place.y - (right ? 0 : tiles), steps - tiles * TILE);
+  const tiles = right ? Math.floor(steps / size) : Math.ceil(steps / size) - 1;
+  return from({ ...place, down: place.down + down }, place.x + (right ? tiles : 0), place.y - (right ? 0 : tiles), steps - tiles * size);
 };
 // What is drawn on top follows from how near it is to you. One tile nearer and one down is the same spot on the screen.
 const nearer = (place, tiles) => from(place, place.x + tiles, place.y + tiles);
@@ -62,14 +72,15 @@ const vector = ({ x, y, z }) => new (oc.class("Vector3d"))(x, y, z);
 const depthOf = (place) => view()?.getScreenPosition(vector(pointOf(place)))?.z ?? 0;
 // A place on the floor in the middle of what you see.
 const middle = (side = "r") => {
+  const size = perTile();
   const [shown, eye] = [canvas(), view()];
   if (!shown || !eye) return null;
   const screen = { x: -shown.screenOffsetX, y: -shown.screenOffsetY };
   const floor = eye.getPlanePosition(screen, vector({ x: 0, y: 0, z: 0 }), vector({ x: 1, y: 0, z: 0 }), vector({ x: 0, y: 1, z: 0 }));
   if (!floor) return null;
-  const place = { x: Math.floor(floor.x), y: Math.floor(floor.y), left: TILE / 2, down: 0, side };
+  const place = { x: Math.floor(floor.x), y: Math.floor(floor.y), left: size / 2, down: 0, side };
   const at = eye.getScreenPoint(vector(pointOf(place)));
-  const step = eye.scale / (2 * TILE);
+  const step = eye.scale / (2 * size);
   return at ? move(place, Math.round((screen.x - at.x) / step), Math.round((screen.y - at.y) / step)) : null;
 };
 
@@ -120,8 +131,8 @@ const NONE = { left: 0, top: 0, width: 0, height: 0 };
 const boxOf = (id) => {
   const seen = objectOf(id)?.getVisualization();
   const box = seen?.boundingRectangle ?? NONE;
-  const size = 2 * (seen?._spriteRenderScale || 1) * ((view()?.scale ?? 64) / 64);
-  return Object.fromEntries(Object.keys(NONE).map((key) => [key, Math.round((box[key] || 0) / size)]));
+  const step = (32 / perTile()) * (seen?._spriteRenderScale || 1) * ((view()?.scale ?? 64) / 64);
+  return Object.fromEntries(Object.keys(NONE).map((key) => [key, Math.round((box[key] || 0) / step)]));
 };
 
 ext.parts = { ...ext.parts, WALL, readPlace: read, writePlace: write, pointOf, placeOf, spotOf, move, nearer, inSight, depthOf, middle, vector, items, draft, plan, putBack, boxOf, onWall: (run) => watchers.add(run), wallChanged: changed };
