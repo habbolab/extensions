@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { xml, INK, PARTS, NAMES, saved, addOutfit, removeOutfit, renameOutfit, moveOutfit, writeOutfits, readOutfits, club, knowsMine, missingFrom, wearable, randomLook, trying, isTrying, tryOn, stopTrying, effectsKnown, draft, clothesPage } = ext.parts;
+const { xml, INK, PARTS, NAMES, saved, addOutfit, removeOutfit, renameOutfit, moveOutfit, writeOutfits, readOutfits, club, knowsMine, missingFrom, isSame, wearable, randomLook, trying, isTrying, tryOn, stopTrying, effectsKnown, draft, clothesPage } = ext.parts;
 const { about, action, field, heading, menu, table, checkbox, container, background, node, variable, CARD } = xml;
 
 const TOP = CARD + 8;
@@ -13,16 +13,26 @@ const has = (word, ...texts) => texts.some((text) => String(text ?? "").toLowerC
 const me = () => ext.game.me;
 const clubName = () => ["Without club clothes", "With HC clothes", "With VIP clothes"][Math.min(club(), 2)];
 
+// The hotel ignores a look that comes too soon after the last one.
+const AGAIN = 3000;
+const TRIES = 3;
+let wanted = null;
 function wear(figure, gender) {
   if (!figure || !me()) return;
   stopTrying();
-  ext.packets.send("UpdateFigureData", figure, gender);
+  const mark = (wanted = {});
+  const ask = (left) => {
+    if (wanted !== mark || !me() || (left < TRIES && isSame(figure, me().figure))) return;
+    ext.packets.send("UpdateFigureData", figure, gender);
+    if (left > 1) ext.setTimeout(() => ask(left - 1), AGAIN);
+  };
+  ask(TRIES);
 }
 const missingText = (figure, gender) =>
   [["Not yours", "not yours"], ["Club only", "club"]].map(([words, problem]) => [words, missingFrom(figure, gender, problem).map((type) => NAMES[type].toLowerCase())]).filter(([, parts]) => parts.length).map(([words, parts]) => `${words}: ${parts.join(", ")}`).join(". ");
 // A state for a look that is not worn: what of it is not yours, or that it all is.
 const ownership = (figure, gender) => {
-  if (figure === me()?.figure) return { status: "You wear this", tone: INK.green };
+  if (isSame(figure, me()?.figure)) return { status: "You wear this", tone: INK.green };
   const missing = missingText(figure, gender);
   return missing ? { status: missing, tone: INK.amber } : { status: "All yours", tone: INK.green };
 };

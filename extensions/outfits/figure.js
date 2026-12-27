@@ -15,6 +15,13 @@ const readFigure = (text) =>
   Object.fromEntries(String(text ?? "").split(".").map((part) => part.split("-")).filter(([type, id]) => type in NAMES && Number(id) > 0).map(([type, ...numbers]) => [type, numbers.map((number) => Number(number) || 0)]));
 const writeFigure = (parts) => Object.entries(parts).map(([type, numbers]) => [type, ...numbers].join("-")).join(".");
 
+// The hotel gives a look back in its own order, without the colours a part can not have.
+const isSame = (one, other) => {
+  const [a, b] = [readFigure(one), readFigure(other)];
+  const types = Object.keys(a);
+  return types.length > 0 && types.length === Object.keys(b).length && types.every((type) => b[type] && a[type].every((number, at) => b[type][at] === undefined || b[type][at] === number));
+};
+
 const setOf = (type, id) => clothes()?.getSetType(type)?.getPartSet(id) ?? null;
 const coloursOf = (type) => {
   const kind = clothes()?.getSetType(type);
@@ -87,4 +94,4 @@ function randomLook(figure, gender, { kept = [], coloursOnly = false } = {}, ran
   return writeFigure(next);
 }
 
-ext.parts = { ...ext.parts, PARTS, NAMES, readFigure, writeFigure, setOf, setsOf, coloursOf, layersOf, club, mine, knowsMine, problemOf, missingFrom, wearable, randomLook };
+ext.parts = { ...ext.parts, PARTS, NAMES, readFigure, writeFigure, isSame, setOf, setsOf, coloursOf, layersOf, club, mine, knowsMine, problemOf, missingFrom, wearable, randomLook };
