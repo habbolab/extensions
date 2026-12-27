@@ -1,7 +1,22 @@
 # PIB+
 
-Picture in black, made easy. When you move a wall item, or place one from your inventory, it no longer has to stay on a wall: it follows the cursor anywhere, over the floor or out in the black around the room, fully visible, and goes where you click. Over a wall it behaves as always.
+Put wall items where you want them: on the wall, over the floor or in the black around the room.
 
-Press R while moving to turn it to the other side. The item is saved with a normal wall position, the same kind of values `;inspect` lets you type by hand, so everyone in the room sees it where you put it.
+## By hand
 
-It is on after you install it. Turn it off or on with `:pib` or from the settings menu.
+When you move a wall item, or place one from your inventory, it no longer has to stay on a wall: it follows the cursor anywhere, fully visible, and goes where you click. Over a wall it behaves as always. Press R while moving to turn it to the other side.
+
+This is on after you install it. Turn it off or on with `:pib` or from the settings menu.
+
+## The window
+
+Open it with `:walls` or from the settings menu.
+
+- Items: every wall item in the room. Click them in the list or in the room to pick them, then move them step by step, type an exact place, bring them to the front, or copy a place and paste it on others
+- Line up: puts what you picked in a row, a column or a grid, gives it the same side or top, or spreads it evenly. The first one you picked stays where it is
+- Write: a text made of sticky notes or another wall item you have. A `|` starts a new line
+- Draw: click a drawing, or open a picture, and place it the same way
+
+You see everything on your own screen first. Nothing is sent before you press Place and say yes. It goes one by one, you can stop it, and Undo moves things back. Pick up takes away what Write and Draw placed. Sticky notes are thrown away then, as the hotel does not give them back.
+
+A step is the smallest move the hotel knows, two pixels at normal zoom. You need rights in the room, or the item has to be yours. When you go to another room, it stops.
