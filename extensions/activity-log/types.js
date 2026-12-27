@@ -7,6 +7,7 @@ const GROUPS = {
   friends: "Friends",
   furni: "Furni",
   trade: "Trades",
+  chests: "Wired chests",
   money: "Money",
   hotel: "Hotel",
 };
@@ -54,6 +55,10 @@ const TYPES = {
   trade: ["trade", "Trading"],
   traded: ["trade", "Traded"],
   untraded: ["trade", "Trade stopped"],
+
+  chestin: ["chests", "Into a chest"],
+  chestout: ["chests", "From a chest"],
+  chest: ["chests", "Chest"],
 
   balance: ["money", "Balance"],
   buy: ["money", "Bought"],
