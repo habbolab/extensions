@@ -67,6 +67,10 @@ class Table {
       return new ext.ui.Row({ key: this.keyOf(item), item }, (at) => cells[at], cells.join("\u0001"));
     });
     const drawn = rows.map((row) => `${row.identifier} ${row._shown}`).join("\n");
+    const order = rows.map((row) => row.identifier).join("\n");
+    // The client's table leaves rows that only change places where they are.
+    if (order !== this.order) this.view._forceUpdate = true;
+    this.order = order;
     if (drawn !== this.drawn) this.view.setObjects(rows);
     this.drawn = drawn;
     const key = chosen ? String(this.keyOf(chosen)) : null;
@@ -148,7 +152,7 @@ class View {
     Object.assign(this.state, { page, ...(this.sections.some(([id]) => id === page) && { section: page }) });
   }
   setUp() {
-    const [x, y] = ext.storage.get("place", [90, 30]);
+    const [x, y] = ext.storage.get("place", [Math.min(90, innerWidth - this.width), 30]);
     Object.assign(this.win.element, { x: Math.max(0, Math.min(x, innerWidth - 80)), y: Math.max(0, Math.min(y, innerHeight - 60)) });
     this.pictures.clear();
     this.boxes.clear();
@@ -200,7 +204,8 @@ class View {
     frame.visible = Boolean(source);
     if (!source || this.pictures.get(name) === source) return;
     this.pictures.set(name, source);
-    ext.ui.bitmap(source).then((bitmap) => this.pictures.get(name) === source && this.find(name) && (this.find(name).bitmap = bitmap)).catch(() => {});
+    // The bitmap of an address is shared, so a window must not throw it away with what it shows next.
+    ext.ui.bitmap(source).then((bitmap) => this.pictures.get(name) === source && this.find(name) && Object.assign(this.find(name), { disposesBitmap: false, bitmap })).catch(() => {});
   }
   // The client draws an avatar somewhere in a bigger picture, so it is centred by what is drawn.
   avatar(name, figure) {
