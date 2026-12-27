@@ -1,9 +1,9 @@
 {
  "id": "activity-log",
  "name": "Activity log",
- "description": "Remembers everything that happens: chat, people, rooms, friends, trades, furni and money, with search, profiles, alerts and statistics. Open with :log.",
+ "description": "Remembers everything that happens: chat, people, rooms, friends, trades, wired chests, furni and money, with search, profiles, alerts and statistics. Open with :log.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.1.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#7a5ab8",
@@ -51,6 +51,7 @@
   "search.js",
   "store.js",
   "record.js",
+  "chests.js",
   "window.js"
  ],
  "screenshots": [

@@ -86,6 +86,17 @@ function add(event) {
   tell([event]);
 }
 
+// Writes an event that was read again, with what is known of it now.
+async function change(event, news) {
+  Object.assign(event, news);
+  const base = await opened;
+  const work = base.transaction("events", "readwrite");
+  const done = finish(work);
+  work.objectStore("events").put(event);
+  await done;
+  tell([]);
+}
+
 async function readTables(id) {
   const base = await opened;
   const work = base.transaction(Object.keys(tables));
@@ -209,6 +220,7 @@ ext.listen(window, "pagehide", () => flush().catch(() => {}));
 ext.parts.store = {
   use,
   add,
+  change,
   has,
   read,
   trim,

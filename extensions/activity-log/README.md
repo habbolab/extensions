@@ -9,6 +9,8 @@ openclient menu.
 - Friends: messages, invites, who comes online, and what changed about a friend while you were away
 - Furni: what is placed, moved and picked up, by whom, and dice
 - Trades: with whom, and what both sides gave
+- Wired chests: how much goes in and out while you are in the room, and what it was while the chest is open. Open the
+  transaction logs of a chest and it adds who it was
 - Money: every change of your credits, duckets and diamonds, what you buy and receive, badges and achievements
 - Hotel: alerts, mutes and lost connections
 

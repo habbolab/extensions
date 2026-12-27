@@ -1,19 +1,37 @@
 {
- "name": "Wired overview",
- "description": "Every wired stack in the room in one list, with what is in each stack. Open with :wired.",
+ "id": "wired-overview",
+ "name": "Wired tools",
+ "description": "Every wired stack in the room with what is in it, and sorts the boxes of a stack by kind. Open with :wired.",
  "author": "habbolab",
- "version": "1.1.0",
+ "version": "2.0.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#1d5a75",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/wired-overview",
  "uses": [
-  "game"
+  "packets",
+  "send",
+  "game",
+  "storage"
  ],
  "files": [
+  "window.js",
+  "core.js",
+  "room.js",
+  "wired.js",
+  "stacks.js",
+  "read.js",
+  "picture.js",
   "wired-overview.js"
  ],
+ "images": [
+  "nav/stacks.png",
+  "nav/sort.png",
+  "icon.png"
+ ],
  "screenshots": [
-  "screenshot.png"
+  "stacks.png",
+  "stack.png",
+  "sort.png"
  ]
 }

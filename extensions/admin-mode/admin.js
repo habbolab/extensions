@@ -7,6 +7,20 @@
     field.height = field.textHeight + 5;
   };
 
+  const nameOfProduct = (code) => {
+    const data = ext.game.engine?.sessionDataManager;
+    const [base, color = 0] = code.split("*");
+    const furni = data?.getFloorItemDataByName?.(base, Number(color)) ?? data?.getWallItemDataByName?.(base, Number(color));
+    return data?.getProductData?.(code)?.name || furni?.localizedName || "";
+  };
+  // What the hotel sent along with a gift. It leaves out what you may not know.
+  const gift = (data) => {
+    const read = (key) => data?.getValue?.(key)?.trim() ?? "";
+    const [code, from, text] = ["PRODUCT_CODE", "PURCHASER_NAME", "MESSAGE"].map(read);
+    const name = code && nameOfProduct(code);
+    return [code && `gift ${name ? `${name} (${code})` : code}`, from && `from ${from}`, text && `"${text}"`];
+  };
+
   ext.wrap("InfoStandFurniView", "showAdFurnitureDetails", function (next, ...args) {
     const result = next(...args);
     const data = this._data;
@@ -19,6 +33,7 @@
       line(`id ${data.id}`, `type ${data.classId}`, item?.className),
       line(where(item), item?.state != null ? `state ${item.state}` : ""),
       data.ownerName ? `owner ${data.ownerName} (${data.ownerId})` : "",
+      ...gift(data.stuffData),
     ].filter(Boolean).join("\n");
     fit(field);
     this.updateWindow?.();

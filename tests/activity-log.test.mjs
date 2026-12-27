@@ -49,6 +49,8 @@ function recorder({ settings = {} } = {}) {
     person: (id) => tables.people.get(id),
     room: (id) => tables.rooms.get(id),
     trim: async () => 0,
+    read: async (id, { after, before, test }) => ({ rows: added.filter((event) => event.at >= after && event.at < before && test(event)) }),
+    change: async (event, news) => Object.assign(event, news),
   };
   ext.parts.store = store;
   ext.settings = settings;
@@ -59,7 +61,7 @@ const started = async (options) => {
   const all = recorder(options);
   const { readFileSync } = await import("node:fs");
   const { runInNewContext } = await import("node:vm");
-  const code = ["search.js", "record.js"].map((file) => readFileSync(new URL(`../extensions/activity-log/${file}`, import.meta.url), "utf8"));
+  const code = ["search.js", "record.js", "chests.js"].map((file) => readFileSync(new URL(`../extensions/activity-log/${file}`, import.meta.url), "utf8"));
   for (const each of code) runInNewContext(`(function () {\n${each}\n})();`, { oc: all.oc, console });
   all.fire("in", "UserObject", { values: { id: 1, name: "Muts", figure: "hd-180-1" } });
   await settle();
@@ -123,4 +125,34 @@ test("an alert is for what others say and for who shows up", async () => {
   say(0, "my sofa");
   assert.deepEqual(all.added.map(({ alert }) => alert ?? "").filter(Boolean), ["zak", "sofa"]);
   assert.equal(all.toasts.length, 2);
+});
+
+const chest = (count) => ({ getValue: (key) => ({ contents_count: String(count), chest_name: "Till" })[key] ?? null });
+const number = (all, count) => all.fire("in", "ObjectDataUpdate", { values: { id: 9, data: chest(count) } });
+const transaction = (id, userId, userName, more) => ({ transactionId: id, flatId: 5, userId, userName, timestamp: Date.now(), depositFurniCount: 0, withdrawFurniCount: 0, depositCoinsCount: 0, withdrawCoinsCount: 0, ...more });
+const logs = (all, ...list) => all.fire("in", "WiredTransactionLogList", { values: { logs: { logListType: 0, logListId: 9, logs: list } } });
+
+test("a chest that changes is told once, with what it was while it is open", async () => {
+  const all = await started();
+  number(all, 10);
+  number(all, 13);
+  await settle(20);
+  all.fire("in", "ItemsChestContentsChunk", { values: { chestId: 9, fragmentNo: 0, totalFragments: 1, storageChunk: [{ inventoryId: 1, type: { typeId: 7 } }, { inventoryId: 2, type: { typeId: 7 } }] } });
+  all.fire("in", "ItemsChestContentsUpdated", { values: { chestId: 9, removedIds: [1, 2], addedStorage: [] } });
+  number(all, 11);
+  await settle(20);
+  assert.deepEqual(said(all), ["chestin 3 furni, Till", "chest 2 furni in Till", "chestout 2 furni 7, Till"]);
+});
+
+test("the list of a chest says who it was, and adds what was missed once", async () => {
+  const all = await started();
+  number(all, 10);
+  number(all, 13);
+  await settle(20);
+  const list = [transaction(1, 20, "Zak", { depositFurniCount: 3 }), transaction(2, 30, "Noor", { withdrawCoinsCount: 5 })];
+  logs(all, ...list);
+  logs(all, ...list);
+  await settle(20);
+  assert.deepEqual(said(all), ["chestin Zak 3 furni, Till", "chestout Noor 5 credits, Till"]);
+  assert.equal(all.added[0].who, "user:20");
 });

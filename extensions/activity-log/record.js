@@ -378,7 +378,8 @@ listen("HabboAchievementNotification", ({ data }) => data && log("achievement", 
 
 listen(["HabboBroadcast", "ModeratorCaution", "UserBanned"], (values) => log("alert", { text: values.messageText ?? values.message, room: null }));
 listen("MOTDNotification", ({ messages: lines }) => log("alert", { text: lines.join("\n"), room: null }));
-listen("NotificationDialog", ({ type, parameters }) => log("alert", { text: parameters?.getValue?.("message") || parameters?.getValue?.("title") || type, room: null }));
+const notes = [];
+listen("NotificationDialog", ({ type, parameters }) => notes.some((take) => take({ type, parameters })) || log("alert", { text: parameters?.getValue?.("message") || parameters?.getValue?.("title") || type, room: null }));
 listen(["FloodControl", "RemainingMutePeriod"], (values) => log("mute", { text: `${values.seconds ?? values.secondsRemaining} seconds` }));
 
 ext.setInterval(() => {
@@ -404,4 +405,4 @@ ext.setTimeout(() => {
   });
 }, 0);
 
-ext.parts.record = { state };
+ext.parts.record = { state, log, listen, know, here, nameOfFurni, notes, me: () => store.account && { kind: "user", id: me(), name: store.account.name } };
