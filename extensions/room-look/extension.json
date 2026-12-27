@@ -1,0 +1,43 @@
+{
+ "id": "room-look",
+ "name": "Room look",
+ "description": "Changes how rooms look, only on your own screen: colours, wallpaper, a picture and texts. Open with :look.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#7a5bb5",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-look",
+ "uses": [
+  "packets",
+  "game",
+  "storage",
+  "client"
+ ],
+ "files": [
+  "window.js",
+  "colour.js",
+  "look.js",
+  "picture.js",
+  "papers.js",
+  "paint.js",
+  "drawing.js",
+  "texts.js",
+  "controls.js",
+  "pages.js",
+  "view.js"
+ ],
+ "images": [
+  "icon.png",
+  "nav/colours.png",
+  "nav/paper.png",
+  "nav/picture.png",
+  "nav/texts.png",
+  "nav/looks.png"
+ ],
+ "screenshots": [
+  "colours.png",
+  "paper.png",
+  "picture.png"
+ ]
+}
