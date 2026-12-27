@@ -1,14 +1,28 @@
 # Packet triggers
 
-Make rules of the form: when this happens, send that.
+Make triggers of the form: when this happens, do that. Open it with `:triggers` or from the settings menu.
 
-- **When** is `in:Name` for a message from the game, `out:Name` for a message the client sends, or `key:Combo` for a key, like `key:Ctrl+1`. Modifiers go first, in the order Ctrl, Meta (Cmd or the Windows key), Alt, Shift; letters are the letter on the key, digits the key in the top row.
-- **Containing** is optional: the rule only runs when the packet's expression contains this text.
-- **Then** is the packet to send, like `{out:AvatarExpression}{i:1}`. Start it with `{in:` to put it into the client instead.
-- **After ms** waits before sending.
+## When
 
-In **Then**, `$1`, `$2` and so on stand for the values of the packet that set the rule off, in order, and `$name` for a field by its name, like `$text` or `$data.userName`. A rule `in:Whisper` with Then `{out:Chat}{s:"heard: $2"}{i:0}{i:-1}` repeats each whisper out loud.
+- **A packet arrives** or **is sent**: the name of the message, picked from the list below the form.
+- **A key is pressed**: press the button and then the key, or write it, like `Ctrl+1`. Modifiers go first, in the order Ctrl, Meta (Cmd or the Windows key), Alt, Shift. Keys work while the game has focus, so pick combinations you do not type in chat.
+- **I say a command**: a word like `:hello`, which is then not said in the room.
+- **Somebody says**: words that are in what is said, shouted or whispered. Leave it empty for everything. Your own chat does not count.
 
-A rule runs at most four times a second. Packets a rule sends, and your own chat coming back from the hotel, do not set off rules. Keys work while the game has focus, so pick combinations you do not type in chat.
+**Only if** tests a field of the packet. Without a field it looks for the value anywhere in the packet. The table shows the fields of the message, and what was in them the last time.
 
-Open it with `:triggers` or from the settings menu.
+## Do
+
+- **Send a packet**, like `{out:AvatarExpression}{i:1}`. Start it with `{in:` to put it into the client instead.
+- **Block it**: the message does not reach the client, or the hotel.
+- **Change its fields**, like `text = hello, styleId = 3`. Put text with a comma in it between quotes.
+- **Say a line** in the room.
+- **Show a note** on your screen.
+
+`$1`, `$2` and so on stand for the values of the packet that set the trigger off, in order, and `$name` for a field by its name, like `$text` or `$data.userName`. With chat, `$user` is who said it. After a command, `$text` is what you typed behind it and `$1` its first word. A trigger on `in:Whisper` that sends `{out:Chat}{s:"heard: $2"}{i:0}{i:-1}` repeats each whisper out loud.
+
+**Wait** is the time before it is done, in milliseconds. **Try** does it at once, with the last message seen.
+
+## Limits
+
+A trigger runs at most four times a second, and at most once a second when it reacts to chat, says something or shows a note. Blocking and changing have no limit. What a trigger sends does not set off triggers.
