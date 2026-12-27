@@ -1,5 +1,11 @@
 # Room export
 
-Lists every furni and user in the room with where it stands, and copies it all as JSON.
+Lists everything in the room, and copies it. Open it with `:export` or from the settings menu.
 
-Open it with `:export` or from the settings menu.
+- Furni: every furni on the floor and on the walls, with where it stands, its owner and its number
+- Users: everybody in the room, with pets and bots
+- Scores: what is on the score boards in the room, and on the leaderboards made with wired
+
+Copy as CSV takes the list you see, for a spreadsheet. JSON takes the whole room. In a browser you can save it as a file too.
+
+A leaderboard made with wired has the part your client read, which is the first 50.
