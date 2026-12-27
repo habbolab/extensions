@@ -1,0 +1,41 @@
+{
+ "id": "comfort",
+ "name": "Comfort",
+ "description": "Click through people, hide who and what is in the way, less noise, and walk with the keyboard. Only in your own client. Open with :comfort.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "color": "#c77d1e",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/comfort",
+ "uses": [
+  "packets",
+  "send",
+  "game",
+  "storage",
+  "client"
+ ],
+ "files": [
+  "window.js",
+  "options.js",
+  "people.js",
+  "draw.js",
+  "clicks.js",
+  "quiet.js",
+  "walk.js",
+  "profile.js",
+  "comfort.js"
+ ],
+ "icon": "icon.png",
+ "images": [
+  "icon.png",
+  "nav/people.png",
+  "nav/quiet.png",
+  "nav/walking.png",
+  "nav/look.png"
+ ],
+ "screenshots": [
+  "people.png",
+  "quiet.png",
+  "look.png"
+ ]
+}
