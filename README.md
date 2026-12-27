@@ -17,6 +17,7 @@ In the game, open the settings menu, pick openclient and then Store, or type :st
 | | Extension | What it does |
 |---|---|---|
 | <img src="extensions/chatlog/icon.png" width="32" alt=""> | [Chat log](extensions/chatlog) | Keeps every line said in the room in a window you can scroll and copy. |
+| <img src="extensions/activity-log/icon.png" width="32" alt=""> | [Activity log](extensions/activity-log) | Remembers everything that happens, with search, profiles of people and rooms, alerts and statistics. |
 | <img src="extensions/auto-greet/icon.png" width="32" alt=""> | [Auto greet](extensions/auto-greet) | Says hello to everyone who walks into the room. Turn it on under Settings. |
 | <img src="extensions/room-export/icon.png" width="32" alt=""> | [Room export](extensions/room-export) | Lists every furni and user in the room, and copies them as JSON. |
 | <img src="extensions/no-typing/icon.png" width="32" alt=""> | [No typing bubble](extensions/no-typing) | Others no longer see the typing bubble above you while you write. |

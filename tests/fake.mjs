@@ -64,7 +64,12 @@ export function load(file, { game = {}, storage = {} } = {}) {
   };
   const oc = { extension: () => ext, Packet: { of: packet, hex: (bytes) => Buffer.from(bytes).toString("hex") }, class: () => undefined, session: null };
   const context = vm.createContext({ oc, console, window: {}, document: {}, Buffer });
-  vm.runInContext(readFileSync(new URL(file, ROOT), "utf8"), context, { filename: file });
+  const files = [file].flat();
+  // As in the client: the scripts of an extension with several do not see each other's names.
+  for (const each of files) {
+    const code = readFileSync(new URL(each, ROOT), "utf8");
+    vm.runInContext(files.length > 1 ? `(function () {\n${code}\n})();` : code, context, { filename: each });
+  }
 
   const fire = (direction, name, fields = {}) => {
     const message = { direction, name, args: [], values: {}, blocked: false, block() { this.blocked = true; }, ...fields };

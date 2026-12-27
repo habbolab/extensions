@@ -1,0 +1,61 @@
+{
+ "id": "activity-log",
+ "name": "Activity log",
+ "description": "Remembers everything that happens: chat, people, rooms, friends, trades, furni and money, with search, profiles, alerts and statistics. Open with :log.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#7a5ab8",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/activity-log",
+ "uses": [
+  "packets",
+  "game",
+  "storage"
+ ],
+ "settings": [
+  {
+   "key": "keep",
+   "label": "Events to keep",
+   "type": "number",
+   "default": 200000,
+   "min": 1000,
+   "max": 2000000,
+   "step": 1000
+  },
+  {
+   "key": "days",
+   "label": "Days to keep (0 is forever)",
+   "type": "number",
+   "default": 0,
+   "min": 0,
+   "max": 3650
+  },
+  {
+   "key": "toasts",
+   "label": "Show a note for alerts",
+   "default": true
+  }
+ ],
+ "images": [
+  "nav/log.png",
+  "nav/people.png",
+  "nav/rooms.png",
+  "nav/messages.png",
+  "nav/statistics.png",
+  "nav/options.png",
+  "icon.png"
+ ],
+ "files": [
+  "types.js",
+  "search.js",
+  "store.js",
+  "record.js",
+  "window.js"
+ ],
+ "screenshots": [
+  "log.png",
+  "person.png",
+  "statistics.png"
+ ]
+}
