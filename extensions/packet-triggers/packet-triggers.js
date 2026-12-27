@@ -1,15 +1,19 @@
 const ext = oc.extension();
 const MIN_GAP = 250;
+// A reaction to chat, and a line or a note, comes at most once a second, so two players with triggers can not flood a room.
+const CHAT_GAP = 1000;
+const CHAT = /^(Chat|Shout|Whisper)$/i;
+const TALKS = /^\{out:(Chat|Shout|Whisper)(MessageComposer|Composer)?\}/i;
 const rules = ext.list("rules", { persist: true });
 rules.remove((rule) => !(rule && Number.isFinite(rule.id) && typeof rule.when == "string" && typeof rule.then == "string"));
-const state = ext.state({ picked: null, when: "in:Chat", contains: "", then: "", delay: 0 });
 const last = new Map();
+const seen = new Map();
 let own = false;
 
 const parseWhen = (text) => {
   const [side, ...rest] = String(text).trim().split(":");
   const name = rest.join(":").trim();
-  return ["in", "out", "key"].includes(side) && name ? { side, name } : null;
+  return ["in", "out", "key", "command", "chat"].includes(side) && name ? { side, name } : null;
 };
 const keyOf = (event) => {
   if (/^[a-z]$/i.test(event.key)) return event.key.toUpperCase();
@@ -21,21 +25,33 @@ const keyOf = (event) => {
 const comboOf = (event) => [event.ctrlKey && "Ctrl", event.metaKey && "Meta", event.altKey && "Alt", event.shiftKey && "Shift", keyOf(event)].filter(Boolean).join("+");
 
 const pick = (values, path) => path.split(".").reduce((value, key) => (value == null ? undefined : value[key]), values);
+const KEY = /\$(\d+|[A-Za-z_][\w.]*)/g;
 const TOKEN = /\{([a-z]+):((?:"(?:[^"\\]|\\.)*")|[^}]*)\}/g;
 const PLAIN = { x: /^[0-9a-f ]*$/i, in: /^\w+$/, out: /^\w+$/, h: /^\w+$/ };
-const fillIn = (text, message) => {
-  if (!message || !text.includes("$")) return text;
+// Reads values of a message by number or by name. `more` has what is not in the message itself.
+const reader = (message, more = {}) => {
   let values = null;
-  const valueOf = (key) => {
-    if (/^\d+$/.test(key)) return message.parts?.[Number(key) - 1]?.[1];
-    values ??= ext.packets.plain(message.values) ?? {};
+  return (key) => {
+    if (/^\d+$/.test(key)) return message?.parts?.[Number(key) - 1]?.[1];
+    if (Object.hasOwn(more, key)) return more[key];
+    values ??= ext.packets.plain(message?.values) ?? {};
     const found = pick(values, key);
     return found == null || typeof found == "object" ? undefined : found;
   };
-  const sub = (raw, kind, escape) => raw.replace(/\$(\d+|[A-Za-z_][\w.]*)/g, (whole, key) => {
-    const found = valueOf(key);
+};
+const words = (found) => (found instanceof Uint8Array ? oc.Packet.hex(found, "") : String(found));
+const fillText = (text, read) =>
+  text.replace(KEY, (whole, key) => {
+    const found = read(key);
+    return found === undefined ? whole : words(found);
+  });
+const fillIn = (text, message, more) => {
+  if (!message || !text.includes("$")) return text;
+  const read = reader(message, more);
+  const sub = (raw, kind, escape) => raw.replace(KEY, (whole, key) => {
+    const found = read(key);
     if (found === undefined) return whole;
-    const value = found instanceof Uint8Array ? oc.Packet.hex(found, "") : String(found);
+    const value = words(found);
     if (escape) return escape(value);
     if (!(PLAIN[kind] ?? /^(-?\d+(\.\d+)?|true|false)$/).test(value)) throw new Error(`$${key} does not fit {${kind}:}`);
     return value;
@@ -49,22 +65,81 @@ const fillIn = (text, message) => {
   });
 };
 
-const fire = (rule, message = null) => {
+const TESTS = {
+  has: (found, value) => String(found).toLowerCase().includes(value.toLowerCase()),
+  is: (found, value) => String(found).toLowerCase() === value.toLowerCase(),
+  not: (found, value) => String(found).toLowerCase() !== value.toLowerCase(),
+  more: (found, value) => Number(found) > Number(value),
+  less: (found, value) => Number(found) < Number(value),
+};
+const passes = (rule, message, more) => {
+  if (rule.contains && !message.toExpression().toLowerCase().includes(rule.contains.toLowerCase())) return false;
+  if (!rule.field) return true;
+  const found = reader(message, more)(rule.field);
+  return found !== undefined && Boolean(TESTS[rule.how]?.(found, String(rule.value ?? "").trim()));
+};
+
+// text = "Hello, you", styleId = 3
+const parseChanges = (text) => {
+  const part = /\s*([A-Za-z_]\w*)\s*=\s*("(?:[^"\\]|\\.)*"|[^,"]*)\s*(?:,|$)/y;
+  const found = [];
+  while (part.lastIndex < text.trimEnd().length) {
+    const [, name, raw] = part.exec(text) ?? [];
+    if (!name) return null;
+    try {
+      found.push([name, raw.startsWith('"') ? JSON.parse(raw) : raw.trim()]);
+    } catch {
+      return null;
+    }
+  }
+  return found.length ? found : null;
+};
+const changesFor = (text, message, more) => {
+  const read = reader(message, more);
+  const now = ext.packets.plain(message.values) ?? {};
+  return Object.fromEntries((parseChanges(text) ?? []).map(([name, raw]) => {
+    const value = fillText(raw, read);
+    const kind = typeof now[name];
+    if (!(name in now)) throw new Error(`${message.name} has no field ${name}`);
+    if (kind === "string") return [name, value];
+    if (kind === "number" && value.trim() && Number.isFinite(Number(value))) return [name, Number(value)];
+    if (kind === "boolean" && /^(true|false)$/.test(value)) return [name, value === "true"];
+    throw new Error(`${name} can not be "${value}"`);
+  }));
+};
+
+const does = (rule) => rule.does ?? "send";
+const gapOf = (rule) => {
+  const { side, name } = parseWhen(rule.when) ?? {};
+  const talk = side === "chat" || (side === "in" && CHAT.test(name)) || (does(rule) === "send" ? TALKS.test(rule.then.trim()) : true);
+  return talk ? CHAT_GAP : MIN_GAP;
+};
+const ran = (rule) => rules.update(rule, { count: (rule.count ?? 0) + 1 });
+const reaction = (rule, message, more) => {
+  if (does(rule) === "send") {
+    const text = fillIn(rule.then, message, more);
+    return () => (text.trim().startsWith("{in:") ? ext.packets.inject(text) : ext.packets.send(text));
+  }
+  const text = message ? fillText(rule.then, reader(message, more)) : rule.then;
+  if (does(rule) === "note") return () => ext.ui.toast(text);
+  const room = ext.game.room?.id;
+  return () => ext.game.room?.id === room && ext.game.say(text);
+};
+const fire = (rule, message = null, more = {}) => {
   const now = Date.now();
-  if (now - (last.get(rule.id) ?? 0) < MIN_GAP) return;
+  if (now - (last.get(rule.id) ?? 0) < gapOf(rule)) return;
   last.set(rule.id, now);
-  let text;
+  let run;
   try {
-    text = fillIn(rule.then, message);
+    run = reaction(rule, message, more);
   } catch (error) {
     return ext.fail(error, `the trigger ${rule.when}`);
   }
   ext.setTimeout(() => {
     own = true;
     try {
-      if (text.trim().startsWith("{in:")) ext.packets.inject(text);
-      else ext.packets.send(text);
-      rules.update(rule, { count: (rule.count ?? 0) + 1 });
+      run();
+      ran(rule);
     } catch (error) {
       ext.fail(error, `the trigger ${rule.when}`);
     } finally {
@@ -72,58 +147,75 @@ const fire = (rule, message = null) => {
     }
   }, Math.max(0, Number(rule.delay) || 0));
 };
+// Blocking and changing happen while the message passes, so there is no pause and no limit.
+const PASSING = ["block", "replace"];
+const change = (rule, message, more) => {
+  try {
+    if (does(rule) === "block") message.block();
+    else message.replace(changesFor(rule.then, message, more));
+    ran(rule);
+  } catch (error) {
+    ext.fail(error, `the trigger ${rule.when}`);
+  }
+};
 
-const mine = (message) => message.direction === "in" && /^(Chat|Shout|Whisper)$/.test(message.name) && message.values?.userId === ext.game.me?.index;
+const isTalk = (message) => message.direction === "in" && CHAT.test(message.name);
+const mine = (message) => isTalk(message) && message.values?.userId === ext.game.me?.index;
+const moreOf = (message) => (isTalk(message) ? { user: ext.game.room?.users.find(({ index }) => index === message.values?.userId)?.name ?? "" } : {});
+const starts = ({ side, name }, message) => {
+  if (side === "chat") return isTalk(message) && (name === "*" || String(message.values?.text ?? "").toLowerCase().includes(name.toLowerCase()));
+  return side === message.direction && name.toLowerCase() === String(message.name).toLowerCase();
+};
 ext.packets.intercept("*", "*", (message) => {
-  if (own || mine(message)) return;
+  if (own) return;
+  seen.set(`${message.direction}:${message.name}`, message);
+  if (mine(message)) return;
+  let more = null;
   for (const rule of rules) {
-    if (!rule.on) continue;
-    const when = parseWhen(rule.when);
-    if (!when || when.side !== message.direction || when.name.toLowerCase() !== String(message.name).toLowerCase()) continue;
-    if (rule.contains && !message.toExpression().toLowerCase().includes(rule.contains.toLowerCase())) continue;
-    fire(rule, message);
+    const when = rule.on && parseWhen(rule.when);
+    if (!when || !starts(when, message)) continue;
+    more ??= moreOf(message);
+    if (passes(rule, message, more)) (PASSING.includes(does(rule)) ? change : fire)(rule, message, more);
   }
 });
 
+const firing = (side, name, message) => {
+  for (const rule of rules) {
+    const when = rule.on && parseWhen(rule.when);
+    if (when && when.side === side && when.name.toLowerCase() === name) fire(rule, message);
+  }
+};
 ext.listen(window, "keydown", (event) => {
   if (event.repeat || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "")) return;
-  const combo = comboOf(event).toLowerCase();
-  for (const rule of rules) {
-    const when = parseWhen(rule.when);
-    if (rule.on && when?.side === "key" && when.name.toLowerCase() === combo) fire(rule);
-  }
+  firing("key", comboOf(event).toLowerCase());
 });
 
-const add = () => {
-  if (!parseWhen(state.when)) return ext.ui.toast("When is in:Name, out:Name or key:Combo, like key:Ctrl+1.");
-  if (!state.then.trim().startsWith("{")) return ext.ui.toast("Then is a packet, like {out:AvatarExpression}{i:1}.");
-  const id = Math.max(0, ...rules.map((rule) => rule.id)) + 1;
-  rules.push({ id, on: true, when: state.when.trim(), contains: state.contains.trim(), then: state.then.trim(), delay: Number(state.delay) || 0, count: 0 });
+const commands = new Map();
+const listen = () => {
+  const wanted = new Set(rules.filter((rule) => rule.on).map((rule) => parseWhen(rule.when)).filter((when) => when?.side === "command").map(({ name }) => name.toLowerCase()));
+  for (const [word, off] of commands) {
+    if (wanted.has(word)) continue;
+    off();
+    commands.delete(word);
+  }
+  for (const word of wanted) {
+    if (!commands.has(word)) commands.set(word, ext.ui.command(word, (text, parts) => firing("command", word, { values: { text }, parts: parts.map((part) => ["s", part]) })));
+  }
 };
-const remove = () => {
-  rules.remove(state.picked);
-  state.picked = null;
+rules.watch(listen);
+listen();
+
+// What is still wrong with a trigger, or nothing.
+const faultOf = ({ when, does, then }) => {
+  const { side, name } = parseWhen(when) ?? {};
+  const [, way, packet] = /^\{(in|out):(\w+)\}/.exec(then) ?? [];
+  if (!name) return "Fill in what sets it off";
+  if ((side === "in" || side === "out") && ext.packets.id(name, side) < 0) return `There is no message ${name}`;
+  if (PASSING.includes(does) && (side === "key" || side === "command")) return "Only a message can be blocked or changed";
+  if (does === "send" && !packet) return "Write a packet like {out:AvatarExpression}{i:1}";
+  if (does === "send" && ext.packets.id(packet, way) < 0) return `There is no message ${packet}`;
+  if (does === "replace" && !parseChanges(then)) return "Write changes like text = hello, styleId = 3";
+  return does !== "block" && !then ? "Fill in the text" : "";
 };
 
-ext.ui.window({ title: "Packet triggers", width: 560, watch: state, command: ":triggers", menu: true }, (ui) => [
-  ui.table({
-    height: 150,
-    columns: [
-      { label: "", value: (rule) => (rule.on ? "on" : "off"), width: 0.08 },
-      { label: "When", value: (rule) => (rule.contains ? `${rule.when} "${rule.contains}"` : rule.when), width: 0.3 },
-      { label: "Then", value: "then", width: 0.46 },
-      { label: "Ran", value: (rule) => rule.count ?? 0, width: 0.16 },
-    ],
-    rows: rules,
-    key: (rule) => rule.id,
-    selected: state.ref("picked"),
-  }),
-  ui.row(
-    ui.button("Turn on or off", () => rules.update(state.picked, (rule) => ({ on: !rule.on })), { width: 130, disabled: () => !state.picked }),
-    ui.button("Remove", remove, { kind: "red", width: 100, disabled: () => !state.picked }),
-  ),
-  ui.separator(),
-  ui.row(ui.input("When", state.ref("when")), ui.input("Containing", state.ref("contains"))),
-  ui.input("Then", state.ref("then")),
-  ui.row(ui.number("After ms", state.ref("delay"), { min: 0, max: 60000, step: 100 }), ui.button("Add", add, { kind: "green", width: 100 })),
-]);
+ext.parts = { ...ext.parts, rules, seen, parseWhen, comboOf, does, fire, faultOf, moreOf };

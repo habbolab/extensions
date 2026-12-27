@@ -228,19 +228,27 @@
   {
    "id": "market-average",
    "name": "Market average",
-   "description": "Shows the marketplace price of a furni when you click it in a room.",
+   "description": "Marketplace prices: in the info box of a furni, with their history, for a whole room, and a note when something is for sale for your price. Open with :market.",
    "author": "habbolab",
-   "version": "1.1.1",
+   "version": "1.2.0",
+   "client": ">=2026.12.19",
    "uses": [
     "packets",
     "send",
+    "game",
+    "storage",
     "client"
    ],
    "source": "extensions/market-average/",
    "reviewed": true,
    "icon": "extensions/market-average/icon.png",
    "color": "#3f9b4c",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/market-average"
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/market-average",
+   "screenshots": [
+    "extensions/market-average/search.png",
+    "extensions/market-average/room.png",
+    "extensions/market-average/watch.png"
+   ]
   },
   {
    "id": "plant-care",
@@ -268,9 +276,9 @@
   {
    "id": "packet-triggers",
    "name": "Packet triggers",
-   "description": "When a packet arrives, is sent, or a key is pressed, send a packet of your own. Open with :triggers.",
+   "description": "When a packet arrives or is sent, a key is pressed or somebody says something: send, block or change a packet, say a line or show a note. Open with :triggers.",
    "author": "habbolab",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -284,7 +292,8 @@
    "color": "#e2b21c",
    "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/packet-triggers",
    "screenshots": [
-    "extensions/packet-triggers/screenshot.png"
+    "extensions/packet-triggers/screenshot.png",
+    "extensions/packet-triggers/edit.png"
    ]
   },
   {
@@ -518,6 +527,29 @@
     "extensions/rooms/visited.png",
     "extensions/rooms/spots.png",
     "extensions/rooms/look.png"
+   ]
+  },
+  {
+   "id": "script-pad",
+   "name": "Script pad",
+   "description": "Write and run small scripts in the game, with an editor, an output and three examples. Open with :scripts.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/script-pad/",
+   "reviewed": true,
+   "icon": "extensions/script-pad/icon.png",
+   "color": "#377998",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/script-pad",
+   "screenshots": [
+    "extensions/script-pad/list.png",
+    "extensions/script-pad/editor.png"
    ]
   }
  ]

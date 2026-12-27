@@ -56,6 +56,7 @@ export function load(file, { game = {}, storage = {} } = {}) {
       const timer = setTimeout(fn, Math.min(ms ?? 0, 1));
       return () => clearTimeout(timer);
     },
+    setInterval: () => () => {},
     own: () => () => {},
     listen: () => () => {},
     on: () => () => {},
