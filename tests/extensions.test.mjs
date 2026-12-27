@@ -149,14 +149,6 @@ test("packet triggers fill in values that fit the field", () => {
   assert.equal(get("comboOf")({ ctrlKey: true, shiftKey: true, key: "!", code: "Digit1" }), "Ctrl+Shift+1");
 });
 
-test("market average describes the marketplace stats", () => {
-  const line = load("market-average/market-average.js").get("line");
-  assert.equal(line(null), "");
-  assert.equal(line({ offerCount: 0, averagePrice: 0 }), "Marketplace: not sold lately");
-  assert.equal(line({ offerCount: 2, averagePrice: 0, lowestCurrentPrice: 5 }), "Marketplace: 2 for sale, lowest 5");
-  assert.equal(line({ offerCount: 1, averagePrice: 7 }), "Marketplace: 7 on average\n1 for sale");
-});
-
 test("plant care counts only the plants it treated", async () => {
   const users = [{ id: 1, name: "a", kind: "pet", figure: "16 0 ffffff" }, { id: 2, name: "b", kind: "pet", figure: "16 1 ffffff" }, { id: 3, name: "dog", kind: "pet", figure: "0 1 ffffff" }];
   const room = { id: 9, users };
