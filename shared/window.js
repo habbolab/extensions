@@ -200,7 +200,8 @@ class View {
     frame.visible = Boolean(source);
     if (!source || this.pictures.get(name) === source) return;
     this.pictures.set(name, source);
-    ext.ui.bitmap(source).then((bitmap) => this.pictures.get(name) === source && this.find(name) && (this.find(name).bitmap = bitmap)).catch(() => {});
+    // The client throws a picture away with its window, or when another takes its place, and this one is kept for later.
+    ext.ui.bitmap(source).then((bitmap) => this.pictures.get(name) === source && this.find(name) && (this.find(name).bitmap = bitmap.clone())).catch(() => {});
   }
   // The client draws an avatar somewhere in a bigger picture, so it is centred by what is drawn.
   avatar(name, figure) {
