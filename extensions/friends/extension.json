@@ -1,0 +1,37 @@
+{
+ "id": "friends",
+ "name": "Friends",
+ "description": "A better friend list: who is online, who has been away for long, notes of your own and a note when somebody comes online. Open with :friends.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#3f9b4c",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/friends",
+ "uses": [
+  "packets",
+  "send",
+  "game",
+  "storage"
+ ],
+ "files": [
+  "window.js",
+  "store.js",
+  "listen.js",
+  "clean.js",
+  "pages.js"
+ ],
+ "images": [
+  "icon.png",
+  "nav/friends.png",
+  "nav/clean.png",
+  "nav/notices.png",
+  "nav/notes.png",
+  "nav/removed.png"
+ ],
+ "screenshots": [
+  "friends.png",
+  "clean.png",
+  "notices.png"
+ ]
+}
