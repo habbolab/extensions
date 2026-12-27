@@ -4,7 +4,7 @@ const OFF = [
   "through", "still", "users", "pets", "bots",
   "typing", "mail", "respect", "handItems", "gifts", "wiredChat", "petChat", "botChat", "drop",
   "arrows", "letters", "turn",
-  "furni", "behind", "profiles",
+  "furni", "behind",
 ];
 const options = ext.state(Object.fromEntries(OFF.map((key) => [key, false])), { persist: true });
 

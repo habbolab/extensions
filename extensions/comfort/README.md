@@ -23,6 +23,5 @@ Switches that make playing nicer. Everything is off until you turn it on, and on
 
 - Alt + Shift + click hides furni in your own view. The list shows what is hidden, and brings it back
 - See yourself through what stands in front of you
-- Show what the client did get of a profile that is closed
 
 Turning the extension off brings everybody and everything back at once. Your list and switches are kept in your browser.

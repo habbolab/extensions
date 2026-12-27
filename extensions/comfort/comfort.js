@@ -80,11 +80,11 @@ const items = () => furni.toArray().sort((a, b) => (b.room === ext.game.room?.id
 const chosenItem = () => items().find((item) => itemKey(item) === state.item) ?? items()[0] ?? null;
 const lookPage = {
   xml: (w, h) =>
-    heading(2, 0, "Look") + switches(20, w, 2, [["behind", "See yourself behind furni"], ["profiles", "Show what a closed profile holds"], ["furni", "Hide furni with Alt + Shift + click"], []]) +
-    heading(2, 96, "Hidden furni") + table(0, 116, w, h - 152, "furni_list") +
+    heading(2, 0, "Look") + switches(20, w, 2, [["behind", "See yourself behind furni"], ["furni", "Hide furni with Alt + Shift + click"]]) +
+    heading(2, 70, "Hidden furni") + table(0, 90, w, h - 126, "furni_list") +
     action(w - 248, h - 28, 120, "show_all", "Show all", "", 26) + action(w - 120, h - 28, 120, "show_item", "Show again", "green", 26),
   setUp(view) {
-    bind(view, "behind", "profiles", "furni");
+    bind(view, "behind", "furni");
     view.table("furni_list", [["Furni", ({ name }) => name, 0.5], ["Room", ({ where }) => where, 0.5]], itemKey, (item) => (state.item = itemKey(item)));
     view.onClick("show_item", () => chosenItem() && showFurni(chosenItem()));
     view.onClick("show_all", () => showFurni(() => true));
