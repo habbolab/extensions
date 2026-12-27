@@ -1,21 +1,39 @@
 {
  "name": "Outfits",
- "description": "Save the looks you like and put one on with a click. Open with :outfits.",
+ "description": "Save the looks you like, copy the ones around you, try on any clothing and get a random look. Open with :outfits.",
  "author": "habbolab",
- "version": "1.1.0",
+ "version": "2.0.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#d0699c",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/outfits",
  "uses": [
+  "packets",
   "send",
   "game",
-  "storage"
+  "storage",
+  "client"
  ],
  "files": [
-  "outfits.js"
+  "window.js",
+  "saved.js",
+  "figure.js",
+  "trying.js",
+  "clothes.js",
+  "pages.js",
+  "view.js"
+ ],
+ "images": [
+  "icon.png",
+  "nav/outfits.png",
+  "nav/people.png",
+  "nav/try.png",
+  "nav/random.png",
+  "nav/effects.png"
  ],
  "screenshots": [
-  "screenshot.png"
+  "outfits.png",
+  "try.png",
+  "random.png"
  ]
 }
