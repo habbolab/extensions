@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { View, work, room, roomName, rights, asking, cancelTile, journal, watchRoom, options, state, changed, pages, count } = ext.parts;
+const { View, work, stop, room, roomName, rights, asking, cancelTile, journal, watchRoom, options, state, changed, pages, count } = ext.parts;
 
 const SECTIONS = [["move", "Move"], ["stack", "Stack"], ["pickup", "Pick up"], ["heights", "Heights"], ["floor", "Floor"]];
 const view = new View({
@@ -21,4 +21,9 @@ asking.watch(() => {
   if (asking.text) ext.ui.toast(`${asking.text}. Escape stops.`);
   if (view.win?.element) view.win.element.visible = !asking.text && !asking.busy;
 });
-ext.listen(window, "keydown", (event) => event.key === "Escape" && asking.text && cancelTile());
+ext.listen(window, "keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (asking.text) cancelTile();
+  // Tile after tile keeps the window away, so there is no Stop button while it moves.
+  else if (asking.busy) stop();
+});

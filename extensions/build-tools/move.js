@@ -44,14 +44,17 @@ const often = (values) => [...values.reduce((times, value) => times.set(value, (
 // Lays stacking tiles, does something on them, and takes them away.
 async function onCarpet(step, tiles, level, task) {
   const placer = new Placer();
+  // A tile that is found after you left is one of the other room, and not ours.
+  const { id: at } = room;
+  const keep = (id) => room.id === at && ours.add(id);
   try {
     await step("Stacking tiles", ours.here().length);
     await tidy();
     await stepAside(new Set(tiles.keys()));
-    if (tiles.size) await layCarpet(placer, tiles, level, (id) => ours.add(id));
+    if (tiles.size) await layCarpet(placer, tiles, level, keep);
     await task(placer);
   } finally {
-    for (const id of placer.twice) if (room.floor.has(id)) ours.add(id);
+    for (const id of placer.twice) if (room.floor.has(id)) keep(id);
     placer.close();
   }
   await step("Clean up", ours.here().length);
