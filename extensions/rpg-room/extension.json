@@ -1,0 +1,45 @@
+{
+ "id": "rpg-room",
+ "name": "Room story",
+ "description": "Put your own story characters in a room, on your screen only, talk to them, give them quests and share the story as a file. Open with :story.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#7a5ca8",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/rpg-room",
+ "uses": [
+  "packets",
+  "game",
+  "storage",
+  "client"
+ ],
+ "files": [
+  "window.js",
+  "here.js",
+  "story.js",
+  "play.js",
+  "store.js",
+  "npcs.js",
+  "pointer.js",
+  "panel.js",
+  "page-play.js",
+  "page-cast.js",
+  "page-quests.js",
+  "main.js"
+ ],
+ "images": [
+  "nav/story.png",
+  "nav/log.png",
+  "nav/cast.png",
+  "nav/lines.png",
+  "nav/quests.png",
+  "nav/file.png",
+  "icon.png"
+ ],
+ "screenshots": [
+  "room.png",
+  "story.png",
+  "lines.png"
+ ]
+}
