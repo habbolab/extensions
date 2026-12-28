@@ -150,3 +150,46 @@ test("a picture becomes blocks in the colours there are, on the floor or as a wa
   assert.deepEqual([made("right").part, made("right").area], [true, { x: 0, y: 0, w: 1, h: 2 }]);
   assert.equal(widest({ naturalWidth: 100, naturalHeight: 400 }), 15);
 });
+
+const standingRoom = () => {
+  const started = start({ me: { x: 0, y: 0 }, walk: () => {} });
+  Object.assign(started.parts.room, { id: 1, complete: true, map: "00000\r00000\r00000", door: { x: 0, y: 0 } });
+  return started;
+};
+const section = (more = {}) => ({ id: "r", part: true, title: "Part", room: 2, floor: [chair(1, 1)], wall: [], area: { x: 1, y: 1, w: 2, h: 1 }, ...more });
+
+test("an update says how many it picks up, and leaves furni that only reaches into the part", async () => {
+  const { parts, ext } = standingRoom();
+  parts.room.floor.set(10, chair(10, 1)).set(11, chair(11, 2)).set(12, { ...chair(12, 0), name: "sofa" });
+  ext.game.engine = { sessionDataManager: { getFloorItemDataByName: (name) => ({ tileSizeX: name === "sofa" ? 2 : 1, tileSizeY: 1 }) } };
+  let asked = "";
+  ext.ui.confirm = async (text) => ((asked = text), false);
+  await assert.rejects(parts.updateSection(section(), {}, [1, 1]), /Stopped/);
+  assert.match(asked, /^Update this part of .*\? 1 furni that is not in the copy is picked up\.$/);
+});
+
+test("a paste stays with its room while the inventory is coming", async () => {
+  const { parts, sent, ext, oc } = standingRoom();
+  const tap = ext.packets.intercept;
+  ext.packets.intercept = (...args) => (tap(...args), () => {});
+  oc.send = (...args) => {
+    sent.push(args);
+    if (args[0] === "RequestFurniInventory") parts.room.id = ext.game.room.id = 3;
+    return true;
+  };
+  parts.store.put = async () => {};
+  await parts.pasteSection(section(), {}, [1, 1]);
+  assert.equal(parts.work.failed, true);
+  assert.deepEqual(sent.map(([name]) => name).filter((name) => !/Inventory|OpenFlatConnection|GetGuestRoom/.test(name)), []);
+});
+
+test("going on with an update asks again before anything is placed or picked up", async () => {
+  const { parts, sent, ext } = standingRoom();
+  parts.room.floor.set(11, chair(11, 2));
+  parts.store.get = async () => section();
+  let asked = "";
+  ext.ui.confirm = async (text) => ((asked = text), false);
+  await assert.rejects(parts.goOn({ id: "p", record: "r", room: 1, tile: [1, 1], ids: [], options: { quiet: true, moves: true } }), /Stopped/);
+  assert.match(asked, /^Update this part of /);
+  assert.deepEqual(sent.filter(([name]) => name !== "GetGuestRoom"), []);
+});

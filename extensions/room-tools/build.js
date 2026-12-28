@@ -529,6 +529,15 @@ async function work(record, progress, options, step) {
   await store.put("builds", progress);
   return progress;
 }
-const buildRoom = (record, options) => run(`Building ${record.title}`, STEPS, (step) => work(record, progressOf(record, options), options, step));
+const buildRoom = (record, options) =>
+  run(`Building ${record.title}`, STEPS, (step) => {
+    const progress = progressOf(record, options);
+    // This room is the one you are in now, not the one you are in when the inventory has come.
+    if (options.where !== "new") {
+      progress.room = ext.game.room?.id ?? 0;
+      if (room.complete && room.id === progress.room) stay();
+    }
+    return work(record, progress, options, step);
+  });
 
 Object.assign(ext.parts, { STEPS, Builder, progressOf, withSpots, setFloor, saveSettings, workRoom: work, begin, put, empty, stepAside, buildRoom, DISABLER });
