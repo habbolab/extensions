@@ -38,5 +38,6 @@
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
  "readable": ["window.js", "bubble.js"],
- "float-window": ["capture.js"]
+ "float-window": ["capture.js"],
+ "bubble-studio": ["window.js", "bubble.js"]
 }

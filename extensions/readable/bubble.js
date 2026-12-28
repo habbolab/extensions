@@ -3,7 +3,7 @@ const ext = oc.extension();
 // Chat bubbles over the room, restyled on your own screen only. Two extensions can do it at once: each leaves what it
 // wants on the bubble, and the higher rank wins.
 //   scale  how much larger the letters are
-//   words  (item, args, draw): may change the line and its name while it is laid out
+//   words  (item, args, draw, style): may change the line, its name and the style while it is laid out
 //   skin   (item, name) => { fill, edge, ink } or null
 function chatBubbles({ rank, scale = () => 1, words = (item, args, draw) => draw(args), skin = () => null }) {
   let chat = null;
@@ -103,7 +103,7 @@ function chatBubbles({ rank, scale = () => 1, words = (item, args, draw) => draw
     const outer = !this.ocBusy;
     if (outer) Object.assign(this, { ocBusy: true, ocArgs: args, ocWants: {} });
     try {
-      words(item, args, (changed) => next(...changed));
+      words(item, args, (changed) => next(...changed), style);
       const want = skin(item, args[0]);
       if (want) this.ocWants[rank] = want;
       this.cacheAsBitmap = false;
