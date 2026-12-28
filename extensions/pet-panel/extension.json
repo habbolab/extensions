@@ -1,0 +1,15 @@
+{
+ "id": "pet-panel",
+ "name": "Pet panel",
+ "description": "All your pets in the room with level, energy and happiness, and their commands as buttons. Open with :pets.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#a0662b",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/pet-panel",
+ "uses": ["packets", "send", "game", "client"],
+ "files": ["window.js", "pets.js", "panel.js"],
+ "images": ["icon.png"],
+ "screenshots": ["pets.png"]
+}

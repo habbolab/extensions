@@ -1,6 +1,7 @@
 {
  "achievement-planner": ["window.js", "cost.js"],
  "badge-wardrobe": ["window.js"],
+ "pet-panel": ["window.js"],
  "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js"],
  "build-tools": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js"],
  "wired-overview": ["window.js", "core.js", "room.js", "wired.js"],
