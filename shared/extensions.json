@@ -38,5 +38,6 @@
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
  "wired-doctor": ["window.js", "core.js", "room.js", "wired.js", "variables-read.js"],
- "top-view": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js", "ask-tile.js", "shape.js", "move.js"]
+ "top-view": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js", "ask-tile.js", "shape.js", "move.js"],
+ "xray": ["window.js", "photo.js"]
 }
