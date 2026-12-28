@@ -70,6 +70,8 @@ const touch = (name, id, fresh) => {
   const table = tables[name];
   if (!table.has(id)) table.set(id, { account: account.id, id, ...fresh });
   const row = table.get(id);
+  // A row can have been begun with less than this.
+  for (const key in fresh) row[key] ??= fresh[key];
   revisions.set(row, (revisions.get(row) ?? 0) + 1);
   changed[name].add(id);
   later();

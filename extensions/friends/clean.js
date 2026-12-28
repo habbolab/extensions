@@ -44,11 +44,11 @@ const ask = (days) =>
     return answered(() => ext.packets.send("GetExtendedProfile", id, false), "ExtendedProfile", ({ values }) => values.data?.userId === id);
   });
 
-const remove = (ids) =>
+const remove = (ids, days) =>
   each("remove", ids, async (id) => {
     const friend = store.live.get(id);
-    // Who came online in the meantime stays.
-    if (!friend || friend.online) return true;
+    // Who came online in the meantime stays, also when gone again by now.
+    if (!store.idle(days).includes(friend)) return true;
     const { last, note } = store.person(id);
     const gone = await answered(() => ext.packets.send(`{out:RemoveFriend}{i:1}{i:${id}}`), "FriendListUpdate", ({ values }) => values.removedFriendIds.includes(id));
     if (gone) {

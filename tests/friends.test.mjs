@@ -66,7 +66,7 @@ test("removing goes one by one, keeps who came online and stops in another room"
       answer({ removedFriendIds: [id] });
     });
   };
-  await parts.remove([2, 3, 4, 5]);
+  await parts.remove([2, 3, 4, 5], 365);
   await settle();
   assert.deepEqual(sent, [2, 4]);
   assert.deepEqual(names(store.removed), ["Friend 4", "Friend 2"]);
@@ -89,4 +89,20 @@ test("a note stays when the friend is gone", async () => {
   store.touch(2, { note: "trades plants" });
   update({ removedFriendIds: [2, 3] });
   assert.deepEqual(Object.keys(store.people), ["2"]);
+});
+
+test("who was online for a moment while others were removed stays", async () => {
+  const { ext, give, update, profile, store, parts } = await whole();
+  give(friend(2, "Noor"), friend(3, "Pompon"));
+  for (const id of [2, 3]) profile(id, 400);
+  const sent = [];
+  ext.packets.waitFor = () => Promise.resolve();
+  ext.packets.send = (text) => {
+    sent.push(Number(/\{i:(\d+)\}$/.exec(text)[1]));
+    update({ updatedFriends: [friend(3, "Pompon", { online: true })] });
+    update({ updatedFriends: [friend(3, "Pompon")] });
+  };
+  await parts.remove([2, 3], 365);
+  assert.deepEqual(sent, [2]);
+  assert.equal(store.live.get(3).online, false);
 });

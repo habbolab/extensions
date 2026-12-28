@@ -28,6 +28,8 @@ const badgeName = (code) => {
   const name = texts()?.getBadgeName?.(code);
   return name && !name.startsWith("badge_name_") ? name : code;
 };
+// People, rooms and days are only kept while recording.
+const recording = () => state.on && store.account;
 const isMe = (user) => user?.kind === "user" && user.id === me();
 const keyOf = (user) => `${user.kind ?? "user"}:${user.id}`;
 const push = (list, value) => [value, ...(list ?? []).filter((each) => each !== value)].slice(0, NAMES);
@@ -92,13 +94,13 @@ function leaveRoom() {
   if (!here.room) return;
   const now = Date.now();
   for (const user of here.people.values()) away(user, now);
-  const room = store.account && store.touch("rooms", here.room, {});
+  const room = recording() && store.touch("rooms", here.room, {});
   if (room) room.time = (room.time ?? 0) + now - here.since;
   log("exit", { data: { time: now - here.since } });
   Object.assign(here, { room: null, people: new Map() });
 }
 function away(user, now) {
-  if (isMe(user) || !store.account) return;
+  if (isMe(user) || !recording()) return;
   const person = store.touch("people", keyOf(user), {});
   person.time = (person.time ?? 0) + now - user.since;
   person.last = now;
@@ -109,7 +111,7 @@ ext.game.on("roomEnter", ({ id }) => {
   leaveRoom();
   Object.assign(here, { room: id, since: Date.now(), people: new Map() });
   entry = null;
-  if (store.account) {
+  if (recording()) {
     const room = store.touch("rooms", id, { first: Date.now(), visits: 0, time: 0 });
     room.visits++;
     room.last = Date.now();
@@ -119,7 +121,7 @@ ext.game.on("roomEnter", ({ id }) => {
 ext.game.on("roomLeave", leaveRoom);
 
 listen("GetGuestRoomResult", ({ data }) => {
-  if (!data?.flatId || !store.account || (data.flatId !== here.room && !store.room(data.flatId))) return;
+  if (!data?.flatId || !recording() || (data.flatId !== here.room && !store.room(data.flatId))) return;
   const room = store.touch("rooms", data.flatId, { first: Date.now(), visits: 0, time: 0 });
   if (room.name && room.name !== data.roomName) {
     room.names = push(room.names, room.name);
@@ -144,7 +146,7 @@ ext.game.on("userJoin", ({ user, message }) => {
   const first = entry === message;
   const known = here.people.get(user.index);
   here.people.set(user.index, { ...user, since: known?.since ?? Date.now() });
-  if (known?.id === user.id || !store.account) return;
+  if (known?.id === user.id || !recording()) return;
   const person = know({ ...user, score: scoreOf(message, user) });
   if (isMe(user)) return;
   person.visits++;
@@ -169,7 +171,7 @@ listen("UserChange", ({ id, figure, customInfo, achievementScore }) => {
   if (!user || !store.account) return;
   const before = { ...user };
   Object.assign(user, { figure, motto: customInfo });
-  know({ ...user, score: achievementScore });
+  if (recording()) know({ ...user, score: achievementScore });
   if (before.figure !== figure) log("look", { user, own: isMe(user), data: { figure, before: before.figure } });
   if (before.motto !== customInfo) log("motto", { user, own: isMe(user), text: customInfo, data: { before: before.motto } });
 });
@@ -177,7 +179,7 @@ listen("UserNameChanged", ({ webId, id, newName }) => {
   const user = here.people.get(id) ?? { kind: "user", id: webId, name: store.person(`user:${webId}`)?.name };
   const before = user.name;
   user.name = newName;
-  if (store.account) know(user);
+  if (recording()) know(user);
   log("name", { user, text: `Was ${before ?? "somebody else"}`, own: isMe(user) });
 });
 listen("RespectNotification", ({ userId, respectTotal }) => {
@@ -203,7 +205,7 @@ ext.packets.intercept("out", "Whisper", ({ values }) => (whispered = values.reci
 ext.game.on("message", ({ type, user, text, message }) => {
   const known = here.people.get(message.values.userId) ?? user;
   const own = isMe(known);
-  if (known && store.account && !own) know(known).chats++;
+  if (known && recording() && !own) know(known).chats++;
   const to = type === "whisper" && own ? whispered : undefined;
   log(type, { user: known, text, own, data: to && { to } });
 });
@@ -211,7 +213,7 @@ ext.game.on("message", ({ type, user, text, message }) => {
 // Friends
 
 function meetFriend({ id, name, figure, motto, online }) {
-  if (!store.account) return;
+  if (!recording()) return;
   const user = { kind: "user", id, name };
   const known = store.person(keyOf(user));
   // What changed since the last time this friend was seen, also while the client was closed.
@@ -254,7 +256,7 @@ listen("RoomInvite", ({ senderId, messageText }) => {
 });
 
 async function message({ chatId, senderId, senderName, senderFigure, text, secondsSinceSent = 0, messageId }) {
-  if (!text || !store.account) return;
+  if (!text || !recording()) return;
   const key = messageId ? `message:${messageId}` : undefined;
   if (key && (await store.has(key))) return;
   const own = senderId === me();
@@ -338,6 +340,7 @@ function balance(name, now) {
   if (before == null || before === now) return;
   const change = now - before;
   log("balance", { text: `${change > 0 ? "+" : ""}${change} ${name}, now ${now}`, data: { name, change, now }, room: null });
+  if (!recording()) return;
   const day = store.touch("days", ext.parts.dateOf(Date.now()), {});
   if (day.balance) day.balance[name] = (day.balance[name] ?? 0) + change;
 }
@@ -383,7 +386,7 @@ listen("NotificationDialog", ({ type, parameters }) => notes.some((take) => take
 listen(["FloodControl", "RemainingMutePeriod"], (values) => log("mute", { text: `${values.seconds ?? values.secondsRemaining} seconds` }));
 
 ext.setInterval(() => {
-  if (!store.account || !ext.game.me?.id) return;
+  if (!recording() || !ext.game.me?.id) return;
   const day = store.touch("days", ext.parts.dateOf(Date.now()), { hours: Array(24).fill(0), types: {}, online: 0, balance: {} });
   day.online += MINUTE;
 }, MINUTE);
@@ -398,7 +401,7 @@ ext.setTimeout(() => {
     Object.assign(here, { room: room.id, since: Date.now() });
     for (const user of room.users) {
       here.people.set(user.index, { ...user, since: Date.now() });
-      if (!isMe(user)) know(user);
+      if (!isMe(user) && recording()) know(user);
     }
     entry = {};
     log("enter");

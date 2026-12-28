@@ -88,7 +88,8 @@ const cleanPage = {
   },
 };
 async function removeThese(ids) {
-  if (await askFirst(ids.length, span())) await remove(ids);
+  const { days } = saved;
+  if (await askFirst(ids.length, span())) await remove(ids, days);
 }
 
 const noticesPage = {
