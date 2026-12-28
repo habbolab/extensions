@@ -1,0 +1,15 @@
+{
+ "id": "furni-studio",
+ "name": "Furni studio",
+ "description": "Any furni in every colour, state and direction, moving as in a room, saved as PNG, sprite sheet or GIF. Open with :furni.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#2e8b57",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/furni-studio",
+ "uses": ["packets", "game", "storage", "client"],
+ "files": ["window.js", "furni-list.js", "furni-pick.js", "capture.js", "gif.js", "render.js", "export.js", "view.js"],
+ "images": ["icon.png"],
+ "screenshots": ["studio.png"]
+}
