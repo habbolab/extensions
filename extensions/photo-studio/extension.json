@@ -1,0 +1,30 @@
+{
+ "id": "photo-studio",
+ "name": "Photo studio",
+ "description": "Takes the whole room as one large picture, also what is off the screen. Open with :studio.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#3f9b4c",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/photo-studio",
+ "uses": [
+  "packets",
+  "game",
+  "storage",
+  "client"
+ ],
+ "files": [
+  "window.js",
+  "here.js",
+  "capture.js",
+  "studio.js",
+  "view.js"
+ ],
+ "images": [
+  "icon.png"
+ ],
+ "screenshots": [
+  "photo.png"
+ ]
+}
