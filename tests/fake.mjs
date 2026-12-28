@@ -65,7 +65,7 @@ export function load(file, { game = {}, storage = {} } = {}) {
     log: () => {},
   };
   const oc = { extension: () => ext, Packet: { of: packet, hex: (bytes) => Buffer.from(bytes).toString("hex") }, class: () => undefined, session: null, onMessage: () => () => {}, send: (...args) => sent.push(args) > 0 };
-  const context = vm.createContext({ oc, console, window: {}, document: { title: "" }, Buffer, TextDecoder });
+  const context = vm.createContext({ oc, console, window: {}, document: { title: "" }, Buffer, TextDecoder, structuredClone });
   const files = [file].flat();
   // As in the client: the scripts of an extension with several do not see each other's names.
   for (const each of files) {
