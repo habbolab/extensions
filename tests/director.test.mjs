@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { load } from "./fake.mjs";
 
 const shotsOf = () => load("director/shots.js").ext.parts;
@@ -35,4 +37,24 @@ test("a saved scene is not changed by editing the shots, and saving again replac
   saveScene("Scene 1", 1);
   assert.equal(kept.scenes.length, 1);
   assert.equal(kept.scenes[0].shots[0].text, "b");
+});
+
+test("there is no recording where a video can not be saved", () => {
+  const buttons = (SAVES) => {
+    const { ext, context } = load([], { game: { room: { id: 7, users: [] } } });
+    let pages;
+    const View = function (options) {
+      pages = options.pages;
+    };
+    const kept = { scenes: [] };
+    const parts = { View, SAVES, kept, xml: { INK: {} }, INK: {}, show: {}, shotsOf: () => [{ glide: 1, hold: 1 }], seconds: () => 2, roomId: () => 7, onVisit: () => {}, GLIDES: [], HOLDS: [], ZOOMS: [] };
+    ext.parts = parts;
+    vm.runInContext(readFileSync(new URL("../extensions/director/view.js", import.meta.url), "utf8"), context);
+    let shown;
+    const element = { enable: () => {}, disable: () => {} };
+    pages.shots.draw({ find: () => element, show: () => {}, valueOf: () => "", tables: { list: { show: () => {} } }, card: (name, card) => (shown = card) });
+    return shown.buttons.filter(Boolean).map(([caption]) => caption).join();
+  };
+  assert.equal(buttons(true), "Play,Record");
+  assert.equal(buttons(false), "Play");
 });

@@ -20,7 +20,7 @@ function panRoute(box, width, height) {
 function takeCamera({ mode, user, seconds }) {
   const { engine, room } = ext.game;
   const canvas = engine.getActiveRoomActiveCanvas();
-  const home = { x: canvas.screenOffsetX, y: canvas.screenOffsetY };
+  const home = { x: canvas.screenOffsetX, y: canvas.screenOffsetY, scale: canvas.scale };
   const release = ext.wrap("RoomEngine", "updateRoomCamera", () => {});
   const at = { ...home };
   const moveTo = (x, y) => {
@@ -49,8 +49,10 @@ function takeCamera({ mode, user, seconds }) {
       release();
       // A room that was left took its view with it.
       if (engine.getRoomCanvas(room.id, canvas.getId()) !== canvas) return;
-      canvas.screenOffsetX = home.x;
-      canvas.screenOffsetY = home.y;
+      // You may have zoomed meanwhile: what was in the middle of the screen then is there again.
+      const back = (from, size) => size / 2 - (size / 2 - from) * (canvas.scale / home.scale);
+      canvas.screenOffsetX = back(home.x, canvas._canvasWidth);
+      canvas.screenOffsetY = back(home.y, canvas._canvasHeight);
       engine.syncRoomCameraLocationToCanvasOffset(room.id, canvas);
     },
   };
