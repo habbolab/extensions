@@ -18,5 +18,6 @@
  "room-export": ["window.js", "here.js"],
  "room-planner": ["window.js", "core.js", "room.js", "posters.js", "place.js", "here.js"],
  "wired-view": ["window.js", "core.js", "room.js", "wired.js", "overlay.js"],
- "tile-grid": ["overlay.js"]
+ "tile-grid": ["overlay.js"],
+ "photo-studio": ["window.js", "here.js", "capture.js"]
 }
