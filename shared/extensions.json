@@ -38,5 +38,6 @@
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
  "command-palette": ["window.js", "launch.js"],
- "toolbar": ["window.js", "launch.js"]
+ "toolbar": ["window.js", "launch.js"],
+ "themes": ["window.js"]
 }
