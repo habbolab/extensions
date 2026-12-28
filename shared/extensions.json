@@ -39,5 +39,6 @@
  "rpg-room": ["window.js", "here.js"],
  "command-palette": ["window.js", "launch.js"],
  "toolbar": ["window.js", "launch.js"],
- "themes": ["window.js"]
+ "themes": ["window.js"],
+ "backup": ["window.js"]
 }
