@@ -117,7 +117,7 @@ test("a pan goes from one side of the room to the other", () => {
 });
 
 test("the camera glides after an avatar and is given back", () => {
-  const canvas = { screenOffsetX: 10, screenOffsetY: 20, _canvasWidth: 800, _canvasHeight: 600, getId: () => 1 };
+  const canvas = { screenOffsetX: 10, screenOffsetY: 20, scale: 1, _canvasWidth: 800, _canvasHeight: 600, getId: () => 1 };
   const synced = [];
   const engine = {
     getActiveRoomActiveCanvas: () => canvas,
@@ -134,4 +134,15 @@ test("the camera glides after an avatar and is given back", () => {
   assert.ok(Math.abs(canvas.screenOffsetX - (400 - 700)) <= 1, `${canvas.screenOffsetX}`);
   camera.release();
   assert.deepEqual([canvas.screenOffsetX, canvas.screenOffsetY, synced, wraps.size], [10, 20, [7], 0]);
+});
+
+test("a zoom made while recording keeps the same place in the middle", () => {
+  const canvas = { screenOffsetX: 10, screenOffsetY: 20, scale: 1, _canvasWidth: 800, _canvasHeight: 600, getId: () => 1 };
+  const engine = { getActiveRoomActiveCanvas: () => canvas, getRoomCanvas: () => canvas, syncRoomCameraLocationToCanvasOffset: () => {} };
+  const { ext } = load("recorder/camera.js", { game: { engine, room: { id: 7 } } });
+  ext.wrap = () => () => {};
+  const camera = ext.parts.takeCamera({ mode: "still", seconds: 10 });
+  canvas.scale = 2;
+  camera.release();
+  assert.deepEqual([canvas.screenOffsetX, canvas.screenOffsetY], [-380, -260]);
 });
