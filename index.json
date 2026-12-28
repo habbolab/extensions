@@ -1049,6 +1049,30 @@
     "extensions/weather/snow.png",
     "extensions/weather/weather.png"
    ]
+  },
+  {
+   "id": "rpg-room",
+   "name": "Room story",
+   "description": "Put your own story characters in a room, on your screen only, talk to them, give them quests and share the story as a file. Open with :story.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/rpg-room/",
+   "reviewed": true,
+   "icon": "extensions/rpg-room/icon.png",
+   "color": "#7a5ca8",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/rpg-room",
+   "screenshots": [
+    "extensions/rpg-room/room.png",
+    "extensions/rpg-room/story.png",
+    "extensions/rpg-room/lines.png"
+   ]
   }
  ]
 }
