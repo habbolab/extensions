@@ -13,6 +13,8 @@ const stop = () => {
   ext.ui.toast("Clicks do nothing special any more.");
 };
 click.watch((key, action) => {
+  // Going to another room ends the mode, and what was agreed to there ends with it.
+  agreed.clear();
   if (!action) return;
   if (may(action)) ext.ui.toast(`Click somebody to ${action} them. Esc stops it.`);
   else click.to = "";
