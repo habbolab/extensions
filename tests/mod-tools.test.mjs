@@ -73,3 +73,58 @@ test("a click spares friends and people with rights", () => {
   ext.game.engine.catalog.friendList._view = null;
   assert.match(parts.spared(users[0]), /not read/);
 });
+
+test("the card never moves to another person when the chosen one leaves", () => {
+  const { ext, users, run } = start();
+  const card = [];
+  const clicked = [];
+  class View {
+    constructor({ pages }) {
+      this.pages = pages;
+      this.state = { watch: () => {} };
+      ext.parts.page = pages.people;
+    }
+  }
+  ext.parts.View = View;
+  ext.parts.xml = {};
+  ext.parts.click = { to: "" };
+  ext.parts.order = (name, person) => clicked.push([name, person.id]);
+  run("mod-tools/desk.js");
+  const view = { tables: { people: { show: () => {} } }, card: (_, options) => card.push(options) };
+  const draw = () => (ext.parts.page.draw(view), card.at(-1));
+  users[0].name = "Anna";
+  users[3].name = "Bo";
+  assert.equal(draw().title, "Anna");
+  users.push({ index: 5, id: 50, name: "Aaron", kind: "user" });
+  assert.equal(draw().title, "Anna");
+  users.shift();
+  const gone = draw();
+  assert.deepEqual([gone.title, gone.buttons], ["Left the room", undefined]);
+});
+
+test("a click asks again in another room", async () => {
+  const { ext, users, run, did } = start();
+  const asked = [];
+  let changed;
+  let click;
+  ext.ui.confirm = async (question) => (asked.push(question), true);
+  ext.wrap = (type, method, fn) => (click = fn);
+  ext.parts.click = { to: "", watch: (fn) => (changed = fn) };
+  run("mod-tools/clicks.js");
+  let target = users[0].index;
+  users.push({ index: 5, id: 50, name: "P5", kind: "user" });
+  const canvas = { getRoomObjectsAtPoint: () => [{ getType: () => "user", getId: () => target }] };
+  ext.game.engine.getActiveRoomActiveCanvas = () => canvas;
+  ext.game.engine.getSelectedObjectData = () => null;
+  const turn = async (to) => {
+    ext.parts.click.to = to;
+    changed("to", to);
+    if (to) click.call(canvas, () => {}, 0, 0, "click");
+    await settle(1);
+  };
+  await turn("kick");
+  await turn("");
+  target = 5;
+  await turn("kick");
+  assert.equal(asked.length, 2);
+});

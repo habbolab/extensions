@@ -2,7 +2,7 @@
  "name": "Mod tools",
  "description": "Keeps order in rooms where you have rights: mute, kick, ban and unban, from a list or with a click. And the client's moderator tools, filled with what the client sees. Open with :order and :mod.",
  "author": "habbolab",
- "version": "2.4.0",
+ "version": "2.4.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#d0473a",

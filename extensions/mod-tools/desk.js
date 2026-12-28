@@ -34,9 +34,12 @@ const peoplePage = {
   },
   draw(view) {
     const rows = listed();
-    const person = rows.find(({ id }) => id === state.person) ?? rows[0] ?? null;
+    // The buttons stay with one person: when that one leaves, nobody takes the place under the mouse.
+    const gone = Boolean(state.person) && !people().some(({ id }) => id === state.person);
+    const person = gone ? null : (rows.find(({ id }) => id === state.person) ?? rows[0] ?? null);
+    if (person) state.person = person.id;
     view.tables.people.show(rows, person);
-    if (!person) return view.card("person", { title: state.find ? "Nobody found" : "Nobody else here" });
+    if (!person) return view.card("person", { title: gone ? "Left the room" : state.find ? "Nobody found" : "Nobody else here" });
     const left = leftOf(person);
     const allowed = (name) => canTouch(person) && may(name) && [name[0].toUpperCase() + name.slice(1), () => order(name, person)];
     view.card("person", { figure: person.figure, title: person.name, from: person.motto, status: whatOf(person), counts: left ? `Muted, ${left} left` : "", line: person.group ?? "", buttons: ACTIONS.map(allowed) });
@@ -87,5 +90,6 @@ const view = new View({
   onOpen: askBanned,
 });
 view.state.watch((key, page) => key === "page" && page === "banned" && askBanned());
+ext.game.on("roomEnter", () => (state.person = 0));
 ext.game.on("roomEnter", () => ext.setTimeout(() => view.isOpen && askBanned(), 2000));
 ext.setInterval(() => muted.length && view.render(), 10_000);

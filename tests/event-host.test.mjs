@@ -75,3 +75,11 @@ test("winners and prizes are kept and written as CSV that a spreadsheet does not
   parts.forget("winners", parts.data.winners[0].key);
   assert.equal(parts.data.winners.length, 1);
 });
+
+test("a name can not turn a line into a command, and is said as it is", () => {
+  const { parts, said } = start();
+  parts.say("{name} wins, well played!", player(2, ":kick"));
+  parts.say("{name} wins", player(3, "Mo$$"));
+  parts.say(":sit", player(2));
+  assert.deepEqual(plain(said), ["Mo$$ wins", ":sit"]);
+});

@@ -6,6 +6,7 @@ const start = (game = {}) => {
   const loaded = load(["market-average/prices.js", "market-average/finder.js", "market-average/watch.js"], { game });
   return { ...loaded, parts: loaded.ext.parts };
 };
+const plain = (value) => JSON.parse(JSON.stringify(value));
 const answer = (category, typeId, lowest = 5, offers = 2) => ({ values: { furniCategoryId: category, furniTypeId: typeId, averagePrice: 7, offerCount: offers, lowestCurrentPrice: lowest, dayOffsets: [-1, -3], averagePrices: [8, 6], soldAmounts: [1, 2] } });
 const chair = { category: 1, typeId: 4, name: "Chair", className: "chair" };
 
@@ -59,4 +60,29 @@ test("market average describes the marketplace stats", () => {
   assert.equal(line({ offerCount: 0, averagePrice: 0 }), "Marketplace: not sold lately");
   assert.equal(line({ offerCount: 2, averagePrice: 0, lowestCurrentPrice: 5 }), "Marketplace: 2 for sale, lowest 5");
   assert.equal(line({ offerCount: 1, averagePrice: 7 }), "Marketplace: 7 on average\n1 for sale");
+});
+
+test("the info box never shows the price of the furni looked at before", async () => {
+  const shown = [];
+  const loaded = load(["market-average/prices.js", "market-average/finder.js"]);
+  const asked = [];
+  let answerFirst;
+  loaded.ext.packets.request = (name, [category, typeId]) => (asked.push([category, typeId]), new Promise((done) => (answerFirst ??= () => done(answer(category, typeId)))));
+  loaded.ext.ui.xml = { node: () => "", variable: () => "" };
+  loaded.ext.ui.build = () => ({});
+  loaded.run("market-average/market-average.js");
+  const items = new Map();
+  const field = { textHeight: 10, set text(words) { shown.push(words); } };
+  items.set("market_text", field).set("market_spacer", {});
+  const view = { _infostandElementList: { getListItemByName: (name) => items.get(name) }, updateWindow: () => {} };
+  const update = loaded.wraps.get("InfoStandFurniView.update");
+  // The client keeps one object and fills it with whatever is looked at.
+  const data = { classId: 4, tradeable: true, stuffData: { uniqueSerialNumber: 12 } };
+  update.call(view, () => {}, data);
+  Object.assign(data, { classId: 5, tradeable: false, stuffData: null });
+  update.call(view, () => {}, data);
+  answerFirst();
+  await settle();
+  assert.deepEqual(plain(asked), [[3, 4]]);
+  assert.deepEqual(shown.filter(Boolean), []);
 });

@@ -85,7 +85,8 @@ export function load(file, { game = {}, storage = {} } = {}) {
   const hear = (name, parser) => {
     for (const [each, fn] of heard) if (each === name) fn(parser);
   };
-  return { ext, oc, context, hear, get: (name) => vm.runInContext(name, context), fire, intercepts, sent, injected, toasts, failures, wraps, store };
+  const run = (each) => vm.runInContext(`(function () {\n${readFileSync(new URL(each, ROOT), "utf8")}\n})();`, context, { filename: each });
+  return { ext, oc, context, run, hear, get: (name) => vm.runInContext(name, context), fire, intercepts, sent, injected, toasts, failures, wraps, store };
 }
 
 export const settle = (ms = 10) => new Promise((done) => setTimeout(done, ms));

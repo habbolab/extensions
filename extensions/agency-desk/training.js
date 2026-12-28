@@ -12,7 +12,7 @@ seen.watch((key) => key === "person" && seen.person.id !== run.person && restart
 const fill = (line) =>
   line.includes("{name}") && !seen.person
     ? null
-    : line.replaceAll("{name}", seen.person?.name ?? "").replaceAll("{rank}", rankNow()?.name ?? "").replaceAll("{me}", ext.game.me?.name ?? "").slice(0, LONGEST.line);
+    : line.replaceAll("{name}", () => seen.person?.name ?? "").replaceAll("{rank}", () => rankNow()?.name ?? "").replaceAll("{me}", () => ext.game.me?.name ?? "").slice(0, LONGEST.line);
 // One press, one line.
 function sayStep(now = Date.now()) {
   const step = rules.script[run.at];

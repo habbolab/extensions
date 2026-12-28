@@ -1,8 +1,9 @@
 const ext = oc.extension();
 const CREDIT_FURNI = /^CFC?_(\d+)/i;
 
+// Numbered furni has a marketplace category of its own.
 const marketOf = (item, data) => ({
-  category: item.itemType === "I" ? 2 : 1,
+  category: item.stuffData?.uniqueSerialNumber > 0 ? 3 : item.itemType === "I" ? 2 : 1,
   typeId: item.itemTypeId,
   ...(data?.className === "poster" && { extra: String(item.stuffData?.getLegacyString?.() ?? "") }),
 });

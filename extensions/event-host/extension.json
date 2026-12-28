@@ -2,7 +2,7 @@
  "name": "Event host",
  "description": "Runs a game in your room: a queue of players, turns with a timer, points, winners, the prizes you handed out and lines to say with one click. Open with :host.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#d9822b",

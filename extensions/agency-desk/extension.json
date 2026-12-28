@@ -2,7 +2,7 @@
  "name": "Agency desk",
  "description": "For role play agencies: check somebody's motto, badges, clothes and profile against your ranks, say a training script line by line, time stations and record attendance. Open with :desk.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#3c5a99",

@@ -1,7 +1,8 @@
 const ext = oc.extension();
 const { lookup, line, FLOOR, WALL } = ext.parts;
+const LIMITED = 3;
 const SPACER_COLOR = 0xff333333;
-let shown = null;
+let looked = 0;
 let stand = null;
 
 const { node, variable } = ext.ui.xml;
@@ -39,12 +40,14 @@ ext.own(() => {
 
 ext.wrap("InfoStandFurniView", "update", function (next, data, ...args) {
   const result = next(data, ...args);
-  shown = data;
+  // The client fills the same data again for the next furni.
+  const look = ++looked;
   show(this, "");
   if (data?.tradeable && data.classId > 0 && !data.isNft) {
     const view = this;
-    lookup({ category: data.isWallItem ? WALL : FLOOR, typeId: data.classId }).then((found) => {
-      if (shown === data && found) show(view, line(found));
+    const category = data.stuffData?.uniqueSerialNumber > 0 ? LIMITED : data.isWallItem ? WALL : FLOOR;
+    lookup({ category, typeId: data.classId }).then((found) => {
+      if (look === looked && found) show(view, line(found));
     });
   }
   return result;
