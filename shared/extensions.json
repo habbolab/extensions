@@ -39,5 +39,6 @@
  "rpg-room": ["window.js", "here.js"],
  "avatar-studio": ["window.js", "capture.js", "gif.js", "avatar.js"],
  "postcard": ["window.js", "here.js", "capture.js", "snapshot.js", "avatar.js"],
- "photo-album": ["window.js", "core.js", "here.js", "capture.js", "snapshot.js"]
+ "photo-album": ["window.js", "core.js", "here.js", "capture.js", "snapshot.js"],
+ "choreography": ["window.js", "here.js"]
 }
