@@ -25,5 +25,6 @@
  "recorder": ["window.js", "here.js", "capture.js"],
  "timelapse": ["window.js", "here.js"],
  "labels": ["window.js"],
- "director": ["window.js", "here.js", "capture.js"]
+ "director": ["window.js", "here.js", "capture.js"],
+ "dollhouse": ["window.js", "here.js"]
 }
