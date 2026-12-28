@@ -1,0 +1,15 @@
+{
+ "id": "avatar-studio",
+ "name": "Avatar studio",
+ "description": "Your look or somebody's in every pose, dance and hand item, as a see through picture, GIF or sticker sheet. Open with :avatar.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#6b4fbb",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/avatar-studio",
+ "uses": ["packets", "game", "storage", "client"],
+ "files": ["window.js", "capture.js", "gif.js", "avatar.js", "studio.js", "view.js"],
+ "images": ["icon.png", "nav/pose.png", "nav/items.png", "nav/stickers.png"],
+ "screenshots": ["pose.png", "items.png", "stickers.png"]
+}

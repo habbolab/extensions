@@ -21,8 +21,8 @@
  "room-planner": ["window.js", "photo.js", "core.js", "room.js", "posters.js", "place.js", "here.js", "cost.js", "catalog.js", "picture.js", "ghosts.js"],
  "wired-view": ["window.js", "core.js", "room.js", "wired.js", "overlay.js"],
  "tile-grid": ["overlay.js"],
- "photo-studio": ["window.js", "here.js", "capture.js"],
- "recorder": ["window.js", "here.js", "capture.js"],
+ "photo-studio": ["window.js", "here.js", "capture.js", "snapshot.js"],
+ "recorder": ["window.js", "here.js", "capture.js", "gif.js"],
  "timelapse": ["window.js", "here.js", "photo.js"],
  "labels": ["window.js"],
  "director": ["window.js", "here.js", "capture.js"],
@@ -44,5 +44,9 @@
  "command-palette": ["window.js", "launch.js"],
  "toolbar": ["window.js", "launch.js"],
  "themes": ["window.js"],
- "backup": ["window.js"]
+ "backup": ["window.js"],
+ "avatar-studio": ["window.js", "capture.js", "gif.js", "avatar.js"],
+ "postcard": ["window.js", "here.js", "capture.js", "snapshot.js", "avatar.js"],
+ "photo-album": ["window.js", "core.js", "here.js", "capture.js", "snapshot.js"],
+ "choreography": ["window.js", "here.js"]
 }

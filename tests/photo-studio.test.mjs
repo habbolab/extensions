@@ -32,7 +32,7 @@ test("the colours are those the client would paint, and none outside a room", ()
 });
 
 test("walls are taken out and put back as they were", () => {
-  const { ext, oc } = load(["photo-studio/capture.js", "photo-studio/studio.js"]);
+  const { ext, oc } = load(["photo-studio/capture.js", "photo-studio/snapshot.js"]);
   oc.class = () => ({ TYPE_WALL: 1, TYPE_FLOOR: 2, TYPE_LANDSCAPE: 3 });
   const sprites = [{ planeId: 1, visible: true }, { planeId: 2, visible: true }, { planeId: 3, visible: false }];
   const room = {

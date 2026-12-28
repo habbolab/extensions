@@ -102,7 +102,8 @@ const words = (...values) => values.flatMap((value) => [value & 255, value >> 8]
 const ascii = (text) => Array.from(text, (letter) => letter.charCodeAt(0));
 
 // Makes a GIF that plays for ever. add() takes the RGBA of a frame and the time in ms it was seen.
-function gifOf(width, height) {
+// With `clear` pixels that are see through stay so, and every frame is drawn whole.
+function gifOf(width, height, { clear = false } = {}) {
   const parts = [Uint8Array.from([...ascii("GIF89a"), ...words(width, height), 0, 0, 0, 0x21, 0xff, 11, ...ascii("NETSCAPE2.0"), 3, 1, 0, 0, 0])];
   let shown = null;
   // A frame is written once it is known how long it stays.
@@ -114,7 +115,7 @@ function gifOf(width, height) {
     const delay = Math.max(2, Math.round((until - started) / 10) - written);
     written += delay;
     const { x, y, w, h, palette, data } = waiting;
-    parts.push(Uint8Array.from([0x21, 0xf9, 4, 0x05, ...words(delay), 0, 0, 0x2c, ...words(x, y, w, h), 0x87]), palette, data);
+    parts.push(Uint8Array.from([0x21, 0xf9, 4, clear ? 0x09 : 0x05, ...words(delay), 0, 0, 0x2c, ...words(x, y, w, h), 0x87]), palette, data);
   };
   // The part that is not as it was: { x, y, w, h, pixels }, or null.
   function changed(rgba) {
@@ -122,7 +123,7 @@ function gifOf(width, height) {
     let [left, top, right, bottom] = [width, height, -1, -1];
     for (let y = 0, at = 0; y < height; y++)
       for (let x = 0; x < width; x++, at++) {
-        now[at] = (rgba[at * 4] << 16) | (rgba[at * 4 + 1] << 8) | rgba[at * 4 + 2];
+        now[at] = clear && rgba[at * 4 + 3] < 128 ? -1 : (rgba[at * 4] << 16) | (rgba[at * 4 + 1] << 8) | rgba[at * 4 + 2];
         if (shown && shown[at] === now[at]) continue;
         left = Math.min(left, x);
         right = Math.max(right, x);
@@ -130,6 +131,10 @@ function gifOf(width, height) {
         bottom = y;
       }
     if (right < 0) return null;
+    if (clear) {
+      shown = now;
+      return { x: 0, y: 0, w: width, h: height, pixels: now };
+    }
     const [w, h] = [right - left + 1, bottom - top + 1];
     const pixels = new Int32Array(w * h);
     for (let y = 0; y < h; y++)
