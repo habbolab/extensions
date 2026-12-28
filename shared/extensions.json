@@ -28,5 +28,7 @@
  "director": ["window.js", "here.js", "capture.js"],
  "dollhouse": ["window.js", "here.js"],
  "weather": ["window.js"],
- "room-sound": ["window.js"]
+ "room-sound": ["window.js"],
+ "beat-studio": ["window.js"],
+ "read-aloud": ["window.js"]
 }
