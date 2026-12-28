@@ -57,3 +57,25 @@ test("changes are read with quotes and commas", () => {
   assert.deepEqual(plain(parse("text = ")), [["text", ""]]);
   for (const wrong of ["", "text", "= 3", 'text = "a" b', "a = 1 b, 2"]) assert.equal(parse(wrong), null, wrong);
 });
+
+test("what others typed does not become a command of the hotel", async () => {
+  const { add, chat, said, sent, failures } = start();
+  add({ when: "in:Chat", does: "say", then: "$text" });
+  add({ when: "in:Shout", then: "{out:Chat}{s:$text}{i:0}{i:-1}" });
+  chat(":pickall");
+  chat(":pickall", 1, "Shout");
+  await settle();
+  assert.deepEqual([said, plain(sent), failures.length], [[], [], 2]);
+});
+
+test("a trigger that is turned off or removed while it waits does nothing", async () => {
+  const { add, chat, said, get } = start();
+  add({ when: "in:Chat", does: "say", then: "one" });
+  add({ when: "in:Shout", does: "say", then: "two" });
+  chat("x");
+  chat("x", 1, "Shout");
+  get("rules")[0].on = false;
+  get("rules").splice(1, 1);
+  await settle();
+  assert.deepEqual(said, []);
+});

@@ -115,13 +115,17 @@ const gapOf = (rule) => {
   return talk ? CHAT_GAP : MIN_GAP;
 };
 const ran = (rule) => rules.update(rule, { count: (rule.count ?? 0) + 1 });
+// What is filled in comes from others: it may not become a command of the hotel that the trigger did not have.
+const COMMAND = /\{s:\s*"?\s*:/;
 const reaction = (rule, message, more) => {
   if (does(rule) === "send") {
     const text = fillIn(rule.then, message, more);
+    if (/^\{out:(Chat|Shout)(MessageComposer|Composer)?\}/i.test(text.trim()) && COMMAND.test(text) && !COMMAND.test(rule.then)) throw new Error("what came in starts like a command, so it is not said");
     return () => (text.trim().startsWith("{in:") ? ext.packets.inject(text) : ext.packets.send(text));
   }
   const text = message ? fillText(rule.then, reader(message, more)) : rule.then;
   if (does(rule) === "note") return () => ext.ui.toast(text);
+  if (text.trim().startsWith(":") && !rule.then.trim().startsWith(":")) throw new Error("what came in starts like a command, so it is not said");
   const room = ext.game.room?.id;
   return () => ext.game.room?.id === room && ext.game.say(text);
 };
@@ -136,6 +140,8 @@ const fire = (rule, message = null, more = {}) => {
     return ext.fail(error, `the trigger ${rule.when}`);
   }
   ext.setTimeout(() => {
+    // Turned off or removed while it was waiting.
+    if (rule.id !== "try" && !(rule.on && rules.find((one) => one === rule))) return;
     own = true;
     try {
       run();
