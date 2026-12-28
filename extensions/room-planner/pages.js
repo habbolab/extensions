@@ -51,10 +51,9 @@ pages.furni = {
   xml: (w, h) => about(0, 0, w, "furni") + field(0, BUTTON, w, "find", "Search") + table(0, LIST, w, h - LIST, "found"),
   setUp(view) {
     view.table("found", [
-      ["Furni", (item) => item.title, 0.34],
-      ["Kind", (item) => item.name, 0.28],
-      ["On", (item) => (item.wall ? "Wall" : "Floor"), 0.1],
-      ["Price", (item) => priceOf(offerOf(item)), 0.28],
+      ["Furni", (item) => item.title, 0.56],
+      ["On", (item) => (item.wall ? "Wall" : "Floor"), 0.14],
+      ["Price", (item) => priceOf(offerOf(item)), 0.3],
     ], (item) => item.key, (item) => {
       release();
       planState.found = item;
@@ -71,7 +70,7 @@ pages.furni = {
     const owned = item && ownedOf(item);
     view.card("furni", !item ? { title: "No furni picked" } : {
       title: item.title,
-      from: item.name,
+      from: item.wall ? "Wall item" : "Floor item",
       status: offer === undefined ? "Asking the price" : priceOf(offer),
       tone: offer ? INK.green : INK.grey,
       counts: `${many(planned(item))} in the plan`,
@@ -117,7 +116,7 @@ pages.plan = {
       buttons: [["Stop", release], !held.wall && ["Turn", act(rotate)]].filter(Boolean),
     } : piece ? {
       title: shownItem.title,
-      from: piece.name,
+      from: piece.wall ? "Wall item" : "Floor item",
       status: priceOf(offerOf(piece)),
       tone: offerOf(piece) ? INK.green : INK.grey,
       counts: piece.wall ? "On the wall" : `Tile ${spot(piece)}`,
