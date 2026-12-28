@@ -2,6 +2,7 @@
  "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js"],
  "build-tools": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js"],
  "wired-overview": ["window.js", "core.js", "room.js", "wired.js"],
+ "alerts": ["window.js"],
  "comfort": ["window.js"],
  "friends": ["window.js"],
  "chat-tools": ["window.js"],
