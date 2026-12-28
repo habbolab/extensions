@@ -3,7 +3,7 @@
  "name": "Room planner",
  "description": "Try furni from the catalog in any room, on your own screen only, see what it costs, save plans and build them for real where you have rights. Open with :plan.",
  "author": "habbolab",
- "version": "1.1.1",
+ "version": "1.1.2",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#3a7ca5",
