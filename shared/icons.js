@@ -5,8 +5,11 @@ const { lookOf } = ext.parts;
 const WIDTH = 8;
 const PAUSE = 30;
 const GIVE_UP = 25;
+// After this many in a row, ask whether the pictures still come at all.
+const DOUBT = 10;
 const BATCH = 100;
 const PICTURES = 600;
+const RETRY = 30_000;
 const DATABASE = "oc-furni-looks";
 
 // Looks by key, null for an icon that shows nothing.
@@ -52,8 +55,13 @@ async function fetchIcon(item) {
   const answer = await fetch(address(item));
   if (answer.status === 404 || answer.status === 403) return null;
   if (!answer.ok) throw new Error(`icon answered ${answer.status}`);
+  good = address(item);
   return createImageBitmap(await answer.blob());
 }
+// A missing icon fails like a lost connection, and whole rows of old furni have none. One that
+// came before is asked again, past the cache.
+let good = "";
+const alive = () => (good ? fetch(`${good}?${Date.now()}`).then((answer) => answer.ok, () => false) : false);
 function pixels(image, width = image.width, height = image.height) {
   const canvas = Object.assign(document.createElement("canvas"), { width, height });
   const pen = canvas.getContext("2d", { willReadFrequently: true });
@@ -90,7 +98,7 @@ async function readAll(items, wanted) {
         await read(item);
         silent = 0;
       } catch {
-        silent++;
+        if (++silent === DOUBT && (await alive())) silent = 0;
       }
       if (mine !== turn) return;
       scan.done++;
@@ -124,7 +132,7 @@ function iconOf(item, size, ready) {
     pictures.set(key, oc.class("BitmapData").fromRgbaBytes(size, size, pixels(image, size, size)));
     image.close();
     ready();
-  }, () => pictures.delete(key));
+  }, () => ext.setTimeout(() => pictures.delete(key), RETRY));
   if (pictures.size > PICTURES) {
     const [old, picture] = pictures.entries().next().value;
     picture?.dispose();

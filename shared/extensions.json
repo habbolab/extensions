@@ -38,5 +38,5 @@
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
   "colour-finder": ["window.js", "core.js", "here.js", "picture.js", "looks.js", "icons.js", "furni-list.js", "grid.js"],
-  "look-alike": ["window.js", "core.js", "here.js", "picture.js", "looks.js", "icons.js", "furni-list.js", "grid.js"]
+  "look-alike": ["window.js", "core.js", "here.js", "picture.js", "looks.js", "icons.js", "furni-list.js", "grid.js", "furni-pick.js"]
 }
