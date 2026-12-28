@@ -1,0 +1,31 @@
+{
+ "id": "controller",
+ "name": "Controller",
+ "description": "Play with a game controller: walk with the stick or the d-pad, and give the buttons sit, wave, dance, turn, zoom, inventory or catalog. Open with :controller.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#3b6ea8",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/controller",
+ "uses": [
+  "packets",
+  "send",
+  "game",
+  "storage",
+  "client"
+ ],
+ "files": [
+  "window.js",
+  "steps.js",
+  "actions.js",
+  "pad.js",
+  "page.js"
+ ],
+ "images": [
+  "icon.png"
+ ],
+ "screenshots": [
+  "controller.png"
+ ]
+}
