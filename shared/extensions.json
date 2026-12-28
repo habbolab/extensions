@@ -16,5 +16,6 @@
  "mod-tools": ["window.js"],
  "packet-triggers": ["window.js"],
  "room-export": ["window.js", "here.js"],
- "timelapse": ["window.js", "here.js"]
+ "timelapse": ["window.js", "here.js"],
+ "labels": ["window.js"]
 }
