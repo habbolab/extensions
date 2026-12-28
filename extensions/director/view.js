@@ -80,9 +80,9 @@ function card() {
   return {
     title: !roomId() ? "No room" : count ? `${count} shot${count === 1 ? "" : "s"}, ${long(seconds(shots()))}` : "No shots yet",
     from: made ? `Video of ${long(made.seconds)}, ${made.type.toUpperCase()}, ${fileSize(made.blob)}` : "",
-    status: picked.problem || (picked.aiming !== null ? "Click a tile in the room" : made && !SAVES ? "Saving needs the browser" : ""),
+    status: picked.problem || (picked.aiming !== null ? "Click a tile in the room" : SAVES ? "" : "Saving needs the browser"),
     tone: picked.problem ? INK.red : INK.green,
-    buttons: count ? [["Play", () => roll(false)], ["Record", () => roll(true)], made && SAVES ? ["Save video", () => download(made.blob, made.name)] : null] : [],
+    buttons: count ? [["Play", () => roll(false)], SAVES ? ["Record", () => roll(true)] : null, made ? ["Save video", () => download(made.blob, made.name)] : null] : [],
   };
 }
 

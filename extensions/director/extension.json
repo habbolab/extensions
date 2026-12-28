@@ -3,7 +3,7 @@
  "name": "Director",
  "description": "Plays your own camera shots with a spotlight and subtitles, and records them as video. Open with :director.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#c27c0e",
