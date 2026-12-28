@@ -21,7 +21,7 @@
  "room-planner": ["window.js", "photo.js", "core.js", "room.js", "posters.js", "place.js", "here.js", "cost.js", "catalog.js", "picture.js"],
  "wired-view": ["window.js", "core.js", "room.js", "wired.js", "overlay.js"],
  "tile-grid": ["overlay.js"],
- "photo-studio": ["window.js", "here.js", "capture.js"],
+ "photo-studio": ["window.js", "here.js", "capture.js", "snapshot.js"],
  "recorder": ["window.js", "here.js", "capture.js", "gif.js"],
  "timelapse": ["window.js", "here.js", "photo.js"],
  "labels": ["window.js"],
@@ -37,5 +37,6 @@
  "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"],
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
- "avatar-studio": ["window.js", "capture.js", "gif.js", "avatar.js"]
+ "avatar-studio": ["window.js", "capture.js", "gif.js", "avatar.js"],
+ "postcard": ["window.js", "here.js", "capture.js", "snapshot.js", "avatar.js"]
 }
