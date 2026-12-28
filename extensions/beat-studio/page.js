@@ -99,6 +99,8 @@ async function drop() {
   Object.assign(state, { saved: rest, current: "", pattern: newPattern() });
   setName("");
 }
+// The launcher cannot save files.
+const SAVES = !globalThis.openclientLaunch;
 async function download() {
   if (!hitCount(state.pattern)) return ext.ui.toast("The pattern is empty", { title: "Beat studio" });
   state.status = "Making the file";
@@ -161,7 +163,7 @@ const page = {
     const tool = (width, gap = 8) => (y += width + gap) - width - gap;
     const set = narrow ? 134 : 160;
     const padWidth = Math.floor((w - set - 8 - (PER_PACK - 1) * 4) / PER_PACK);
-    return (low ? action(0, 0, 90, "play", "Play", "green", 26) + action(98, 0, 80, "save", "Save", "", 26) + action(186, 0, 100, "export", "Export WAV", "", 26) + label(296, 5, w - 296, 17, "", "low_status", { tint: INK.grey }) : about(0, 0, w, "beat")) +
+    return (low ? action(0, 0, 90, "play", "Play", "green", 26) + action(98, 0, 80, "save", "Save", "", 26) + (SAVES ? action(186, 0, 100, "export", "Export WAV", "", 26) : "") + label(296, 5, w - 296, 17, "", "low_status", { tint: INK.grey }) : about(0, 0, w, "beat")) +
       title(listAt, list, "Pattern") + menu(listAt, menus, list, "saved") +
       title(nameAt + 2, name, "Name") + field(nameAt, menus, name, "name", "Name") +
       action(goneAt, menus - 1, gone, "drop", "Clear", "", 26) +
@@ -211,7 +213,7 @@ const page = {
     if (parts.low) {
       view.onClick("play", play);
       view.onClick("save", save);
-      view.onClick("export", download);
+      if (SAVES) view.onClick("export", download);
     }
   },
   draw(view) {
@@ -229,7 +231,7 @@ const page = {
         tone: state.status ? INK.amber : playing() ? INK.green : INK.grey,
         counts: `Track ${track + 1}: ${sampleName(pattern.tracks[track].sample)}`,
         line: state.midiStatus,
-        buttons: [[playing() ? "Stop" : "Play", play], ["Save", save], ["Export WAV", download]],
+        buttons: [[playing() ? "Stop" : "Play", play], ["Save", save], ...(SAVES ? [["Export WAV", download]] : [])],
       });
       drawPack(view, state.pack);
     }
