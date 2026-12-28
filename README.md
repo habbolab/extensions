@@ -42,6 +42,15 @@ In the game, open the settings menu, pick openclient and then Store, or type :st
 | <img src="extensions/packet-triggers/icon.png" width="32" alt=""> | [Packet triggers](extensions/packet-triggers) | When a packet, a key or a word in the chat comes by: send, block or change a packet, say a line or show a note. |
 | <img src="extensions/pib-plus/icon.png" width="32" alt=""> | [PIB+](extensions/pib-plus) | Place wall items anywhere, also in the black around the room, and line them up, write and draw with them. |
 | <img src="extensions/admin-mode/icon.png" width="32" alt=""> | [Admin mode](extensions/admin-mode) | Shows ids, types, owners and positions in the info panel of furni and users, and what the hotel tells about a gift. |
+| <img src="extensions/room-planner/icon.png" width="32" alt=""> | [Room planner](extensions/room-planner) | Plan furni from the catalog on your own screen, see what it costs, then buy and build it. |
+| <img src="extensions/wired-view/icon.png" width="32" alt=""> | [Wired view](extensions/wired-view) | Lines from every wired box to its furni, and lights up the ones that fire. |
+| <img src="extensions/tile-grid/icon.png" width="32" alt=""> | [Tile grid](extensions/tile-grid) | Tile coordinates, heights and grid lines on the floor. |
+| <img src="extensions/photo-studio/icon.png" width="32" alt=""> | [Photo studio](extensions/photo-studio) | The whole room as one large picture, with or without avatars, walls and background. |
+| <img src="extensions/recorder/icon.png" width="32" alt=""> | [Recorder](extensions/recorder) | Records the room as a video or GIF, with a camera that stands still, follows somebody or pans. |
+| <img src="extensions/timelapse/icon.png" width="32" alt=""> | [Timelapse](extensions/timelapse) | Remembers how a room is built and plays it back on your own screen. |
+| <img src="extensions/labels/icon.png" width="32" alt=""> | [Labels](extensions/labels) | Your own short label and colour above the people you choose. |
+| <img src="extensions/alerts/icon.png" width="32" alt=""> | [Alerts](extensions/alerts) | A desktop note when your name is said in the background, and your own sounds. |
+| <img src="extensions/controller/icon.png" width="32" alt=""> | [Controller](extensions/controller) | Walk and do things with a game controller. |
 
 You can also add an extension that is not in the store: paste its GitHub link under Add from a link in the
 Extensions tab.

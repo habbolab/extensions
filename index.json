@@ -418,7 +418,7 @@
    "name": "Comfort",
    "description": "Click through people, hide who and what is in the way, less noise, and walk with the keyboard. Only in your own client. Open with :comfort.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -579,6 +579,209 @@
     "extensions/build-tools/move.png",
     "extensions/build-tools/stack.png",
     "extensions/build-tools/pickup.png"
+   ]
+  },
+  {
+   "id": "alerts",
+   "name": "Alerts",
+   "description": "Your own sound when somebody says your name, whispers, messages you, wants to trade, comes online or rings, and a desktop note while you look at something else. Open with :alerts.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/alerts/",
+   "reviewed": true,
+   "icon": "extensions/alerts/icon.png",
+   "color": "#c0473b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/alerts",
+   "screenshots": [
+    "extensions/alerts/alerts.png"
+   ]
+  },
+  {
+   "id": "controller",
+   "name": "Controller",
+   "description": "Play with a game controller: walk with the stick or the d-pad, and give the buttons sit, wave, dance, turn, zoom, inventory or catalog. Open with :controller.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/controller/",
+   "reviewed": true,
+   "icon": "extensions/controller/icon.png",
+   "color": "#3b6ea8",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/controller",
+   "screenshots": [
+    "extensions/controller/controller.png"
+   ]
+  },
+  {
+   "id": "labels",
+   "name": "Labels",
+   "description": "Your own short label and colour above the heads of the people you choose, only on your own screen. Open with :labels.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/labels/",
+   "reviewed": true,
+   "icon": "extensions/labels/icon.png",
+   "color": "#c27c0e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/labels",
+   "screenshots": [
+    "extensions/labels/labels.png",
+    "extensions/labels/room.png"
+   ]
+  },
+  {
+   "id": "photo-studio",
+   "name": "Photo studio",
+   "description": "Takes the whole room as one large picture, also what is off the screen. Open with :studio.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/photo-studio/",
+   "reviewed": true,
+   "icon": "extensions/photo-studio/icon.png",
+   "color": "#3f9b4c",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/photo-studio",
+   "screenshots": [
+    "extensions/photo-studio/photo.png"
+   ]
+  },
+  {
+   "id": "recorder",
+   "name": "Recorder",
+   "description": "Records the room as video or GIF, with a still, following or panning camera. Open with :record.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/recorder/",
+   "reviewed": true,
+   "icon": "extensions/recorder/icon.png",
+   "color": "#c0392b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/recorder",
+   "screenshots": [
+    "extensions/recorder/record.png"
+   ]
+  },
+  {
+   "id": "room-planner",
+   "name": "Room planner",
+   "description": "Try furni from the catalog in any room, on your own screen only, see what it costs, save plans and build them for real where you have rights. Open with :plan.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/room-planner/",
+   "reviewed": true,
+   "icon": "extensions/room-planner/icon.png",
+   "color": "#3a7ca5",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-planner",
+   "screenshots": [
+    "extensions/room-planner/furni.png",
+    "extensions/room-planner/shopping.png",
+    "extensions/room-planner/saved.png"
+   ]
+  },
+  {
+   "id": "tile-grid",
+   "name": "Tile grid",
+   "description": "Tile coordinates, heights and grid lines on the floor, with the tile you point at marked. Open with :grid.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/tile-grid/",
+   "reviewed": true,
+   "icon": "extensions/tile-grid/icon.png",
+   "color": "#4d7a3a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/tile-grid",
+   "screenshots": [
+    "extensions/tile-grid/grid.png"
+   ]
+  },
+  {
+   "id": "timelapse",
+   "name": "Timelapse",
+   "description": "Records how a room gets built while you are in it, and plays it back sped up, only on your own screen. Open with :timelapse.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/timelapse/",
+   "reviewed": true,
+   "icon": "extensions/timelapse/icon.png",
+   "color": "#2f8f8a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/timelapse",
+   "screenshots": [
+    "extensions/timelapse/replay.png"
+   ]
+  },
+  {
+   "id": "wired-view",
+   "name": "Wired view",
+   "description": "Lines in the room from each wired box to the furni it uses, and light on what fires. Open with :lines.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/wired-view/",
+   "reviewed": true,
+   "icon": "extensions/wired-view/icon.png",
+   "color": "#2f7d86",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/wired-view",
+   "screenshots": [
+    "extensions/wired-view/lines.png",
+    "extensions/wired-view/box.png"
    ]
   }
  ]
