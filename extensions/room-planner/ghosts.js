@@ -5,7 +5,8 @@ const { furni, wallFurni, forPhoto, leaveOut } = ext.parts;
 // lists, clicks or counts furni ever finds them.
 const CATEGORY = 1010;
 const ghosts = new Set();
-let last = 0;
+// Every extension that draws ghosts counts on, so two never take the same one.
+const nextId = () => (globalThis.openclientGhosts = (globalThis.openclientGhosts ?? 0) + 1);
 
 const vector = (...args) => new (oc.class("Vector3d"))(...args);
 const variable = (name) => oc.class("RoomObjectVariableEnum")[name];
@@ -16,7 +17,7 @@ function make(roomId, item) {
   const data = (item.wall ? wallFurni : furni)(item.name);
   if (!data) return null;
   const type = item.wall ? engine().getWallItemType(data.id, "") : engine().getFurnitureType(data.id);
-  const object = type && engine().createObject(engine().getRoomIdentifier(roomId), ++last, type, CATEGORY);
+  const object = type && engine().createObject(engine().getRoomIdentifier(roomId), nextId(), type, CATEGORY);
   if (!object) return null;
   ghosts.add(object);
   const model = object.getModelController();

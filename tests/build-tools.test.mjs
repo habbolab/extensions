@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { load } from "./fake.mjs";
 
-const FILES = ["core", "room", "wired", "posters", "place", "pick", "shape", "move", "stack", "pickup", "floor"].map((name) => `build-tools/${name}.js`);
+const FILES = ["core", "room", "wired", "posters", "place", "ask-tile", "shape", "move", "stack", "pickup", "floor"].map((name) => `build-tools/${name}.js`);
 const KINDS = { chair: [1, 1], sofa: [2, 1] };
 const start = (map = "00000\r00000\r00000\r00000\r00000") => {
   const directions = {};
