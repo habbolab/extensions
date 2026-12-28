@@ -14,11 +14,11 @@
  "outfits": ["window.js"],
  "pib-plus": ["window.js", "core.js", "here.js"],
  "plant-care": ["window.js", "core.js", "here.js"],
- "market-average": ["window.js"],
+ "market-average": ["window.js", "prices.js"],
  "mod-tools": ["window.js"],
  "packet-triggers": ["window.js"],
  "room-export": ["window.js", "here.js"],
- "room-planner": ["window.js", "core.js", "room.js", "posters.js", "place.js", "here.js"],
+ "room-planner": ["window.js", "core.js", "room.js", "posters.js", "place.js", "here.js", "cost.js", "catalog.js", "picture.js"],
  "wired-view": ["window.js", "core.js", "room.js", "wired.js", "overlay.js"],
  "tile-grid": ["overlay.js"],
  "photo-studio": ["window.js", "here.js", "capture.js"],
@@ -30,5 +30,7 @@
  "weather": ["window.js"],
  "room-sound": ["window.js"],
  "beat-studio": ["window.js"],
- "read-aloud": ["window.js"]
+ "read-aloud": ["window.js"],
+ "collection": ["window.js", "core.js", "here.js", "cost.js", "catalog.js", "prices.js", "picture.js"],
+ "trade-value": ["window.js", "prices.js"]
 }

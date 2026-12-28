@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const parts = {};
 const ext = { parts };
-new Function("oc", readFileSync(new URL("../extensions/room-planner/logic.js", import.meta.url), "utf8"))({ extension: () => ext });
+for (const file of ["cost.js", "logic.js"]) new Function("oc", readFileSync(new URL(`../extensions/room-planner/${file}`, import.meta.url), "utf8"))({ extension: () => ext });
 const { stackHeights, tally, totals, costText } = ext.parts;
 
 const floor = () => 0;
