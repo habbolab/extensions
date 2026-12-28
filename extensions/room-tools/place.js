@@ -91,6 +91,7 @@ class Placer {
     this.late = [];
     this.twice = new Set();
     this.taken = new Set(room.floor.keys());
+    this.room = room.id;
     this.stops = [
       watchRoom((type, item) => (type === "add" || type === "wall") && this.arrived(type === "wall", item)),
       ext.packets.intercept("in", "NotificationDialog", (message) => {
@@ -112,7 +113,12 @@ class Placer {
     entry.why.text = why[0].toUpperCase() + why.slice(1);
     this.settle(entry, null);
   }
+  // What is in another room is never one of those that were placed, also when it looks the same.
+  get gone() {
+    return room.id !== this.room || room.leaving;
+  }
   arrived(wall, item) {
+    if (this.gone) return;
     const at = this.open.findIndex((each) => each.wall === wall && each.type === item.type && (wall ? each.at === item.at : each.x === item.x && each.y === item.y));
     if (at < 0) return this.surplus(wall, item);
     const found = this.open[at];
@@ -149,6 +155,7 @@ class Placer {
   }
   // An answer that came too late for the first try.
   stray({ name, x, y }) {
+    if (this.gone) return null;
     const type = furni(name)?.id;
     for (const item of room.floor.values()) if (item.type === type && item.x === x && item.y === y && !this.taken.has(item.id)) {
       this.taken.add(item.id);

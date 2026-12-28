@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -159,4 +159,19 @@ test("a broken index.json or reviewed.json is reported", () => {
 test("pngSize reads the IHDR header", () => {
   assert.deepEqual(pngSize(png(12, 34)), [12, 34]);
   assert.equal(pngSize(Buffer.from("GIF89a and then some more bytes")), null);
+});
+
+test("every copy of a shared script is kept the same, and listed once", () => {
+  const root = new URL("../", import.meta.url);
+  const text = readFileSync(new URL("shared/extensions.json", root), "utf8");
+  const listed = JSON.parse(text);
+  assert.equal(text.match(/^ "[^"]+":/gm).length, Object.keys(listed).length);
+  const shared = readdirSync(new URL("shared/", root)).filter((name) => name.endsWith(".js"));
+  for (const folder of readdirSync(new URL("extensions/", root))) {
+    for (const name of shared) {
+      const copy = new URL(`extensions/${folder}/${name}`, root);
+      if (!existsSync(copy) || readFileSync(copy, "utf8") !== readFileSync(new URL(`shared/${name}`, root), "utf8")) continue;
+      assert.ok(listed[folder]?.includes(name), `${folder}/${name}`);
+    }
+  }
 });

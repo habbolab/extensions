@@ -51,6 +51,14 @@ const about = (x, y, w, name, kind = "picture") => {
 const xml = { ...ext.ui.xml, line, heading, menu, checkbox, table, about, INK, CARD };
 
 // The client's own table, drawn again only when what it shows is something else.
+// What a window has from elsewhere is kept when it is thrown away: pictures are used again, and so is a drawing.
+const letGo = (element) => {
+  if (element.disposesBitmap) element.disposesBitmap = false;
+  const drawing = element.setDisplayObject && element.getDisplayObject();
+  drawing?.parent?.removeChild(drawing);
+  for (const child of element.children ?? []) letGo(child);
+};
+
 class Table {
   constructor(view, name, columns, keyOf, pick) {
     Object.assign(this, { columns, keyOf });
@@ -83,7 +91,8 @@ class Menu {
   constructor(view, name, choices, ref) {
     Object.assign(this, { view, name, ref, choices: typeof choices == "function" ? choices : () => choices });
     view.find(name).addEventListener(oc.class("WindowEvent").WINDOW_EVENT_SELECTED, ext.guard(() => {
-      const picked = this.choices()[view.find(name).selection]?.[0];
+      // What was drawn is what was picked from: the list itself can have changed since.
+      const picked = this.shown?.[view.find(name).selection]?.[0];
       if (!this.busy && picked !== undefined && picked !== ref.get()) ref.set(picked);
     }, `the ${name} menu`));
   }
@@ -94,6 +103,7 @@ class Menu {
     this.busy = true;
     if (captions.join("\n") !== this.drawn) menu.populate(captions);
     this.drawn = captions.join("\n");
+    this.shown = [...choices];
     const at = choices.findIndex(([value]) => value === this.ref.get());
     if (at >= 0 && menu.selection !== at) menu.selection = at;
     this.busy = false;
@@ -107,11 +117,9 @@ class Menu {
 class View {
   constructor({ id, title, width = 760, height = 600, sections = [], pages, head, foot, watch = [], command, menu = title, onOpen }) {
     Object.assign(this, { id, title, sections, pages, head, foot, onOpen, presses: {}, pictures: new Map(), menus: {}, tables: {}, boxes: new Map() });
-    this.width = Math.max(Math.min(560, width), Math.min(width, innerWidth - 10));
-    this.height = Math.max(Math.min(480, height), Math.min(height, innerHeight - 90));
+    this.wanted = [width, height];
     this.side = sections.length ? SIDE : EDGE - 5;
-    this.w = this.width - this.side - EDGE;
-    this.h = this.height - TOP - 46;
+    this.fit();
     this.state = ext.state({ page: Object.keys(pages)[0], section: sections[0]?.[0] ?? "" });
     Object.assign(this, ext.ui.controls(() => this.win?.element));
     this.state.watch(() => this.render());
@@ -119,6 +127,36 @@ class View {
     if (command) ext.ui.command(command, () => this.toggle());
     if (menu) ext.ui.menu(menu, () => this.open());
     ext.setInterval(() => this.remember(), 1000);
+    ext.listen(window, "resize", () => {
+      this.resized?.();
+      this.resized = ext.setTimeout(() => this.isOpen && this.outgrown() && this.open(), 300);
+    });
+  }
+  // The size asked for, or what there is room for in the browser.
+  room() {
+    const [width, height] = this.wanted;
+    return [Math.max(Math.min(560, width), Math.min(width, innerWidth - 10)), Math.max(Math.min(480, height), Math.min(height, innerHeight - 90))];
+  }
+  fit() {
+    [this.width, this.height] = this.room();
+    this.w = this.width - this.side - EDGE;
+    this.h = this.height - TOP - 46;
+  }
+  outgrown() {
+    const [width, height] = this.room();
+    return width !== this.width || height !== this.height;
+  }
+  // A window keeps the size it was built with, so it is built again. Gives what was typed in it.
+  rebuild() {
+    if (!this.win?.element || !this.outgrown()) return [];
+    this.remember();
+    const typed = [...this.layout().matchAll(/name="([^"]+)_hint"/g)].filter(([, name]) => this.find(name)).map(([, name]) => [name, this.valueOf(name)]);
+    letGo(this.win.element);
+    this.win.dispose();
+    this.win = null;
+    this.presses = {};
+    this.fit();
+    return typed;
   }
   get isOpen() {
     return Boolean(this.win?.isOpen);
@@ -132,11 +170,13 @@ class View {
       banner(width) + (this.sections.length ? sidebar(8, TOP, 150, h, this.sections, foot) : "") + container(side, TOP, w, h, "pages", pages))}</window></layout>`;
   }
   open() {
+    const typed = this.rebuild();
     this.win ??= ext.ui.layout(this.layout());
     const fresh = !this.win.element;
     this.win.open();
     if (!this.win.element) return;
     if (fresh) this.setUp();
+    for (const [name, value] of typed) this.fill(name, value);
     this.onOpen?.();
     this.render();
   }

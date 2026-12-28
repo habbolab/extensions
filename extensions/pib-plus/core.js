@@ -22,13 +22,16 @@ const gate = async () => {
 const stayWhile = (here) => job && (job.here = here);
 
 const free = {};
+const halted = () => job && (job.paused || job.stopped || (job.here && !job.here()));
 async function turn(kind) {
-  await gate();
-  const now = Date.now();
-  const at = Math.max(now, free[kind] ?? 0);
-  free[kind] = at + (PACE[kind] ?? PACE.other);
-  if (at > now) await sleep(at - now);
-  if (job?.here && !job.here()) await gate();
+  // Stop, Pause and leaving the room also count for what is waiting for its turn, and after a pause it queues again.
+  do {
+    await gate();
+    const now = Date.now();
+    const at = Math.max(now, free[kind] ?? 0);
+    free[kind] = at + (PACE[kind] ?? PACE.other);
+    if (at > now) await sleep(at - now);
+  } while (halted());
 }
 async function send(kind, name, ...args) {
   await turn(kind);
