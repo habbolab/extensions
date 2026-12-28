@@ -48,10 +48,13 @@ const pictureOf = (view, type, data) => {
   }
   return drawn.get(key);
 };
+const painted = new WeakMap();
 const paint = (view, name, bitmap) => {
   const frame = view.find(name);
   frame.visible = Boolean(bitmap);
-  if (bitmap && frame.bitmap !== bitmap) frame.bitmap = bitmap;
+  // The client throws a picture away when another takes its place, and this one is kept for later.
+  if (bitmap && painted.get(frame) !== bitmap) frame.bitmap = bitmap.clone();
+  if (bitmap) painted.set(frame, bitmap);
 };
 // The card while something is sent, or null.
 const busyCard = () => work.busy && { title: work.title, from: roomName(), status: work.total ? `${work.done} of ${work.total}` : "", counts: work.problems.at(-1)?.why ?? "", buttons: [null, ["Stop", stop]] };
