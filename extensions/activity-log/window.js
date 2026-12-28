@@ -308,7 +308,8 @@ const LISTS = {
 };
 const daysShown = () => {
   const since = Number(state.span) ? dateOf(Date.now() - (Number(state.span) - 1) * 86_400_000) : "";
-  return [...seen.days.values()].filter((day) => day.id >= since).sort((a, b) => a.id.localeCompare(b.id));
+  // A day without hours has nothing in it to count.
+  return [...seen.days.values()].filter((day) => day.hours && day.id >= since).sort((a, b) => a.id.localeCompare(b.id));
 };
 const totalsOf = (key) => {
   const all = {};
@@ -361,7 +362,7 @@ const cardOfRoom = (room, first, second) => ({
 });
 const cardOfMe = () => {
   const today = seen.days.get(dateOf(Date.now()));
-  return { figure: me()?.figure, name: me()?.name ?? "Nobody yet", counts: today ? `Today ${many(sum(today.hours), "event")}, ${lasted(today.online ?? 0)} online` : "" };
+  return { figure: me()?.figure, name: me()?.name ?? "Nobody yet", counts: today?.hours ? `Today ${many(sum(today.hours), "event")}, ${lasted(today.online ?? 0)} online` : "" };
 };
 const cardOfEvent = (event) => {
   const person = seen.people.get(event.who);

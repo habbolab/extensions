@@ -156,3 +156,51 @@ test("the list of a chest says who it was, and adds what was missed once", async
   assert.deepEqual(said(all), ["chestin Zak 3 furni, Till", "chestout Noor 5 credits, Till"]);
   assert.equal(all.added[0].who, "user:20");
 });
+
+test("with recording off nothing about people, rooms or days is kept", async () => {
+  const all = await started();
+  all.ext.parts.record.state.on = false;
+  all.game("roomEnter", { id: 5 });
+  all.game("userJoin", { user: user(0, 1, "Muts"), message: { values: {} } });
+  all.game("userJoin", { user: user(2, 20, "Zak", { motto: "hello" }), message: { values: {} } });
+  all.game("message", { type: "chat", text: "hi", message: { values: { userId: 2 } } });
+  all.fire("in", "UserChange", { values: { id: 2, figure: "hd-190-1", customInfo: "new" } });
+  all.fire("in", "FriendListFragment", { values: { friendFragment: [{ id: 30, name: "Noor", online: true }] } });
+  all.fire("in", "NewConsole", { values: { chatId: 30, senderId: 30, senderName: "Noor", messageText: "psst" } });
+  all.fire("in", "GetGuestRoomResult", { values: { data: { flatId: 5, roomName: "Lounge" } } });
+  for (const balance of [100, 80]) all.fire("in", "CreditBalance", { values: { balance } });
+  all.game("userLeave", { index: 2 });
+  all.game("roomEnter", { id: 6 });
+  await settle();
+  assert.deepEqual(all.added, []);
+  assert.deepEqual(Object.values(all.tables).map((table) => table.size), [0, 0, 0]);
+});
+
+// The store with a database that has nothing in it.
+async function emptyStore() {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const request = (result) => {
+    const made = { result };
+    queueMicrotask(() => made.onsuccess?.({ target: made }));
+    return made;
+  };
+  const table = { get: () => request(undefined), getAll: () => request([]) };
+  const indexedDB = { open: () => request({ transaction: () => ({ objectStore: () => table }) }) };
+  const ext = { parts: { dateOf: parts.dateOf }, setTimeout: () => () => {}, own: (fn) => fn, listen: () => {}, fail: () => {} };
+  const IDBKeyRange = { bound: () => null };
+  runInNewContext(readFileSync(new URL("../extensions/activity-log/store.js", import.meta.url), "utf8"), { oc: { extension: () => ext }, indexedDB, IDBKeyRange, window: {} });
+  await ext.parts.store.use({ id: "hhus:1" });
+  return ext.parts.store;
+}
+
+test("a row that was begun with less gets the rest when it is used again", async () => {
+  const store = await emptyStore();
+  store.touch("days", parts.dateOf(Date.now()), {});
+  store.add({ at: Date.now(), type: "chat" });
+  const day = store.touch("days", parts.dateOf(Date.now()), {});
+  assert.equal(day.types.chat, 1);
+  store.touch("people", "user:2", {}).time = 5;
+  assert.equal(store.touch("people", "user:2", { visits: 0, time: 0 }).visits, 0);
+  assert.equal(store.person("user:2").time, 5);
+});
