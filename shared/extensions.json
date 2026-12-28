@@ -1,6 +1,6 @@
 {
  "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js", "variables-read.js"],
- "build-tools": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js"],
+ "build-tools": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js", "ask-tile.js", "shape.js", "move.js"],
  "wired-overview": ["window.js", "core.js", "room.js", "wired.js"],
  "alerts": ["window.js"],
  "comfort": ["window.js", "photo.js", "steps.js"],
@@ -37,5 +37,6 @@
  "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"],
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
- "wired-doctor": ["window.js", "core.js", "room.js", "wired.js", "variables-read.js"]
+ "wired-doctor": ["window.js", "core.js", "room.js", "wired.js", "variables-read.js"],
+ "top-view": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js", "ask-tile.js", "shape.js", "move.js"]
 }
