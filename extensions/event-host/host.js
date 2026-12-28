@@ -73,11 +73,13 @@ const forget = (list, key) => (data[list] = data[list].filter((entry) => entry.k
 const fill = (text, player = up()) =>
   !player && /\{(name|score)\}/.test(text)
     ? null
-    : text.replaceAll("{name}", player?.name ?? "").replaceAll("{score}", player?.score ?? "").replaceAll("{word}", data.word).slice(0, LINE);
+    : text.replaceAll("{name}", () => player?.name ?? "").replaceAll("{score}", () => player?.score ?? "").replaceAll("{word}", () => data.word).slice(0, LINE);
 function say(text, player) {
   const line = fill(text, player);
   if (!ext.game.room) ext.ui.toast("You are not in a room");
   else if (line === null) ext.ui.toast("Nobody is up");
+  // A line like this is a command, and a name may start one. Only your own line may.
+  else if (line.trim().startsWith(":") && !text.trim().startsWith(":")) ext.ui.toast("This line can not be said");
   else if (line.trim()) ext.game.say(line);
 }
 function addLine(text) {
