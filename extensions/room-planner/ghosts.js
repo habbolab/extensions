@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { furni, wallFurni } = ext.parts;
+const { furni, wallFurni, forPhoto, leaveOut } = ext.parts;
 
 // Furni only this screen has. They are kept apart from the furni of the room, under a category of their own, so nothing that
 // lists, clicks or counts furni ever finds them.
@@ -37,6 +37,8 @@ function remove(roomId, object) {
   engine()?.disposeObject(roomId, object.getId(), CATEGORY);
 }
 const isGhost = (object) => ghosts.has(object);
+
+forPhoto(() => ghosts.size && leaveOut((object) => ghosts.has(object)));
 
 // A ghost says nothing to the client: no clicks, no sounds, no floor holes, and it is not what stands on a tile.
 ext.wrap("RoomEngine", "roomObjectEventHandler", function (next, event) {

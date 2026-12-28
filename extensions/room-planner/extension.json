@@ -17,6 +17,7 @@
  ],
  "files": [
   "window.js",
+  "photo.js",
   "core.js",
   "room.js",
   "posters.js",

@@ -35,6 +35,7 @@ export function load(file, { game = {}, storage = {} } = {}) {
   const failures = [];
   const wraps = new Map();
   const store = new Map(Object.entries(storage));
+  const heard = [];
   const ext = {
     storage: { get: (key, fallback) => (store.has(key) ? store.get(key) : fallback), set: (key, value) => store.set(key, value), remove: (key) => store.delete(key) },
     state: (initial) => Object.assign({ ...initial }, { ref: () => anything, watch: () => () => {} }),
@@ -64,7 +65,7 @@ export function load(file, { game = {}, storage = {} } = {}) {
     guard: (fn) => fn,
     log: () => {},
   };
-  const oc = { extension: () => ext, Packet: { of: packet, hex: (bytes) => Buffer.from(bytes).toString("hex") }, class: () => undefined, session: null, onMessage: () => () => {}, send: (...args) => sent.push(args) > 0 };
+  const oc = { extension: () => ext, Packet: { of: packet, hex: (bytes) => Buffer.from(bytes).toString("hex") }, class: () => undefined, session: null, onMessage: (name, fn) => (heard.push([name, fn]), () => {}), send: (...args) => sent.push(args) > 0 };
   const context = vm.createContext({ oc, console, window: {}, document: { title: "" }, Buffer, TextDecoder, structuredClone });
   const files = [file].flat();
   // As in the client: the scripts of an extension with several do not see each other's names.
@@ -80,7 +81,11 @@ export function load(file, { game = {}, storage = {} } = {}) {
     }
     return message;
   };
-  return { ext, oc, context, get: (name) => vm.runInContext(name, context), fire, intercepts, sent, injected, toasts, failures, wraps, store };
+  // What oc.onMessage listeners get: the parser of a message.
+  const hear = (name, parser) => {
+    for (const [each, fn] of heard) if (each === name) fn(parser);
+  };
+  return { ext, oc, context, hear, get: (name) => vm.runInContext(name, context), fire, intercepts, sent, injected, toasts, failures, wraps, store };
 }
 
 export const settle = (ms = 10) => new Promise((done) => setTimeout(done, ms));

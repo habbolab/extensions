@@ -85,6 +85,32 @@ ext.wrap("RoomObjectEventHandler", "resetSelectedObjectData", function (next, ro
 });
 ext.own(restoreClicks);
 
+// In a photo, what follows the pointer is where the hotel has it, or not there yet.
+ext.parts.forPhoto((engine) => {
+  if (!moving) return;
+  const { selected, roomId, placing } = moving;
+  const item = engine.getRoomObject(roomId, selected.id, selected.category);
+  if (!item) return;
+  const hole = () => engine.updateObjectRoomWindow(roomId, selected.id, true);
+  if (placing) {
+    engine.updateObjectRoomWindow(roomId, selected.id, false);
+    const shown = ext.parts.leaveOut((object) => object === item);
+    return () => {
+      shown();
+      hole();
+    };
+  }
+  const copy = ({ x, y, z }) => new Vector3d(x, y, z);
+  const [at, facing] = [copy(item.getLocation()), copy(item.getDirection())];
+  const set = (location, direction) => {
+    item.setLocation(location);
+    item.setDirection(direction);
+    hole();
+  };
+  set(selected.loc, selected.dir);
+  return () => set(at, facing);
+});
+
 ext.listen(globalThis, "keydown", (event) => {
   if (event.key.toLowerCase() !== "r" || event.ctrlKey || event.altKey || event.metaKey || !settings.on || !moving) return;
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "")) return;

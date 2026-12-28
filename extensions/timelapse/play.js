@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { FLOOR, WALL, roomId, onVisit, apply, stateAt, changesBetween } = ext.parts;
+const { FLOOR, WALL, roomId, onVisit, apply, stateAt, changesBetween, forPhoto } = ext.parts;
 
 // Ids of the copies that are shown, far below any id the hotel or the client uses.
 const LOCAL = -1_500_000_000;
@@ -8,15 +8,18 @@ const TICK = 100;
 const replay = ext.state({ on: false, playing: false, at: 0, total: 0 });
 const speed = ext.state({ steps: 5 }, { persist: true });
 let show = null;
+let photo = false;
 
 const isLocal = (id) => id <= LOCAL;
 const canvas = () => ext.game.engine.getActiveRoomActiveCanvas();
 
-// The real furni is only left out of the drawing, the copies are not there for the mouse or for anybody who asks.
+// The real furni is only left out of the drawing (in a photo the copies are instead), the copies are not there for the mouse or for anybody who asks.
 const hide = () => [
   ext.wrap("RoomSpriteCanvas", "renderObject", function (next, object, id, ...rest) {
     const category = ext.game.engine.getRoomObjectCategory(object.getType());
-    if ((category !== FLOOR && category !== WALL) || object.getId() < 0 || this !== canvas()) return next(object, id, ...rest);
+    const furni = category === FLOOR || category === WALL;
+    const left = furni && (photo ? isLocal(object.getId()) : object.getId() >= 0 && this === canvas());
+    if (!left) return next(object, id, ...rest);
     this._roomObjectCache?.removeObjectCache(id);
     return 0;
   }),
@@ -50,6 +53,19 @@ function put(key, item) {
   else engine.addObjectFurniture(show.room, id, type, Vector(x, y, z), Vector(dir), state, looks(key), NaN, -1, 0, 0, "", false, false);
   engine.getRoomObject(show.room, id, category);
 }
+
+forPhoto((engine) => {
+  if (!show) return;
+  // A copy of a window cuts its hole in the wall too.
+  const windows = [...show.ids].filter(([key]) => key < 0 && show.shown[key]).map(([, id]) => id);
+  const holes = (on) => windows.forEach((id) => engine.updateObjectRoomWindow(show.room, id, on));
+  photo = true;
+  holes(false);
+  return () => {
+    photo = false;
+    holes(true);
+  };
+});
 
 function seek(at) {
   if (!show) return;

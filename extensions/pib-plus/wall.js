@@ -125,6 +125,14 @@ const putBack = (ids = [...draft.keys()]) => {
   changed();
 };
 ext.own(() => putBack());
+ext.parts.forPhoto(() => {
+  const moved = [...draft]
+    .map(([id, planned]) => ({ ...planned, object: objectOf(id) }))
+    .filter(({ object, to }) => object && write(placeOf(object.getLocation(), object.getDirection().x)) === write(to));
+  if (!moved.length) return;
+  moved.forEach(({ object, from }) => put(object, from));
+  return () => moved.forEach(({ object, to }) => put(object, to));
+});
 
 const NONE = { left: 0, top: 0, width: 0, height: 0 };
 // The picture of an item around its place, in steps.

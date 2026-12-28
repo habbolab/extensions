@@ -85,6 +85,13 @@ const follow = () => {
 };
 for (const each of [options, always, furni]) each.watch(follow);
 follow();
+// A photo for the hotel shows everything that is in the room.
+ext.parts.forPhoto(() => {
+  if (!stop) return;
+  stop();
+  stop = null;
+  return follow;
+});
 
 const names = new Map();
 ext.packets.intercept("in", "GetGuestRoomResult", ({ values: { data } }) => {
