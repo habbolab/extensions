@@ -1,5 +1,5 @@
 {
- "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js"],
+ "room-tools": ["core.js", "room.js", "wired.js", "posters.js", "place.js", "variables-read.js"],
  "build-tools": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js"],
  "wired-overview": ["window.js", "core.js", "room.js", "wired.js"],
  "alerts": ["window.js"],
@@ -36,5 +36,6 @@
  "event-host": ["window.js", "here.js", "pick.js", "sheet.js"],
  "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"],
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
- "rpg-room": ["window.js", "here.js"]
+ "rpg-room": ["window.js", "here.js"],
+ "wired-doctor": ["window.js", "core.js", "room.js", "wired.js", "variables-read.js"]
 }
