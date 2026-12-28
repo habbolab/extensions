@@ -1,0 +1,18 @@
+{
+ "id": "dictate",
+ "name": "Dictate",
+ "description": "Speak and get the words in the chat input, never sent by itself. Uses the speech to text of your browser, which may send audio to its maker. Press Dictate at the chat or type :dictate.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#a8487a",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/dictate",
+ "uses": ["game", "storage", "client"],
+ "settings": [
+  { "key": "language", "label": "Language", "default": "", "type": "select", "options": [["", "That of your browser"], ["en-US", "English"], ["nl-NL", "Nederlands"], ["de-DE", "Deutsch"], ["fr-FR", "Français"], ["es-ES", "Español"], ["it-IT", "Italiano"], ["pt-BR", "Português"], ["fi-FI", "Suomi"], ["tr-TR", "Türkçe"]] }
+ ],
+ "files": ["dictate.js"],
+ "images": ["icon.png"],
+ "screenshots": ["chat.png"]
+}
