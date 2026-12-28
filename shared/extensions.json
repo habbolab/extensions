@@ -25,5 +25,6 @@
  "recorder": ["window.js", "here.js", "capture.js"],
  "timelapse": ["window.js", "here.js"],
  "labels": ["window.js"],
- "collection": ["window.js", "core.js", "here.js", "cost.js", "catalog.js", "prices.js", "picture.js"]
+ "collection": ["window.js", "core.js", "here.js", "cost.js", "catalog.js", "prices.js", "picture.js"],
+ "trade-value": ["window.js", "prices.js"]
 }
