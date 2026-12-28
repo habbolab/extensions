@@ -36,5 +36,6 @@
  "event-host": ["window.js", "here.js", "pick.js", "sheet.js"],
  "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"],
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
- "rpg-room": ["window.js", "here.js"]
+ "rpg-room": ["window.js", "here.js"],
+ "arcade": ["window.js", "here.js", "photo.js", "overlay.js", "local.js"]
 }
