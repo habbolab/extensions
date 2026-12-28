@@ -43,16 +43,17 @@ const lineIn = (error, file) => {
 const compile = (names, code, file) => new AsyncFunction(...names, `"use strict";${code}\n//# sourceURL=${file}`);
 // How many lines the browser puts above the code is not the same everywhere.
 const above = compile([], "throw new Error()", "probe.js")().catch((error) => Math.max(0, lineIn(error, "probe.js") - 1));
-// A function that does not parse does not tell where, a script on the page does.
+// A function that does not parse does not tell where, a script on the page does. It stops at once, so a text
+// that closes the function by itself runs nothing.
 const faultLine = (names, code) => {
   let line = 0;
   const hear = (event) => {
-    line = event.lineno;
+    line = event.error === 0 ? 0 : event.lineno;
     event.preventDefault();
     event.stopImmediatePropagation();
   };
   addEventListener("error", hear, true);
-  const probe = Object.assign(document.createElement("script"), { textContent: `(async (${names}) => {"use strict";${code}\n})` });
+  const probe = Object.assign(document.createElement("script"), { textContent: `throw 0;(async (${names}) => {"use strict";${code}\n})` });
   document.head.append(probe);
   probe.remove();
   removeEventListener("error", hear, true);
