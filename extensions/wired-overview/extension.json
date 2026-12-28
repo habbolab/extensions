@@ -3,7 +3,7 @@
  "name": "Wired tools",
  "description": "Every wired stack in the room with what is in it, and sorts the boxes of a stack by kind. Open with :wired.",
  "author": "habbolab",
- "version": "2.0.0",
+ "version": "2.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#1d5a75",

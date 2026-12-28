@@ -3,7 +3,7 @@
  "name": "Collection book",
  "description": "Furni lines, colour sets and badge sets: what you have, what you miss and what it costs to complete, with a wishlist. Open with :collection.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#b0662e",

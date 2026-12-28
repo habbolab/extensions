@@ -3,7 +3,7 @@
  "name": "Photo studio",
  "description": "Takes the whole room as one large picture, also what is off the screen. Open with :studio.",
  "author": "habbolab",
- "version": "1.0.1",
+ "version": "1.0.2",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#3f9b4c",

@@ -3,7 +3,7 @@
  "name": "Read aloud",
  "description": "Reads room chat, whispers, private messages and who comes and goes, each person with their own voice, with the voices of your computer. Open with :read.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#b8434e",

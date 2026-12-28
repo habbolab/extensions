@@ -3,7 +3,7 @@
  "name": "Timelapse",
  "description": "Records how a room gets built while you are in it, and plays it back sped up, only on your own screen. Open with :timelapse.",
  "author": "habbolab",
- "version": "1.0.2",
+ "version": "1.0.3",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#2f8f8a",

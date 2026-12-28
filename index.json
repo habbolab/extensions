@@ -6,7 +6,7 @@
    "name": "Room story",
    "description": "Put your own story characters in a room, on your screen only, talk to them, give them quests and share the story as a file. Open with :story.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -30,7 +30,7 @@
    "name": "Super Room Tools",
    "description": "Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. Open with :roomtools.",
    "author": "habbolab",
-   "version": "1.1.1",
+   "version": "1.1.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -54,7 +54,7 @@
    "name": "Room planner",
    "description": "Try furni from the catalog in any room, on your own screen only, see what it costs, save plans and build them for real where you have rights. Open with :plan.",
    "author": "habbolab",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -79,7 +79,7 @@
    "name": "Director",
    "description": "Plays your own camera shots with a spotlight and subtitles, and records them as video. Open with :director.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -102,7 +102,7 @@
    "name": "Collection book",
    "description": "Furni lines, colour sets and badge sets: what you have, what you miss and what it costs to complete, with a wishlist. Open with :collection.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -127,7 +127,7 @@
    "name": "Wired view",
    "description": "Lines in the room from each wired box to the furni it uses, and light on what fires. Open with :lines.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -151,7 +151,7 @@
    "name": "Event host",
    "description": "Runs a game in your room: a queue of players, turns with a timer, points, winners, the prizes you handed out and lines to say with one click. Open with :host.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "client",
@@ -176,7 +176,7 @@
    "name": "Weather",
    "description": "Rain, snow, leaves, fog, thunder and day and night over the room, only on your own screen. Open with :weather.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -200,7 +200,7 @@
    "name": "Agency desk",
    "description": "For role play agencies: check somebody's motto, badges, clothes and profile against your ranks, say a training script line by line, time stations and record attendance. Open with :desk.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "client",
@@ -225,7 +225,7 @@
    "name": "Trade value",
    "description": "What both sides of a trade are worth, and a warning when the other one takes something out. Open with :value.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -249,7 +249,7 @@
    "name": "Build tools",
    "description": "Moves, turns, stacks and picks up furni in a room where you have rights, sets heights and cuts the floor. Open with :build.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -273,7 +273,7 @@
    "name": "Undo",
    "description": "Undo and redo what you build by hand in a room with rights: placing, moving, turning, picking up and heights. Never buys anything. Open with :undo.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -295,7 +295,7 @@
    "name": "Wired tools",
    "description": "Every wired stack in the room with what is in it, and sorts the boxes of a stack by kind. Open with :wired.",
    "author": "habbolab",
-   "version": "2.0.0",
+   "version": "2.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -319,7 +319,7 @@
    "name": "Activity log",
    "description": "Remembers everything that happens: chat, people, rooms, friends, trades, wired chests, furni and money, with search, profiles, alerts and statistics. Open with :log.",
    "author": "habbolab",
-   "version": "1.1.1",
+   "version": "1.1.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -342,7 +342,7 @@
    "name": "Dollhouse",
    "description": "Shows the room as a live miniature that you can turn and zoom; click it to look there. Open with :dollhouse.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -365,7 +365,7 @@
    "name": "Beat studio",
    "description": "A step sequencer and drum pads with the trax sounds of the hotel: eight tracks, tempo, keyboard and MIDI, saved patterns and WAV export. Open with :beats.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "game",
@@ -386,7 +386,7 @@
    "name": "Photo studio",
    "description": "Takes the whole room as one large picture, also what is off the screen. Open with :studio.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -408,7 +408,7 @@
    "name": "Recorder",
    "description": "Records the room as video or GIF, with a still, following or panning camera. Open with :record.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -430,7 +430,7 @@
    "name": "Timelapse",
    "description": "Records how a room gets built while you are in it, and plays it back sped up, only on your own screen. Open with :timelapse.",
    "author": "habbolab",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -452,7 +452,7 @@
    "name": "Script pad",
    "description": "Write and run small scripts in the game, with an editor, an output and three examples. Open with :scripts.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -475,7 +475,7 @@
    "name": "Outfits",
    "description": "Save the looks you like, copy the ones around you, try on any clothing and get a random look. Open with :outfits.",
    "author": "habbolab",
-   "version": "2.0.0",
+   "version": "2.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -500,7 +500,7 @@
    "name": "PIB+",
    "description": "Place wall items anywhere, also in the black around the room, and line them up, write and draw with them. Open with :walls, turn free placing on or off with :pib.",
    "author": "habbolab",
-   "version": "1.1.1",
+   "version": "1.1.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -525,7 +525,7 @@
    "name": "Room look",
    "description": "Changes how rooms look, only on your own screen: colours, wallpaper, a picture and texts. Open with :look.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -549,7 +549,7 @@
    "name": "Room sounds",
    "description": "Footsteps, rain and wind, fireplaces and water, heard from where they are in the room. Open with :sounds.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "game",
@@ -570,7 +570,7 @@
    "name": "Read aloud",
    "description": "Reads room chat, whispers, private messages and who comes and goes, each person with their own voice, with the voices of your computer. Open with :read.",
    "author": "habbolab",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -591,7 +591,7 @@
    "name": "Translate",
    "description": "Reads the chat in your language, with the translator of your browser or a server of your own, and says what you type in the language of the room. Open with :translate.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "client",
@@ -614,7 +614,7 @@
    "name": "Rooms",
    "description": "Your own guide to rooms: where you have been, the rooms you keep with a note, and spots to walk to by name. Open with :rooms.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -639,7 +639,7 @@
    "name": "Friends",
    "description": "A better friend list: who is online, who has been away for long, notes of your own and a note when somebody comes online. Open with :friends.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -663,7 +663,7 @@
    "name": "Chat tools",
    "description": "A bar with colours and special characters at the chat and in wired texts, phrases you type with one word, and what Enter does. Open with :chattools.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "client",
@@ -687,7 +687,7 @@
    "name": "Market average",
    "description": "Marketplace prices: in the info box of a furni, with their history, for a whole room, and a note when something is for sale for your price. Open with :market.",
    "author": "habbolab",
-   "version": "1.3.0",
+   "version": "1.3.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -712,7 +712,7 @@
    "name": "Mod tools",
    "description": "Keeps order in rooms where you have rights: mute, kick, ban and unban, from a list or with a click. And the client's moderator tools, filled with what the client sees. Open with :order and :mod.",
    "author": "habbolab",
-   "version": "2.4.0",
+   "version": "2.4.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -736,7 +736,7 @@
    "name": "Comfort",
    "description": "Click through people, hide who and what is in the way, less noise, and walk with the keyboard. Only in your own client. Open with :comfort.",
    "author": "habbolab",
-   "version": "1.1.2",
+   "version": "1.1.3",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -761,7 +761,7 @@
    "name": "Labels",
    "description": "Your own short label and colour above the heads of the people you choose, only on your own screen. Open with :labels.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "game",
@@ -805,7 +805,7 @@
    "name": "Alerts",
    "description": "Your own sound when somebody says your name, whispers, messages you, wants to trade, comes online or rings, and a desktop note while you look at something else. Open with :alerts.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -826,7 +826,7 @@
    "name": "Controller",
    "description": "Play with a game controller: walk with the stick or the d-pad, and give the buttons sit, wave, dance, turn, zoom, inventory or catalog. Open with :controller.",
    "author": "habbolab",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -849,7 +849,7 @@
    "name": "Packet triggers",
    "description": "When a packet arrives or is sent, a key is pressed or somebody says something: send, block or change a packet, say a line or show a note. Open with :triggers.",
    "author": "habbolab",
-   "version": "1.3.0",
+   "version": "1.3.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -872,7 +872,7 @@
    "name": "Room export",
    "description": "Lists every furni, user and score board in the room, and copies or saves them as CSV or JSON. Open with :export.",
    "author": "habbolab",
-   "version": "1.2.0",
+   "version": "1.2.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -895,7 +895,7 @@
    "name": "Plant care",
    "description": "Takes care of the monster plants in the room: treats them all, shows how long they last, composts dead ones, plants seeds and sets who may breed. Open with :plants.",
    "author": "habbolab",
-   "version": "1.3.0",
+   "version": "1.3.1",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -1041,7 +1041,7 @@
    "name": "Auto greet",
    "description": "Says hello to everyone who walks into the room. Turn it on under Settings.",
    "author": "habbolab",
-   "version": "1.0.4",
+   "version": "1.0.5",
    "uses": [
     "game",
     "send",

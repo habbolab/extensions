@@ -3,7 +3,7 @@
  "name": "Room sounds",
  "description": "Footsteps, rain and wind, fireplaces and water, heard from where they are in the room. Open with :sounds.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#2f8f83",

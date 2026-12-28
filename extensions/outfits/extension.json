@@ -2,7 +2,7 @@
  "name": "Outfits",
  "description": "Save the looks you like, copy the ones around you, try on any clothing and get a random look. Open with :outfits.",
  "author": "habbolab",
- "version": "2.0.0",
+ "version": "2.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#d0699c",

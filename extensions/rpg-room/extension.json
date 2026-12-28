@@ -3,7 +3,7 @@
  "name": "Room story",
  "description": "Put your own story characters in a room, on your screen only, talk to them, give them quests and share the story as a file. Open with :story.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#7a5ca8",

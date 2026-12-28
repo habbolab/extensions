@@ -3,7 +3,7 @@
  "name": "Chat tools",
  "description": "A bar with colours and special characters at the chat and in wired texts, phrases you type with one word, and what Enter does. Open with :chattools.",
  "author": "habbolab",
- "version": "1.0.1",
+ "version": "1.0.2",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#c2447a",
