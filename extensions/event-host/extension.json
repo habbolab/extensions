@@ -1,0 +1,40 @@
+{
+ "name": "Event host",
+ "description": "Runs a game in your room: a queue of players, turns with a timer, points, winners, the prizes you handed out and lines to say with one click. Open with :host.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#d9822b",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/event-host",
+ "uses": [
+  "client",
+  "packets",
+  "game",
+  "send",
+  "storage"
+ ],
+ "files": [
+  "window.js",
+  "here.js",
+  "pick.js",
+  "sheet.js",
+  "host.js",
+  "queue.js",
+  "books.js",
+  "lines.js",
+  "event-host.js"
+ ],
+ "images": [
+  "icon.png",
+  "nav/queue.png",
+  "nav/winners.png",
+  "nav/prizes.png",
+  "nav/lines.png"
+ ],
+ "screenshots": [
+  "queue.png",
+  "winners.png",
+  "prizes.png"
+ ]
+}

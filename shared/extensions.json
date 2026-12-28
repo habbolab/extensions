@@ -32,5 +32,7 @@
  "beat-studio": ["window.js"],
  "read-aloud": ["window.js"],
  "collection": ["window.js", "core.js", "here.js", "cost.js", "catalog.js", "prices.js", "picture.js"],
- "trade-value": ["window.js", "prices.js"]
+ "trade-value": ["window.js", "prices.js"],
+ "event-host": ["window.js", "here.js", "pick.js", "sheet.js"],
+ "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"]
 }
