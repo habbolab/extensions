@@ -1,0 +1,15 @@
+{
+ "id": "disco",
+ "name": "Disco",
+ "description": "The room moves with the music: colour washes, spotlights and a dance floor, only on your own screen. Open with :disco.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#c2447a",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/disco",
+ "uses": ["packets", "game", "storage", "client"],
+ "files": ["window.js", "here.js", "photo.js", "overlay.js", "local.js", "portrait.js", "beat.js", "music.js", "lights.js", "page.js"],
+ "images": ["icon.png"],
+ "screenshots": ["floor.png", "cool.png", "disco.png"]
+}

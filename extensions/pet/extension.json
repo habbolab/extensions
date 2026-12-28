@@ -1,0 +1,15 @@
+{
+ "id": "pet",
+ "name": "Companion",
+ "description": "A pet or character only you see that follows you, sits when you sit and reacts to what happens. Open with :pet.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#d9822b",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/pet",
+ "uses": ["packets", "game", "storage", "client"],
+ "files": ["window.js", "here.js", "photo.js", "local.js", "steps.js", "kinds.js", "follow.js", "page.js"],
+ "images": ["icon.png"],
+ "screenshots": ["room.png", "pet.png"]
+}
