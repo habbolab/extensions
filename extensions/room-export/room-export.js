@@ -55,11 +55,14 @@ const pictureOf = (item) => {
   }
   return pictures.get(key);
 };
+const painted = new WeakMap();
 const paint = (name, item) => {
   const bitmap = item && pictureOf(item);
   const frame = view.find(name);
   frame.visible = Boolean(bitmap);
-  if (bitmap && frame.bitmap !== bitmap) frame.bitmap = bitmap;
+  // The client throws a picture away when another takes its place, and this one is kept for later.
+  if (bitmap && painted.get(frame) !== bitmap) frame.bitmap = bitmap.clone();
+  if (bitmap) painted.set(frame, bitmap);
 };
 
 const listPage = (page, kind, tools, columns, keyOf, setUp, draw) => ({

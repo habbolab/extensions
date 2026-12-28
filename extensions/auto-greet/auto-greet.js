@@ -10,6 +10,7 @@ const greeted = new Map();
 
 ext.game.on("roomEnter", () => {
   entered = Date.now();
+  next = 0;
   greeted.clear();
 });
 ext.game.on("userJoin", ({ user }) => {
@@ -23,6 +24,8 @@ ext.game.on("userJoin", ({ user }) => {
   next = at + GAP;
   ext.setTimeout(() => {
     if (!settings.on || ext.game.room?.id !== room || !ext.game.room?.users.some((other) => other.id === user.id)) return;
+    // A name is not to become a command of the hotel.
+    if (settings.mode === "chat" && text.startsWith(":") && !String(settings.greeting).startsWith(":")) return;
     if (settings.mode === "chat") ext.game.say(text);
     else ext.game.whisper(user.name, text);
   }, at - now);

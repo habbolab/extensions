@@ -13,9 +13,10 @@ const isChatEmpty = () => [0, 1, 2, 3].some((layer) => {
   const field = ext.ui.windowManager.getDesktop(layer)?.findChildByName("chat_input");
   return field?.focused && !field.text;
 });
-const isWriting = () => {
-  const { activeElement } = document;
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test(activeElement?.tagName ?? "") || activeElement?.isContentEditable) return true;
+// A key typed in an HTML window comes from inside a shadow root, where only the path of the event tells the field.
+const isWriting = (event) => {
+  const target = event.composedPath?.()[0] ?? document.activeElement;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? "") || target?.isContentEditable) return true;
   return ext.ui.desktop()?.getDisplayObject()?.stage?.focus instanceof oc.class("TextField") && !isChatEmpty();
 };
 const letGo = () => {
@@ -29,7 +30,7 @@ const forget = () => {
 
 ext.listen(window, "keydown", (event) => {
   const way = wayOf(event.code);
-  if (!way || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !ext.game.session || engine().getActiveRoomIsPlayingGame() || isWriting()) return;
+  if (!way || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !ext.game.session || engine().getActiveRoomIsPlayingGame() || isWriting(event)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   if (held.has(event.code)) return;

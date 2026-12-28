@@ -31,6 +31,8 @@ const shown = (item, size, data) => {
   pictures.set(keyOf(item), data.clone());
   view.render();
 };
+// What each picture element shows, gone with its window.
+const painted = new WeakMap();
 const paint = (name, item) => {
   const frame = view.find(name);
   const key = item ? keyOf(item) : "";
@@ -40,8 +42,8 @@ const paint = (name, item) => {
   }
   const picture = pictures.get(key);
   frame.visible = Boolean(picture);
-  if (picture && paint[name] !== picture) frame.bitmap = picture.clone();
-  paint[name] = picture;
+  if (picture && painted.get(frame) !== picture) frame.bitmap = picture.clone();
+  painted.set(frame, picture);
 };
 
 // Opens the marketplace of the client and looks for the furni there. Buying is up to the player.
@@ -76,17 +78,19 @@ const watchIt = (item) => {
 
 const chart = (x, y, w, h, name, title) =>
   card(x, y, w, h, `${name}_card`, line(10, 6, w - 20, `${name}_title`, { ink: INK.dark, bold: true }) + container(10, 26, w - 20, h - 48, name) + line(10, h - 21, w - 20, `${name}_text`));
-const bars = { price: [], sold: [] };
+// The bars of each chart, gone with their window.
+const bars = new WeakMap();
 const drawBars = (name, title, values) => {
   const paper = view.find(name);
   const most = Math.max(1, ...values);
   const step = paper.width / Math.max(1, values.length);
-  while (bars[name].length < values.length) {
+  const drawn = bars.get(paper) ?? bars.set(paper, []).get(paper);
+  while (drawn.length < values.length) {
     const bar = ext.ui.build(`<layout name="bar" width="4" height="4"><window>${background(0, 0, 4, 4, BAR)}</window></layout>`);
     paper.addChild(bar);
-    bars[name].push(bar);
+    drawn.push(bar);
   }
-  bars[name].forEach((bar, at) => {
+  drawn.forEach((bar, at) => {
     const value = values[at] ?? 0;
     bar.visible = value > 0;
     if (!value) return;

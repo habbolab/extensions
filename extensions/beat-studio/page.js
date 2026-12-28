@@ -14,7 +14,7 @@ const state = ext.state(
   { pattern: newPattern(), saved: {}, current: "", name: "", pack: 1, volume: 0.8, keys: false, midi: false, track: 0, pad: 1, status: "", midiStatus: "" },
   { persist: true, keys: ["pattern", "saved", "current", "name", "pack", "volume", "keys", "midi"] },
 );
-const picture = { pack: 0, bitmap: null };
+const picture = { pack: 0, bitmap: null, shown: null, frame: null };
 
 const change = (run) => {
   const pattern = structuredClone(state.pattern);
@@ -124,7 +124,10 @@ function drawPack(view, pack) {
   }
   const frame = view.find("beat_picture");
   frame.visible = Boolean(picture.bitmap);
-  if (picture.bitmap && frame.bitmap !== picture.bitmap) frame.bitmap = picture.bitmap;
+  if (!picture.bitmap || (picture.frame === frame && picture.shown === picture.bitmap)) return;
+  // The client throws a picture away with its window, or when another takes its place.
+  frame.bitmap = picture.bitmap.clone();
+  Object.assign(picture, { frame, shown: picture.bitmap });
 }
 
 // Below this height the card makes way for the grid.

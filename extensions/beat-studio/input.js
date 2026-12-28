@@ -7,9 +7,10 @@ const FIRST_NOTE = 36;
 const padOfNote = (note) => ((((note - FIRST_NOTE) % 9) + 9) % 9) + 1;
 
 // Somebody who is writing keeps their keys: a field of the page, or one of the game with text in it.
-const writing = () => {
-  const { activeElement } = document;
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test(activeElement?.tagName ?? "") || activeElement?.isContentEditable) return true;
+const writing = (event) => {
+  // A field of an HTML window is inside a shadow root, where only the path of the event tells it.
+  const target = event.composedPath?.()[0] ?? document.activeElement;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? "") || target?.isContentEditable) return true;
   const focus = ext.ui.desktop()?.getDisplayObject()?.stage?.focus;
   return focus instanceof oc.class("TextField") && Boolean(focus.text);
 };
@@ -17,7 +18,7 @@ const writing = () => {
 function listenKeys({ on, pad, play }) {
   ext.listen(window, "keydown", (event) => {
     const key = PAD_KEYS.indexOf(event.code);
-    if ((key < 0 && event.code !== "Space") || event.ctrlKey || event.metaKey || event.altKey || !on() || writing()) return;
+    if ((key < 0 && event.code !== "Space") || event.ctrlKey || event.metaKey || event.altKey || !on() || writing(event)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.repeat) return;

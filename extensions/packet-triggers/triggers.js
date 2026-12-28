@@ -113,7 +113,7 @@ const insert = () => {
 };
 
 ext.listen(window, "keydown", (event) => {
-  if (!state.listening || ["Control", "Meta", "Alt", "Shift"].includes(event.key)) return;
+  if (!state.listening || !view.isOpen || state.side !== "key" || ["Control", "Meta", "Alt", "Shift"].includes(event.key)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   state.listening = false;
