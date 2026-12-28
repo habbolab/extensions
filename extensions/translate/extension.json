@@ -3,7 +3,7 @@
  "name": "Translate",
  "description": "Reads the chat in your language, with the translator of your browser or a server of your own, and says what you type in the language of the room. Open with :translate.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#2f8f86",

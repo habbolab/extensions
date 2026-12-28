@@ -1,5 +1,9 @@
 # Admin mode
 
+<p>
+<img src="panel.png" width="190" alt="Admin mode">
+</p>
+
 Adds details to the info panel at the bottom right.
 
 - **Furni**: id, type, class name, position, state and owner.

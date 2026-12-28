@@ -3,7 +3,7 @@
  "name": "Room look",
  "description": "Changes how rooms look, only on your own screen: colours, wallpaper, a picture and texts. Open with :look.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#7a5bb5",

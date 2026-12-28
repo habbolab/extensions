@@ -3,7 +3,7 @@
  "name": "Tile grid",
  "description": "Tile coordinates, heights and grid lines on the floor, with the tile you point at marked. Open with :grid.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#4d7a3a",

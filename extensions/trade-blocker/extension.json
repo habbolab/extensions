@@ -2,7 +2,7 @@
  "name": "Trade blocker",
  "description": "Refuses trades from people who are not your friend. Open with :tradeblock.",
  "author": "habbolab",
- "version": "1.2.0",
+ "version": "1.2.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#7d878d",
@@ -12,6 +12,9 @@
   "send",
   "game",
   "storage"
+ ],
+ "screenshots": [
+  "refused.png"
  ],
  "files": [
   "trade-blocker.js"

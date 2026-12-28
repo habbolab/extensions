@@ -3,7 +3,7 @@
  "name": "Alerts",
  "description": "Your own sound when somebody says your name, whispers, messages you, wants to trade, comes online or rings, and a desktop note while you look at something else. Open with :alerts.",
  "author": "habbolab",
- "version": "1.0.0",
+ "version": "1.0.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#c0473b",
