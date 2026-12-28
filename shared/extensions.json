@@ -35,5 +35,8 @@
  "trade-value": ["window.js", "prices.js"],
  "event-host": ["window.js", "here.js", "pick.js", "sheet.js"],
  "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"],
- "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"]
+ "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
+ "timelapse": ["window.js", "here.js"],
+ "labels": ["window.js"],
+ "rpg-room": ["window.js", "here.js"]
 }
