@@ -116,7 +116,16 @@ let waiting = "";
 ext.wrap("RoomChatInputView", "sendChatFromInputField", function (next, ...rest) {
   const field = this._inputField;
   if (!field || this._showingPlaceholderText || this._isGameSession || !field.text) return next(...rest);
-  const typed = field.text;
+  let typed = field.text;
+  // A phrase of Chat tools is written out first, so it is what gets translated.
+  const tools = options.own && options.speak !== options.read ? oc.sdk?.contexts.get("chat-tools")?.parts : null;
+  const phrase = tools?.phraseFor?.(typed);
+  if (phrase) {
+    typed = field.text = phrase.text;
+    field.setSelection(typed.length, typed.length);
+    field.requestChangeEvent();
+    if (tools.options.onPhrase === "fill") return;
+  }
   const command = /^:t\s+(\S.*)$/i.exec(typed)?.[1];
   const lead = command ? "" : leadOf(typed, this._chatModeIdWhisper, [this._chatModeIdShout, this._chatModeIdSpeak]);
   const words = command ?? (lead === null ? "" : typed.slice(lead.length));
