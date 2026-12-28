@@ -2,7 +2,7 @@
  "name": "Room export",
  "description": "Lists every furni, user and score board in the room, and copies or saves them as CSV or JSON. Open with :export.",
  "author": "habbolab",
- "version": "1.2.0",
+ "version": "1.2.1",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#418db0",
