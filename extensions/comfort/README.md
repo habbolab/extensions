@@ -1,3 +1,9 @@
+<p>
+<img src="people.png" width="270" alt="Comfort: people">
+<img src="quiet.png" width="270" alt="Comfort: quiet">
+<img src="look.png" width="270" alt="Comfort: look">
+</p>
+
 Switches that make playing nicer. Everything is off until you turn it on, and only changes what you see yourself. Open it with
 `:comfort`, or from the openclient menu.
 

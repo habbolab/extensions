@@ -1,3 +1,9 @@
+<p>
+<img src="rooms.png" width="270" alt="Super Room Tools: rooms">
+<img src="check.png" width="270" alt="Super Room Tools: check">
+<img src="build.png" width="270" alt="Super Room Tools: build">
+</p>
+
 Copies rooms and parts of rooms with all their wired, and builds them again. Open it with `:roomtools`, or from the
 openclient menu.
 

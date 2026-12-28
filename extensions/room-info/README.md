@@ -1,5 +1,9 @@
 # Room info
 
+<p>
+<img src="screenshot.png" width="460" alt="Room info">
+</p>
+
 Everything the client knows about the room you are in, on three tabs.
 
 - Room: name, description, owner, room id, category, tags, group, the event running now, the door, visitors and room for more, trading, pets, likes and your rights.

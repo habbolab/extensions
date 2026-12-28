@@ -1,5 +1,10 @@
 # Script pad
 
+<p>
+<img src="list.png" width="410" alt="Script pad: list">
+<img src="editor.png" width="410" alt="Script pad: editor">
+</p>
+
 Write small scripts in the game and run them. Open it with `:scripts`, or from the settings menu.
 
 A script can do everything you can do in the game: talk, walk, move your furni, trade, spend your credits. Only run what you understand. Scripts you import, and scripts you paste code into, never start by themselves, and you are asked before their first run.

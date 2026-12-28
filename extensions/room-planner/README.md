@@ -1,5 +1,11 @@
 # Room planner
 
+<p>
+<img src="furni.png" width="270" alt="Room planner: furni">
+<img src="shopping.png" width="270" alt="Room planner: shopping">
+<img src="saved.png" width="270" alt="Room planner: saved">
+</p>
+
 Try furni in a room before you buy it. What you put down is only on your own screen, so it works in every room, also where you have no rights.
 
 Open the window with `:plan`, or from the settings menu.

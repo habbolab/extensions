@@ -1,5 +1,10 @@
 # Mod tools
 
+<p>
+<img src="people.png" width="410" alt="Mod tools: people">
+<img src="banned.png" width="410" alt="Mod tools: banned">
+</p>
+
 Keeps order in rooms where you have rights, and opens the client's own moderator tools.
 
 ## Order

@@ -1,5 +1,10 @@
 # Wired view
 
+<p>
+<img src="lines.png" width="410" alt="Wired view: lines">
+<img src="box.png" width="400" alt="Wired view: box">
+</p>
+
 See what the wired in a room does. Open it with `:lines` or from the settings menu. The lines are there while the window
 is open.
 

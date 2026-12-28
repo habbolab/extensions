@@ -1,3 +1,7 @@
+<p>
+<img src="controller.png" width="600" alt="Controller: controller">
+</p>
+
 Play with a game controller. Plug it in or pair it, and press a button so the browser sees it. Open the window with
 `:controller`, or from the openclient menu.
 

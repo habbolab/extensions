@@ -1,5 +1,10 @@
 # Plant care
 
+<p>
+<img src="plants.png" width="410" alt="Plant care: plants">
+<img src="seeds.png" width="410" alt="Plant care: seeds">
+</p>
+
 Takes care of the monster plants in the room. Open it with `:plants` or from the settings menu.
 
 - Plants: every plant with its owner, its level, whether it grows, is fully grown or dead, and who may breed with it

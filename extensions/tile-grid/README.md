@@ -1,5 +1,9 @@
 # Tile grid
 
+<p>
+<img src="grid.png" width="600" alt="Tile grid: grid">
+</p>
+
 Coordinates and heights on the floor of the room. Open it with `:grid` or from the settings menu. The grid is there while
 the window is open.
 

@@ -1,5 +1,11 @@
 # Wired tools
 
+<p>
+<img src="stacks.png" width="270" alt="Wired tools: stacks">
+<img src="stack.png" width="270" alt="Wired tools: stack">
+<img src="sort.png" width="270" alt="Wired tools: sort">
+</p>
+
 Every wired stack in the room, with what is in it. Open it with `:wired` or from the settings menu.
 
 ## Stacks

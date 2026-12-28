@@ -1,5 +1,11 @@
 # PIB+
 
+<p>
+<img src="items.png" width="270" alt="PIB+: items">
+<img src="line.png" width="270" alt="PIB+: line">
+<img src="write.png" width="270" alt="PIB+: write">
+</p>
+
 Put wall items where you want them: on the wall, over the floor or in the black around the room.
 
 ## By hand

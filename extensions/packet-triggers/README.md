@@ -1,5 +1,10 @@
 # Packet triggers
 
+<p>
+<img src="screenshot.png" width="410" alt="Packet triggers">
+<img src="edit.png" width="410" alt="Packet triggers: edit">
+</p>
+
 Make triggers of the form: when this happens, do that. Open it with `:triggers` or from the settings menu.
 
 ## When

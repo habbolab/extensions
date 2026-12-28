@@ -1,3 +1,9 @@
+<p>
+<img src="friends.png" width="270" alt="Friends: friends">
+<img src="clean.png" width="270" alt="Friends: clean">
+<img src="notices.png" width="270" alt="Friends: notices">
+</p>
+
 A better friend list. Open it with `:friends`, or from the openclient menu.
 
 ## Friends

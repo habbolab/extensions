@@ -1,5 +1,9 @@
 # Photo studio
 
+<p>
+<img src="photo.png" width="600" alt="Photo studio: photo">
+</p>
+
 The whole room as one sharp picture, also what is off your screen. Open it with `:studio` or from the settings menu.
 
 - Avatars: with or without everybody in the room, pets and bots included

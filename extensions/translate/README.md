@@ -1,3 +1,8 @@
+<p>
+<img src="chat.png" width="410" alt="Translate: chat">
+<img src="lines.png" width="410" alt="Translate: lines">
+</p>
+
 Reads the chat in your language. Open it with `:translate`, or from the openclient menu.
 
 ## What others say

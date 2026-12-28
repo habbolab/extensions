@@ -1,5 +1,10 @@
 # Labels
 
+<p>
+<img src="labels.png" width="410" alt="Labels: labels">
+<img src="room.png" width="410" alt="Labels: room">
+</p>
+
 Put a short label in a colour of your choice above somebody's head. Open it with `:labels` or from the settings menu.
 
 Add somebody by name, from the list of who is in the room, or press Pick in room and click them in the room. Esc stops it.

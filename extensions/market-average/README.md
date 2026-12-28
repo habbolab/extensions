@@ -1,5 +1,11 @@
 # Market average
 
+<p>
+<img src="search.png" width="270" alt="Market average: search">
+<img src="room.png" width="270" alt="Market average: room">
+<img src="watch.png" width="270" alt="Market average: watch">
+</p>
+
 What furni sells for on the marketplace.
 
 Click a furni in a room and the info box shows the average price, how many are for sale and the lowest price. Only furni that can be traded are looked up, and a price is kept for 15 minutes.

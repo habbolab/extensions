@@ -1,5 +1,9 @@
 # Recorder
 
+<p>
+<img src="record.png" width="600" alt="Recorder: record">
+</p>
+
 Records the room as a video or a GIF, without the windows and bars of the game. Open it with `:record` or from the settings menu.
 
 - Still camera: the view stays where it is

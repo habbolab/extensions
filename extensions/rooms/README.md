@@ -1,3 +1,9 @@
+<p>
+<img src="visited.png" width="270" alt="Rooms: visited">
+<img src="spots.png" width="270" alt="Rooms: spots">
+<img src="look.png" width="270" alt="Rooms: look">
+</p>
+
 Your own guide to rooms. Open it with `:rooms`, or from the openclient menu.
 
 ## Visited

@@ -1,3 +1,9 @@
+<p>
+<img src="move.png" width="270" alt="Build tools: move">
+<img src="stack.png" width="270" alt="Build tools: stack">
+<img src="pickup.png" width="270" alt="Build tools: pickup">
+</p>
+
 Moves, turns, stacks and picks up furni in a room where you have rights. Open it with `:build`, or from the openclient
 menu.
 

@@ -1,3 +1,9 @@
+<p>
+<img src="colours.png" width="270" alt="Room look: colours">
+<img src="paper.png" width="270" alt="Room look: paper">
+<img src="picture.png" width="270" alt="Room look: picture">
+</p>
+
 Changes how rooms look, only on your own screen. Open it with `:look` or from the settings menu.
 
 - Colours: a colour or a slow rainbow behind the room, and night, warm light or a colour of your own over it

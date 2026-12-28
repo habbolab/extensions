@@ -1,5 +1,9 @@
 # Timelapse
 
+<p>
+<img src="replay.png" width="600" alt="Timelapse: replay">
+</p>
+
 Watch a room being built. Open it with `:timelapse` or from the settings menu.
 
 While you are in a room, every furni that is put down, moved, turned or taken away is written down with the time. Press

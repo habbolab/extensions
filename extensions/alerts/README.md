@@ -1,3 +1,7 @@
+<p>
+<img src="alerts.png" width="600" alt="Alerts: alerts">
+</p>
+
 Hear and see what needs you, also while you look at something else. Open it with `:alerts`, or from the openclient
 menu.
 

@@ -1,3 +1,9 @@
+<p>
+<img src="log.png" width="270" alt="Activity log: log">
+<img src="person.png" width="270" alt="Activity log: person">
+<img src="statistics.png" width="270" alt="Activity log: statistics">
+</p>
+
 Remembers everything that happens while you play, and lets you find it back. Open it with `:log`, or from the
 openclient menu.
 

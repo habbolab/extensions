@@ -1,5 +1,11 @@
 # Room export
 
+<p>
+<img src="furni.png" width="270" alt="Room export: furni">
+<img src="users.png" width="270" alt="Room export: users">
+<img src="scores.png" width="270" alt="Room export: scores">
+</p>
+
 Lists everything in the room, and copies it. Open it with `:export` or from the settings menu.
 
 - Furni: every furni on the floor and on the walls, with where it stands, its owner and its number

@@ -1,3 +1,9 @@
+<p>
+<img src="bar.png" width="270" alt="Chat tools: bar">
+<img src="phrases.png" width="270" alt="Chat tools: phrases">
+<img src="wired.png" width="270" alt="Chat tools: wired">
+</p>
+
 Help with writing. Open it with `:chattools`, or from the openclient menu.
 
 ## The bar
