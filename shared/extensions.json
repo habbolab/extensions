@@ -48,5 +48,8 @@
  "avatar-studio": ["window.js", "capture.js", "gif.js", "avatar.js"],
  "postcard": ["window.js", "here.js", "capture.js", "snapshot.js", "avatar.js"],
  "photo-album": ["window.js", "core.js", "here.js", "capture.js", "snapshot.js"],
- "choreography": ["window.js", "here.js"]
+ "choreography": ["window.js", "here.js"],
+ "readable": ["window.js", "bubble.js"],
+ "float-window": ["capture.js"],
+ "bubble-studio": ["window.js", "bubble.js"]
 }

@@ -1,0 +1,15 @@
+{
+ "id": "float-window",
+ "name": "Float window",
+ "description": "Keeps the room and its chat visible in a small floating window while you do something else. Open with :float.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#3d63a8",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/float-window",
+ "uses": ["game", "storage", "client"],
+ "files": ["capture.js", "float.js"],
+ "images": ["icon.png"],
+ "screenshots": ["window.png"]
+}
