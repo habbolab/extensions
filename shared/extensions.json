@@ -40,5 +40,9 @@
  "wired-doctor": ["window.js", "core.js", "room.js", "wired.js", "variables-read.js"],
  "top-view": ["window.js", "core.js", "room.js", "wired.js", "posters.js", "place.js", "ask-tile.js", "shape.js", "move.js"],
  "xray": ["window.js", "photo.js"],
- "build-guide": ["window.js", "photo.js", "core.js", "room.js", "posters.js", "place.js", "ask-tile.js", "store.js", "ghosts.js", "overlay.js"]
+ "build-guide": ["window.js", "photo.js", "core.js", "room.js", "posters.js", "place.js", "ask-tile.js", "store.js", "ghosts.js", "overlay.js"],
+ "command-palette": ["window.js", "launch.js"],
+ "toolbar": ["window.js", "launch.js"],
+ "themes": ["window.js"],
+ "backup": ["window.js"]
 }

@@ -1,0 +1,28 @@
+{
+ "id": "backup",
+ "name": "Backup",
+ "description": "Saves the data of all your extensions in one file and brings it back, after showing what is in it. Open with :backup.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "color": "#4f7a5a",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/backup",
+ "uses": [
+  "storage",
+  "client"
+ ],
+ "files": [
+  "window.js",
+  "file.js",
+  "data.js",
+  "view.js"
+ ],
+ "icon": "icon.png",
+ "images": [
+  "icon.png"
+ ],
+ "screenshots": [
+  "backup.png",
+  "import.png"
+ ]
+}
