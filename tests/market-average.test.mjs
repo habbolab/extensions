@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { load, settle } from "./fake.mjs";
 
 const start = (game = {}) => {
-  const loaded = load(["market-average/prices.js", "market-average/watch.js"], { game });
+  const loaded = load(["market-average/prices.js", "market-average/finder.js", "market-average/watch.js"], { game });
   return { ...loaded, parts: loaded.ext.parts };
 };
 const answer = (category, typeId, lowest = 5, offers = 2) => ({ values: { furniCategoryId: category, furniTypeId: typeId, averagePrice: 7, offerCount: offers, lowestCurrentPrice: lowest, dayOffsets: [-1, -3], averagePrices: [8, 6], soldAmounts: [1, 2] } });

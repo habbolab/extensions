@@ -1,4 +1,5 @@
 const ext = oc.extension();
+const { addCost, noCost } = ext.parts;
 
 // Heights of planned furni, in the order they were put down: on the room as it is, and on each other.
 // parts: [{ tiles: [[x, y]], size }], floor(x, y) is how high the room itself is there.
@@ -9,23 +10,6 @@ const stackHeights = (parts, floor) => {
     for (const [x, y] of tiles) tops.set(`${x} ${y}`, z + size);
     return z;
   });
-};
-
-const POINTS = { 0: "duckets", 5: "diamonds" };
-const addCost = (sum, { credits = 0, silver = 0, points = {} }, times = 1) => {
-  sum.credits += credits * times;
-  sum.silver += silver * times;
-  for (const [type, amount] of Object.entries(points)) sum.points[type] = (sum.points[type] ?? 0) + amount * times;
-  return sum;
-};
-const noCost = () => ({ credits: 0, silver: 0, points: {} });
-const costText = ({ credits, silver, points }) => {
-  const parts = [
-    credits && `${credits.toLocaleString("en")} credits`,
-    ...Object.entries(points).map(([type, amount]) => amount && `${amount.toLocaleString("en")} ${POINTS[type] ?? "points"}`),
-    silver && `${silver.toLocaleString("en")} silver`,
-  ].filter(Boolean);
-  return parts.join(", ") || "0 credits";
 };
 
 // What a plan needs, what you have of it and what has to be bought.
@@ -56,4 +40,4 @@ const totals = (rows) =>
     { need: 0, have: 0, buy: 0, unsold: 0, unknown: 0, cost: noCost() },
   );
 
-ext.parts = { ...ext.parts, stackHeights, tally, totals, costText, noCost, addCost };
+ext.parts = { ...ext.parts, stackHeights, tally, totals };
