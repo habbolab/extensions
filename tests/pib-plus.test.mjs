@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { load, settle } from "./fake.mjs";
 
-const FILES = ["core", "here", "wall", "arrange", "letters", "make"].map((name) => `pib-plus/${name}.js`);
+const FILES = ["photo", "core", "here", "wall", "arrange", "letters", "make"].map((name) => `pib-plus/${name}.js`);
 const HEIGHTS = { "3,0": 3.6, "0,5": 3.6, "4,4": 2 };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 

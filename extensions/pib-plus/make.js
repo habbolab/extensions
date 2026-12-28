@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { WALL, run, stay, gate, ask, tick, problem, work, Stopped, readInventory, roomId, roomName, rights, onVisit } = ext.parts;
+const { WALL, run, stay, gate, ask, tick, problem, work, Stopped, readInventory, roomId, roomName, rights, onVisit, forPhoto, leaveOut } = ext.parts;
 const { writePlace, pointOf, move, inSight, vector, items, draft, putBack, wallChanged } = ext.parts;
 
 const NOTE = /^post[._]it/;
@@ -130,6 +130,17 @@ function showGhosts(kind, places) {
   ghosts.count = places.length;
 }
 ext.own(() => clearGhosts());
+forPhoto((engine) => {
+  const { room, count } = ghosts;
+  if (room !== roomId() || !count) return;
+  const holes = (on) => Array.from({ length: count }, (_, at) => engine.updateObjectRoomWindow(room, -GHOST - at, on));
+  holes(false);
+  const shown = leaveOut((object) => object.getId() <= -GHOST && object.getId() > -GHOST - count);
+  return () => {
+    shown();
+    holes(true);
+  };
+});
 
 // What was placed is remembered, so it can be picked up again later on.
 const made = ext.state({ jobs: [] }, { persist: "made" });

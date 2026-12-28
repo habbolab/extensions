@@ -3,13 +3,13 @@
  "name": "Timelapse",
  "description": "Records how a room gets built while you are in it, and plays it back sped up, only on your own screen. Open with :timelapse.",
  "author": "habbolab",
- "version": "1.0.1",
+ "version": "1.0.2",
  "client": ">=2026.12.19",
  "icon": "icon.png",
  "color": "#2f8f8a",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/timelapse",
  "uses": ["packets", "game", "storage", "client"],
- "files": ["window.js", "here.js", "history.js", "record.js", "play.js", "view.js"],
+ "files": ["window.js", "photo.js", "here.js", "history.js", "record.js", "play.js", "view.js"],
  "images": ["icon.png"],
  "screenshots": ["replay.png"]
 }
