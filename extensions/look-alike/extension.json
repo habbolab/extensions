@@ -1,0 +1,15 @@
+{
+ "id": "look-alike",
+ "name": "Look-alike",
+ "description": "Click a furni and see the furni that look like it in colour, size and shape. Open with :alike.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#4f67b0",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/look-alike",
+ "uses": ["packets", "send", "game", "storage", "client"],
+ "files": ["window.js", "core.js", "here.js", "picture.js", "looks.js", "icons.js", "furni-list.js", "grid.js", "furni-pick.js", "view.js"],
+ "images": ["icon.png"],
+ "screenshots": ["alike.png"]
+}

@@ -30,7 +30,7 @@
    "name": "Super Room Tools",
    "description": "Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. Open with :roomtools.",
    "author": "habbolab",
-   "version": "1.1.2",
+   "version": "1.2.0",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -54,7 +54,7 @@
    "name": "Room planner",
    "description": "Try furni from the catalog in any room, on your own screen only, see what it costs, save plans and build them for real where you have rights. Open with :plan.",
    "author": "habbolab",
-   "version": "1.1.1",
+   "version": "1.1.2",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -249,7 +249,7 @@
    "name": "Build tools",
    "description": "Moves, turns, stacks and picks up furni in a room where you have rights, sets heights and cuts the floor. Open with :build.",
    "author": "habbolab",
-   "version": "1.0.2",
+   "version": "1.1.0",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -386,7 +386,7 @@
    "name": "Photo studio",
    "description": "Takes the whole room as one large picture, also what is off the screen. Open with :studio.",
    "author": "habbolab",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -408,7 +408,7 @@
    "name": "Recorder",
    "description": "Records the room as video or GIF, with a still, following or panning camera. Open with :record.",
    "author": "habbolab",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "client": ">=2026.12.19",
    "uses": [
     "packets",
@@ -1072,6 +1072,716 @@
    "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/no-typing",
    "screenshots": [
     "extensions/no-typing/bubble.png"
+   ]
+  },
+  {
+   "id": "achievement-planner",
+   "name": "Achievement planner",
+   "description": "The achievements you are closest to, what each needs, what it gives, and your own list to work on. Open with :goals.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/achievement-planner/",
+   "reviewed": true,
+   "icon": "extensions/achievement-planner/icon.png",
+   "color": "#4f7d3c",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/achievement-planner",
+   "screenshots": [
+    "extensions/achievement-planner/next.png",
+    "extensions/achievement-planner/pinned.png"
+   ]
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade",
+   "description": "Snake, sokoban and tower defense on the floor of the room you are in, only on your own screen. Open with :arcade.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/arcade/",
+   "reviewed": true,
+   "icon": "extensions/arcade/icon.png",
+   "color": "#b8434e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/arcade",
+   "screenshots": [
+    "extensions/arcade/snake.png",
+    "extensions/arcade/towers.png",
+    "extensions/arcade/arcade.png"
+   ]
+  },
+  {
+   "id": "avatar-studio",
+   "name": "Avatar studio",
+   "description": "Your look or somebody's in every pose, dance and hand item, as a see through picture, GIF or sticker sheet. Open with :avatar.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/avatar-studio/",
+   "reviewed": true,
+   "icon": "extensions/avatar-studio/icon.png",
+   "color": "#6b4fbb",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/avatar-studio",
+   "screenshots": [
+    "extensions/avatar-studio/pose.png",
+    "extensions/avatar-studio/items.png",
+    "extensions/avatar-studio/stickers.png"
+   ]
+  },
+  {
+   "id": "backup",
+   "name": "Backup",
+   "description": "Saves the data of all your extensions in one file and brings it back, after showing what is in it. Open with :backup.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "storage",
+    "client"
+   ],
+   "source": "extensions/backup/",
+   "reviewed": true,
+   "icon": "extensions/backup/icon.png",
+   "color": "#4f7a5a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/backup",
+   "screenshots": [
+    "extensions/backup/backup.png",
+    "extensions/backup/import.png"
+   ]
+  },
+  {
+   "id": "badge-wardrobe",
+   "name": "Badge wardrobe",
+   "description": "Save sets of badges, wear one with a click and search your badges. Open with :badges.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/badge-wardrobe/",
+   "reviewed": true,
+   "icon": "extensions/badge-wardrobe/icon.png",
+   "color": "#8c4a5e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/badge-wardrobe",
+   "screenshots": [
+    "extensions/badge-wardrobe/sets.png",
+    "extensions/badge-wardrobe/badges.png"
+   ]
+  },
+  {
+   "id": "bubble-studio",
+   "name": "Bubble studio",
+   "description": "How chat bubbles look on your screen: size, colours, names, times, a look per person and highlighted keywords. Open with :bubbles.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/bubble-studio/",
+   "reviewed": true,
+   "icon": "extensions/bubble-studio/icon.png",
+   "color": "#57883a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/bubble-studio",
+   "screenshots": [
+    "extensions/bubble-studio/chat.png",
+    "extensions/bubble-studio/window.png"
+   ]
+  },
+  {
+   "id": "build-guide",
+   "name": "Build guide",
+   "description": "Shows a saved room or section as ghosts and guides you furni by furni while you build it by hand. Open with :guide.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/build-guide/",
+   "reviewed": true,
+   "icon": "extensions/build-guide/icon.png",
+   "color": "#7a5a9e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/build-guide",
+   "screenshots": [
+    "extensions/build-guide/room.png",
+    "extensions/build-guide/guide.png"
+   ]
+  },
+  {
+   "id": "choreography",
+   "name": "Choreography",
+   "description": "A timeline of your own dances, waves, turns, signs and lines, played with a key for shows. Open with :choreo.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/choreography/",
+   "reviewed": true,
+   "icon": "extensions/choreography/icon.png",
+   "color": "#b5338a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/choreography",
+   "screenshots": [
+    "extensions/choreography/show.png",
+    "extensions/choreography/shows.png"
+   ]
+  },
+  {
+   "id": "colour-finder",
+   "name": "Colour finder",
+   "description": "Pick a colour and see the furni that look that colour, also only what you have or what the catalog sells. Open with :colours.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/colour-finder/",
+   "reviewed": true,
+   "icon": "extensions/colour-finder/icon.png",
+   "color": "#c2418a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/colour-finder",
+   "screenshots": [
+    "extensions/colour-finder/colours.png"
+   ]
+  },
+  {
+   "id": "command-palette",
+   "name": "Search",
+   "description": "One box that finds and does everything: windows, commands, your rooms, furni, the people here and extensions. Open with :k or Ctrl+K (Cmd+K).",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/command-palette/",
+   "reviewed": true,
+   "icon": "extensions/command-palette/icon.png",
+   "color": "#4a63b8",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/command-palette",
+   "screenshots": [
+    "extensions/command-palette/search.png",
+    "extensions/command-palette/found.png"
+   ]
+  },
+  {
+   "id": "dictate",
+   "name": "Dictate",
+   "description": "Speak and get the words in the chat input, never sent by itself. Uses the speech to text of your browser, which may send audio to its maker. Press Dictate at the chat or type :dictate.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/dictate/",
+   "reviewed": true,
+   "icon": "extensions/dictate/icon.png",
+   "color": "#a8487a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/dictate",
+   "screenshots": [
+    "extensions/dictate/chat.png"
+   ]
+  },
+  {
+   "id": "disco",
+   "name": "Disco",
+   "description": "The room moves with the music: colour washes, spotlights and a dance floor, only on your own screen. Open with :disco.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/disco/",
+   "reviewed": true,
+   "icon": "extensions/disco/icon.png",
+   "color": "#c2447a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/disco",
+   "screenshots": [
+    "extensions/disco/floor.png",
+    "extensions/disco/cool.png",
+    "extensions/disco/disco.png"
+   ]
+  },
+  {
+   "id": "float-window",
+   "name": "Float window",
+   "description": "Keeps the room and its chat visible in a small floating window while you do something else. Open with :float.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/float-window/",
+   "reviewed": true,
+   "icon": "extensions/float-window/icon.png",
+   "color": "#3d63a8",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/float-window",
+   "screenshots": [
+    "extensions/float-window/window.png"
+   ]
+  },
+  {
+   "id": "furni-studio",
+   "name": "Furni studio",
+   "description": "Any furni in every colour, state and direction, moving as in a room, saved as PNG, sprite sheet or GIF. Open with :furni.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/furni-studio/",
+   "reviewed": true,
+   "icon": "extensions/furni-studio/icon.png",
+   "color": "#2e8b57",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/furni-studio",
+   "screenshots": [
+    "extensions/furni-studio/studio.png"
+   ]
+  },
+  {
+   "id": "look-alike",
+   "name": "Look-alike",
+   "description": "Click a furni and see the furni that look like it in colour, size and shape. Open with :alike.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/look-alike/",
+   "reviewed": true,
+   "icon": "extensions/look-alike/icon.png",
+   "color": "#4f67b0",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/look-alike",
+   "screenshots": [
+    "extensions/look-alike/alike.png"
+   ]
+  },
+  {
+   "id": "mail-desk",
+   "name": "Mail desk",
+   "description": "Your messenger messages with friends in one searchable place, with your own ready messages to send one click at a time. Open with :mail.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/mail-desk/",
+   "reviewed": true,
+   "icon": "extensions/mail-desk/icon.png",
+   "color": "#4d5fa8",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/mail-desk",
+   "screenshots": [
+    "extensions/mail-desk/messages.png",
+    "extensions/mail-desk/templates.png"
+   ]
+  },
+  {
+   "id": "pet",
+   "name": "Companion",
+   "description": "A pet or character only you see that follows you, sits when you sit and reacts to what happens. Open with :pet.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/pet/",
+   "reviewed": true,
+   "icon": "extensions/pet/icon.png",
+   "color": "#d9822b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/pet",
+   "screenshots": [
+    "extensions/pet/room.png",
+    "extensions/pet/pet.png"
+   ]
+  },
+  {
+   "id": "pet-panel",
+   "name": "Pet panel",
+   "description": "All your pets in the room with level, energy and happiness, and their commands as buttons. Open with :pets.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "client"
+   ],
+   "source": "extensions/pet-panel/",
+   "reviewed": true,
+   "icon": "extensions/pet-panel/icon.png",
+   "color": "#a0662b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/pet-panel",
+   "screenshots": [
+    "extensions/pet-panel/pets.png"
+   ]
+  },
+  {
+   "id": "photo-album",
+   "name": "Photo album",
+   "description": "Your room photos in folders with search, and your own snaps of rooms. Open with :album.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/photo-album/",
+   "reviewed": true,
+   "icon": "extensions/photo-album/icon.png",
+   "color": "#6a7f2e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/photo-album",
+   "screenshots": [
+    "extensions/photo-album/photos.png",
+    "extensions/photo-album/folders.png"
+   ]
+  },
+  {
+   "id": "postcard",
+   "name": "Postcard",
+   "description": "Makes a postcard of the room: frames, stickers of avatars and furni, and your own words. Open with :postcard.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/postcard/",
+   "reviewed": true,
+   "icon": "extensions/postcard/icon.png",
+   "color": "#c2577a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/postcard",
+   "screenshots": [
+    "extensions/postcard/card.png",
+    "extensions/postcard/stickers.png"
+   ]
+  },
+  {
+   "id": "readable",
+   "name": "Readable",
+   "description": "Larger and high contrast chat, a colour-blind aid and less motion, only on your own screen. Open with :readable.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/readable/",
+   "reviewed": true,
+   "icon": "extensions/readable/icon.png",
+   "color": "#4a6274",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/readable",
+   "screenshots": [
+    "extensions/readable/window.png",
+    "extensions/readable/contrast.png"
+   ]
+  },
+  {
+   "id": "room-changes",
+   "name": "Room changes",
+   "description": "Shows what was added, removed or moved in a room since your last visit, and marks it in the room. Open with :changes.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/room-changes/",
+   "reviewed": true,
+   "icon": "extensions/room-changes/icon.png",
+   "color": "#b5651d",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-changes",
+   "screenshots": [
+    "extensions/room-changes/changes.png",
+    "extensions/room-changes/room.png"
+   ]
+  },
+  {
+   "id": "sandbox",
+   "name": "Sandbox",
+   "description": "A room of your own that only your screen has: any floor, any furni, saved and exported for Super Room Tools to build. Open with :sandbox.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/sandbox/",
+   "reviewed": true,
+   "icon": "extensions/sandbox/icon.png",
+   "color": "#8a6a3a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/sandbox",
+   "screenshots": [
+    "extensions/sandbox/sandbox.png",
+    "extensions/sandbox/paint.png",
+    "extensions/sandbox/saved.png"
+   ]
+  },
+  {
+   "id": "shop-ledger",
+   "name": "Shop ledger",
+   "description": "For your wired chest shops: sales, revenue and stock of every room, from the chest logs of the hotel. Open with :shop.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/shop-ledger/",
+   "reviewed": true,
+   "icon": "extensions/shop-ledger/icon.png",
+   "color": "#2f7d6d",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/shop-ledger",
+   "screenshots": [
+    "extensions/shop-ledger/rooms.png",
+    "extensions/shop-ledger/room.png",
+    "extensions/shop-ledger/stock.png"
+   ]
+  },
+  {
+   "id": "sound-mixer",
+   "name": "Sound mixer",
+   "description": "Volume and mute for each kind of sound, each sound furni and each song, only in your own client. Open with :mixer.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/sound-mixer/",
+   "reviewed": true,
+   "icon": "extensions/sound-mixer/icon.png",
+   "color": "#7a4b8f",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/sound-mixer",
+   "screenshots": [
+    "extensions/sound-mixer/sounds.png",
+    "extensions/sound-mixer/furni.png",
+    "extensions/sound-mixer/songs.png"
+   ]
+  },
+  {
+   "id": "themes",
+   "name": "Themes",
+   "description": "Recolours the windows of the client: title bars, buttons and backgrounds, with ready made themes or your own colours, only on your own screen. Open with :themes.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "storage",
+    "client"
+   ],
+   "source": "extensions/themes/",
+   "reviewed": true,
+   "icon": "extensions/themes/icon.png",
+   "color": "#b0446e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/themes",
+   "screenshots": [
+    "extensions/themes/themes.png",
+    "extensions/themes/windows.png"
+   ]
+  },
+  {
+   "id": "toolbar",
+   "name": "My bar",
+   "description": "A small bar with your own buttons and hotkeys: open any window, say a line or run a command. Show it with :bar.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "send",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/toolbar/",
+   "reviewed": true,
+   "icon": "extensions/toolbar/icon.png",
+   "color": "#6f7f2f",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/toolbar",
+   "screenshots": [
+    "extensions/toolbar/bar.png",
+    "extensions/toolbar/edit.png"
+   ]
+  },
+  {
+   "id": "top-view",
+   "name": "Top view",
+   "description": "The room from above with heights. Where you have rights, drag furni to move them, turn and align them. Open with :plan2d.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/top-view/",
+   "reviewed": true,
+   "icon": "extensions/top-view/icon.png",
+   "color": "#4a7a4e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/top-view",
+   "screenshots": [
+    "extensions/top-view/top.png"
+   ]
+  },
+  {
+   "id": "tour",
+   "name": "Room tour",
+   "description": "The owner sets camera spots with a text, visitors walk through them. Shared as a code or a file. Open with :tour.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/tour/",
+   "reviewed": true,
+   "icon": "extensions/tour/icon.png",
+   "color": "#4d7a3a",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/tour",
+   "screenshots": [
+    "extensions/tour/walk.png",
+    "extensions/tour/tour.png"
+   ]
+  },
+  {
+   "id": "wired-doctor",
+   "name": "Wired doctor",
+   "description": "Pick a wired stack and see why it does not fire: furni that are missing, conditions that are false now, and more. Open with :doctor.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/wired-doctor/",
+   "reviewed": true,
+   "icon": "extensions/wired-doctor/icon.png",
+   "color": "#a8434f",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/wired-doctor",
+   "screenshots": [
+    "extensions/wired-doctor/doctor.png"
+   ]
+  },
+  {
+   "id": "xray",
+   "name": "X-ray",
+   "description": "In a room where you have rights, hides furni from a height up or by type on your own screen, so you can reach what is under it. Open with :xray.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/xray/",
+   "reviewed": true,
+   "icon": "extensions/xray/icon.png",
+   "color": "#55607d",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/xray",
+   "screenshots": [
+    "extensions/xray/xray.png"
    ]
   }
  ]
