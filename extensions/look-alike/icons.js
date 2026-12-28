@@ -27,17 +27,17 @@ const opened = () => {
     const store = db.transaction("looks").objectStore("looks");
     const [keys, values] = await Promise.all([request(store.getAllKeys()), request(store.getAll())]);
     keys.forEach((key, at) => looks.set(key, values[at]));
-    ext.own(() => db.close());
     return db;
   })().catch((error) => (ext.log(error), null));
   return database;
 };
 let unsaved = [];
 async function save() {
+  if (!unsaved.length) return;
   const rows = unsaved;
   unsaved = [];
   const db = await opened();
-  if (!db || !rows.length) return;
+  if (!db) return;
   const store = db.transaction("looks", "readwrite").objectStore("looks");
   for (const [key, look] of rows) store.put(look, key);
 }
@@ -117,9 +117,10 @@ async function readAll(items, wanted) {
 const stopReading = () => {
   turn++;
   if (scan.busy) scan.busy = false;
-  save();
+  return save();
 };
-ext.own(stopReading);
+// The database closes after what was still unsaved is in it.
+ext.own(() => stopReading().then(async () => (await database)?.close()).catch((error) => ext.log(error)));
 
 // The icon as the client can show it, in the middle of `size` by `size`. `ready` runs when it came in.
 const pictures = new Map();
