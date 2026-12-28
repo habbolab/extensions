@@ -24,5 +24,7 @@
  "photo-studio": ["window.js", "here.js", "capture.js"],
  "recorder": ["window.js", "here.js", "capture.js"],
  "timelapse": ["window.js", "here.js"],
- "labels": ["window.js"]
+ "labels": ["window.js"],
+ "event-host": ["window.js", "here.js", "pick.js", "sheet.js"],
+ "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"]
 }
