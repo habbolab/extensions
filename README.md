@@ -16,16 +16,33 @@ In the game, open the settings menu, pick openclient and then Store, or type :st
 
 | | Extension | What it does |
 |---|---|---|
+| <img src="extensions/command-palette/icon.png" width="32" alt=""> | [Search](extensions/command-palette) | One box that finds and does everything: windows, commands, your rooms, furni, the people here and extensions. |
+| <img src="extensions/sandbox/icon.png" width="32" alt=""> | [Sandbox](extensions/sandbox) | A room of your own that only your screen has: any floor, any furni, saved and exported for Super Room Tools to build. |
 | <img src="extensions/rpg-room/icon.png" width="32" alt=""> | [Room story](extensions/rpg-room) | Your own characters in a room that you talk to, with choices and quests, shared as a file. |
 | <img src="extensions/room-tools/icon.png" width="32" alt=""> | [Super Room Tools](extensions/room-tools) | Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. |
 | <img src="extensions/room-planner/icon.png" width="32" alt=""> | [Room planner](extensions/room-planner) | Plan furni from the catalog on your own screen, see what it costs, then buy and build it. |
+| <img src="extensions/wired-doctor/icon.png" width="32" alt=""> | [Wired doctor](extensions/wired-doctor) | Pick a wired stack and see why it does not fire: furni that are missing, conditions that are false now, and more. |
+| <img src="extensions/top-view/icon.png" width="32" alt=""> | [Top view](extensions/top-view) | The room from above with heights. Where you have rights, drag furni to move them, turn and align them. |
 | <img src="extensions/director/icon.png" width="32" alt=""> | [Director](extensions/director) | Camera shots, spotlight and subtitles on a timeline, played or recorded as video. |
+| <img src="extensions/avatar-studio/icon.png" width="32" alt=""> | [Avatar studio](extensions/avatar-studio) | Your look or somebody's in every pose, dance and hand item, as a see through picture, GIF or sticker sheet. |
+| <img src="extensions/arcade/icon.png" width="32" alt=""> | [Arcade](extensions/arcade) | Snake, sokoban and tower defense on the floor of the room you are in, only on your own screen. |
 | <img src="extensions/collection/icon.png" width="32" alt=""> | [Collection book](extensions/collection) | Which furni of a line or set you still miss, and what it costs to complete. |
 | <img src="extensions/wired-view/icon.png" width="32" alt=""> | [Wired view](extensions/wired-view) | Lines from every wired box to its furni, and lights up the ones that fire. |
+| <img src="extensions/xray/icon.png" width="32" alt=""> | [X-ray](extensions/xray) | In a room where you have rights, hides furni from a height up or by type on your own screen, so you can reach what is under it. |
+| <img src="extensions/build-guide/icon.png" width="32" alt=""> | [Build guide](extensions/build-guide) | Shows a saved room or section as ghosts and guides you furni by furni while you build it by hand. |
 | <img src="extensions/event-host/icon.png" width="32" alt=""> | [Event host](extensions/event-host) | Queue, turns, points, winners and prizes for the games you host. |
+| <img src="extensions/pet/icon.png" width="32" alt=""> | [Companion](extensions/pet) | A pet or character only you see that follows you, sits when you sit and reacts to what happens. |
+| <img src="extensions/disco/icon.png" width="32" alt=""> | [Disco](extensions/disco) | The room moves with the music: colour washes, spotlights and a dance floor, only on your own screen. |
 | <img src="extensions/weather/icon.png" width="32" alt=""> | [Weather](extensions/weather) | Rain, snow, leaves, fog, thunder and night over any room. |
+| <img src="extensions/furni-studio/icon.png" width="32" alt=""> | [Furni studio](extensions/furni-studio) | Any furni in every colour, state and direction, moving as in a room, saved as PNG, sprite sheet or GIF. |
+| <img src="extensions/colour-finder/icon.png" width="32" alt=""> | [Colour finder](extensions/colour-finder) | Pick a colour and see the furni that look that colour, also only what you have or what the catalog sells. |
 | <img src="extensions/agency-desk/icon.png" width="32" alt=""> | [Agency desk](extensions/agency-desk) | Check somebody against your rank rules, train them, time shifts and keep attendance. |
 | <img src="extensions/trade-value/icon.png" width="32" alt=""> | [Trade value](extensions/trade-value) | What both sides of a trade are worth, with a warning when something is swapped. |
+| <img src="extensions/shop-ledger/icon.png" width="32" alt=""> | [Shop ledger](extensions/shop-ledger) | For your wired chest shops: sales, revenue and stock of every room, from the chest logs of the hotel. |
+| <img src="extensions/float-window/icon.png" width="32" alt=""> | [Float window](extensions/float-window) | Keeps the room and its chat visible in a small floating window while you do something else. |
+| <img src="extensions/toolbar/icon.png" width="32" alt=""> | [My bar](extensions/toolbar) | A small bar with your own buttons and hotkeys: open any window, say a line or run a command. Show it with :bar. |
+| <img src="extensions/themes/icon.png" width="32" alt=""> | [Themes](extensions/themes) | Recolours the windows of the client: title bars, buttons and backgrounds, with ready made themes or your own colours, only on your own screen. |
+| <img src="extensions/backup/icon.png" width="32" alt=""> | [Backup](extensions/backup) | Saves the data of all your extensions in one file and brings it back, after showing what is in it. |
 | <img src="extensions/build-tools/icon.png" width="32" alt=""> | [Build tools](extensions/build-tools) | Moves, turns, stacks and picks up furni, sets heights and cuts the floor, in rooms where you have rights. |
 | <img src="extensions/build-undo/icon.png" width="32" alt=""> | [Undo](extensions/build-undo) | Undo and redo while you build. |
 | <img src="extensions/wired-overview/icon.png" width="32" alt=""> | [Wired tools](extensions/wired-overview) | Every wired stack in the room with what is in it, and sorts the boxes of a stack by kind. |
@@ -38,6 +55,20 @@ In the game, open the settings menu, pick openclient and then Store, or type :st
 | <img src="extensions/script-pad/icon.png" width="32" alt=""> | [Script pad](extensions/script-pad) | Write and run small scripts in the game, with an editor, an output and examples. |
 | <img src="extensions/outfits/icon.png" width="32" alt=""> | [Outfits](extensions/outfits) | Save the looks you like, copy the ones around you, try on any clothing and get a random look. |
 | <img src="extensions/pib-plus/icon.png" width="32" alt=""> | [PIB+](extensions/pib-plus) | Place wall items anywhere, also in the black around the room, and line them up, write and draw with them. |
+| <img src="extensions/look-alike/icon.png" width="32" alt=""> | [Look-alike](extensions/look-alike) | Click a furni and see the furni that look like it in colour, size and shape. |
+| <img src="extensions/room-changes/icon.png" width="32" alt=""> | [Room changes](extensions/room-changes) | Shows what was added, removed or moved in a room since your last visit, and marks it in the room. |
+| <img src="extensions/postcard/icon.png" width="32" alt=""> | [Postcard](extensions/postcard) | Makes a postcard of the room: frames, stickers of avatars and furni, and your own words. |
+| <img src="extensions/photo-album/icon.png" width="32" alt=""> | [Photo album](extensions/photo-album) | Your room photos in folders with search, and your own snaps of rooms. |
+| <img src="extensions/choreography/icon.png" width="32" alt=""> | [Choreography](extensions/choreography) | A timeline of your own dances, waves, turns, signs and lines, played with a key for shows. |
+| <img src="extensions/tour/icon.png" width="32" alt=""> | [Room tour](extensions/tour) | The owner sets camera spots with a text, visitors walk through them. Shared as a code or a file. |
+| <img src="extensions/badge-wardrobe/icon.png" width="32" alt=""> | [Badge wardrobe](extensions/badge-wardrobe) | Save sets of badges, wear one with a click and search your badges. |
+| <img src="extensions/achievement-planner/icon.png" width="32" alt=""> | [Achievement planner](extensions/achievement-planner) | The achievements you are closest to, what each needs, what it gives, and your own list to work on. |
+| <img src="extensions/pet-panel/icon.png" width="32" alt=""> | [Pet panel](extensions/pet-panel) | All your pets in the room with level, energy and happiness, and their commands as buttons. |
+| <img src="extensions/readable/icon.png" width="32" alt=""> | [Readable](extensions/readable) | Larger and high contrast chat, a colour-blind aid and less motion, only on your own screen. |
+| <img src="extensions/dictate/icon.png" width="32" alt=""> | [Dictate](extensions/dictate) | Speak and get the words in the chat input, never sent by itself. Uses the speech to text of your browser, which may send audio to its maker. Press Dictate at the chat or type :dictate. |
+| <img src="extensions/bubble-studio/icon.png" width="32" alt=""> | [Bubble studio](extensions/bubble-studio) | How chat bubbles look on your screen: size, colours, names, times, a look per person and highlighted keywords. |
+| <img src="extensions/sound-mixer/icon.png" width="32" alt=""> | [Sound mixer](extensions/sound-mixer) | Volume and mute for each kind of sound, each sound furni and each song, only in your own client. |
+| <img src="extensions/mail-desk/icon.png" width="32" alt=""> | [Mail desk](extensions/mail-desk) | Your messenger messages with friends in one searchable place, with your own ready messages to send one click at a time. |
 | <img src="extensions/room-look/icon.png" width="32" alt=""> | [Room look](extensions/room-look) | Changes how rooms look on your own screen: colours, wallpaper, a picture and texts. |
 | <img src="extensions/room-sound/icon.png" width="32" alt=""> | [Room sounds](extensions/room-sound) | Footsteps, rain, fire and water that sound from where they are. |
 | <img src="extensions/read-aloud/icon.png" width="32" alt=""> | [Read aloud](extensions/read-aloud) | Reads the chat aloud, with its own voice for each person. |
