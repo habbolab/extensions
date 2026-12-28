@@ -51,5 +51,8 @@
  "choreography": ["window.js", "here.js"],
  "readable": ["window.js", "bubble.js"],
  "float-window": ["capture.js"],
- "bubble-studio": ["window.js", "bubble.js"]
+ "bubble-studio": ["window.js", "bubble.js"],
+ "sandbox": ["window.js", "core.js", "picture.js"],
+ "sound-mixer": ["window.js", "core.js", "picture.js"],
+ "mail-desk": ["window.js"]
 }

@@ -1,0 +1,15 @@
+{
+ "id": "sandbox",
+ "name": "Sandbox",
+ "description": "A room of your own that only your screen has: any floor, any furni, saved and exported for Super Room Tools to build. Open with :sandbox.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#8a6a3a",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/sandbox",
+ "uses": ["game", "storage", "client"],
+ "files": ["window.js", "core.js", "picture.js", "plan.js", "world.js", "editor.js", "search.js", "files.js", "copy.js", "view.js"],
+ "images": ["icon.png", "nav/furni.png", "nav/build.png", "nav/paint.png", "nav/saved.png"],
+ "screenshots": ["sandbox.png", "paint.png", "saved.png"]
+}
