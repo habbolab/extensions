@@ -37,5 +37,6 @@
  "agency-desk": ["window.js", "here.js", "pick.js", "sheet.js"],
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
- "readable": ["window.js", "bubble.js"]
+ "readable": ["window.js", "bubble.js"],
+ "float-window": ["capture.js"]
 }
