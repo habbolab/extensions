@@ -66,3 +66,18 @@ test("a finished trade is kept, a closed one is not, and nothing is sent to the 
   assert.deepEqual(plain(history.map(({ id, gave, got }) => [id, gave, got])), [[2, ["Throne"], ["Lamp"]]]);
   assert.deepEqual(run.sent, []);
 });
+
+test("one asking price is not a value, and a numbered furni is asked about by itself", async () => {
+  const engine = { sessionDataManager: session };
+  const run = load(["trade-value/prices.js", "trade-value/value.js", "trade-value/trade.js"], { game: { me: { id: 1 }, room: { users: [] }, engine } });
+  const asked = [];
+  run.ext.packets.request = async (name, [category, typeId]) => {
+    asked.push([category, typeId]);
+    return { values: { furniCategoryId: category, furniTypeId: typeId, averagePrice: 0, offerCount: 1, lowestCurrentPrice: 9999, dayOffsets: [], averagePrices: [], soldAmounts: [] } };
+  };
+  run.fire("in", "TradingOpen", { values: { userID: 2, otherUserID: 1 } });
+  run.fire("in", "TradingItemList", { values: { firstUserID: 2, firstUserItemArray: [item(3), item(1, 7)], firstUserNumCredits: 0, secondUserID: 1, secondUserItemArray: [], secondUserNumCredits: 0 } });
+  await settle(50);
+  assert.deepEqual(plain(asked), [[1, 3], [3, 1]]);
+  assert.deepEqual(plain(run.ext.parts.totals().theirs), { value: 0, unpriced: 2, pending: 0 });
+});

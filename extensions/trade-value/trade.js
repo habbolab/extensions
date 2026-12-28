@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { offerOf, words, totalOf, watcher, lookup, known, worthOf } = ext.parts;
+const { offerOf, words, totalOf, watcher, lookup, known } = ext.parts;
 const PAUSE = 700;
 const SILENT = 3;
 const MOST = 200;
@@ -28,7 +28,8 @@ const describe = (wall, typeId, item) => {
 const idOf = (market) => `${market.category}:${market.typeId}:${market.extra ?? ""}`;
 const priceOf = (line) => {
   const found = known(line.market);
-  if (found) return worthOf(found) || null;
+  // Anybody can ask any price for one, so only what it was sold for counts.
+  if (found) return found.averagePrice || null;
   return unanswered.has(idOf(line.market)) || silent >= SILENT ? null : undefined;
 };
 const totals = () => ({ mine: totalOf(sides.mine, priceOf), theirs: totalOf(sides.theirs, priceOf) });
