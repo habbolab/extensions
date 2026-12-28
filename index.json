@@ -2,6 +2,30 @@
  "format": 1,
  "extensions": [
   {
+   "id": "rpg-room",
+   "name": "Room story",
+   "description": "Put your own story characters in a room, on your screen only, talk to them, give them quests and share the story as a file. Open with :story.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/rpg-room/",
+   "reviewed": true,
+   "icon": "extensions/rpg-room/icon.png",
+   "color": "#7a5ca8",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/rpg-room",
+   "screenshots": [
+    "extensions/rpg-room/room.png",
+    "extensions/rpg-room/story.png",
+    "extensions/rpg-room/lines.png"
+   ]
+  },
+  {
    "id": "room-tools",
    "name": "Super Room Tools",
    "description": "Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. Open with :roomtools.",
@@ -51,6 +75,54 @@
    ]
   },
   {
+   "id": "director",
+   "name": "Director",
+   "description": "Plays your own camera shots with a spotlight and subtitles, and records them as video. Open with :director.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/director/",
+   "reviewed": true,
+   "icon": "extensions/director/icon.png",
+   "color": "#c27c0e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/director",
+   "screenshots": [
+    "extensions/director/shots.png",
+    "extensions/director/playing.png"
+   ]
+  },
+  {
+   "id": "collection",
+   "name": "Collection book",
+   "description": "Furni lines, colour sets and badge sets: what you have, what you miss and what it costs to complete, with a wishlist. Open with :collection.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/collection/",
+   "reviewed": true,
+   "icon": "extensions/collection/icon.png",
+   "color": "#b0662e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/collection",
+   "screenshots": [
+    "extensions/collection/sets.png",
+    "extensions/collection/set.png",
+    "extensions/collection/badges.png"
+   ]
+  },
+  {
    "id": "wired-view",
    "name": "Wired view",
    "description": "Lines in the room from each wired box to the furni it uses, and light on what fires. Open with :lines.",
@@ -75,6 +147,104 @@
    ]
   },
   {
+   "id": "event-host",
+   "name": "Event host",
+   "description": "Runs a game in your room: a queue of players, turns with a timer, points, winners, the prizes you handed out and lines to say with one click. Open with :host.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "client",
+    "packets",
+    "game",
+    "send",
+    "storage"
+   ],
+   "source": "extensions/event-host/",
+   "reviewed": true,
+   "icon": "extensions/event-host/icon.png",
+   "color": "#d9822b",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/event-host",
+   "screenshots": [
+    "extensions/event-host/queue.png",
+    "extensions/event-host/winners.png",
+    "extensions/event-host/prizes.png"
+   ]
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "description": "Rain, snow, leaves, fog, thunder and day and night over the room, only on your own screen. Open with :weather.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/weather/",
+   "reviewed": true,
+   "icon": "extensions/weather/icon.png",
+   "color": "#3f7fb5",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/weather",
+   "screenshots": [
+    "extensions/weather/rain.png",
+    "extensions/weather/snow.png",
+    "extensions/weather/weather.png"
+   ]
+  },
+  {
+   "id": "agency-desk",
+   "name": "Agency desk",
+   "description": "For role play agencies: check somebody's motto, badges, clothes and profile against your ranks, say a training script line by line, time stations and record attendance. Open with :desk.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "client",
+    "packets",
+    "game",
+    "send",
+    "storage"
+   ],
+   "source": "extensions/agency-desk/",
+   "reviewed": true,
+   "icon": "extensions/agency-desk/icon.png",
+   "color": "#3c5a99",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/agency-desk",
+   "screenshots": [
+    "extensions/agency-desk/check.png",
+    "extensions/agency-desk/training.png",
+    "extensions/agency-desk/stations.png"
+   ]
+  },
+  {
+   "id": "trade-value",
+   "name": "Trade value",
+   "description": "What both sides of a trade are worth, and a warning when the other one takes something out. Open with :value.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/trade-value/",
+   "reviewed": true,
+   "icon": "extensions/trade-value/icon.png",
+   "color": "#2f7d6d",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/trade-value",
+   "screenshots": [
+    "extensions/trade-value/value.png",
+    "extensions/trade-value/changed.png",
+    "extensions/trade-value/history.png"
+   ]
+  },
+  {
    "id": "build-tools",
    "name": "Build tools",
    "description": "Moves, turns, stacks and picks up furni in a room where you have rights, sets heights and cuts the floor. Open with :build.",
@@ -96,6 +266,28 @@
     "extensions/build-tools/move.png",
     "extensions/build-tools/stack.png",
     "extensions/build-tools/pickup.png"
+   ]
+  },
+  {
+   "id": "build-undo",
+   "name": "Undo",
+   "description": "Undo and redo what you build by hand in a room with rights: placing, moving, turning, picking up and heights. Never buys anything. Open with :undo.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "send",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/build-undo/",
+   "reviewed": true,
+   "icon": "extensions/build-undo/icon.png",
+   "color": "#5b62b5",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/build-undo",
+   "screenshots": [
+    "extensions/build-undo/steps.png"
    ]
   },
   {
@@ -143,6 +335,50 @@
     "extensions/activity-log/log.png",
     "extensions/activity-log/person.png",
     "extensions/activity-log/statistics.png"
+   ]
+  },
+  {
+   "id": "dollhouse",
+   "name": "Dollhouse",
+   "description": "Shows the room as a live miniature that you can turn and zoom; click it to look there. Open with :dollhouse.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/dollhouse/",
+   "reviewed": true,
+   "icon": "extensions/dollhouse/icon.png",
+   "color": "#377998",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/dollhouse",
+   "screenshots": [
+    "extensions/dollhouse/dollhouse.png",
+    "extensions/dollhouse/turned.png"
+   ]
+  },
+  {
+   "id": "beat-studio",
+   "name": "Beat studio",
+   "description": "A step sequencer and drum pads with the trax sounds of the hotel: eight tracks, tempo, keyboard and MIDI, saved patterns and WAV export. Open with :beats.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/beat-studio/",
+   "reviewed": true,
+   "icon": "extensions/beat-studio/icon.png",
+   "color": "#8a55b5",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/beat-studio",
+   "screenshots": [
+    "extensions/beat-studio/beat.png"
    ]
   },
   {
@@ -306,6 +542,48 @@
     "extensions/room-look/colours.png",
     "extensions/room-look/paper.png",
     "extensions/room-look/picture.png"
+   ]
+  },
+  {
+   "id": "room-sound",
+   "name": "Room sounds",
+   "description": "Footsteps, rain and wind, fireplaces and water, heard from where they are in the room. Open with :sounds.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "game",
+    "storage",
+    "client"
+   ],
+   "source": "extensions/room-sound/",
+   "reviewed": true,
+   "icon": "extensions/room-sound/icon.png",
+   "color": "#2f8f83",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-sound",
+   "screenshots": [
+    "extensions/room-sound/sounds.png"
+   ]
+  },
+  {
+   "id": "read-aloud",
+   "name": "Read aloud",
+   "description": "Reads room chat, whispers, private messages and who comes and goes, each person with their own voice, with the voices of your computer. Open with :read.",
+   "author": "habbolab",
+   "version": "1.0.0",
+   "client": ">=2026.12.19",
+   "uses": [
+    "packets",
+    "game",
+    "storage"
+   ],
+   "source": "extensions/read-aloud/",
+   "reviewed": true,
+   "icon": "extensions/read-aloud/icon.png",
+   "color": "#b8434e",
+   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/read-aloud",
+   "screenshots": [
+    "extensions/read-aloud/read.png"
    ]
   },
   {
@@ -794,284 +1072,6 @@
    "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/no-typing",
    "screenshots": [
     "extensions/no-typing/bubble.png"
-   ]
-  },
-  {
-   "id": "agency-desk",
-   "name": "Agency desk",
-   "description": "For role play agencies: check somebody's motto, badges, clothes and profile against your ranks, say a training script line by line, time stations and record attendance. Open with :desk.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "client",
-    "packets",
-    "game",
-    "send",
-    "storage"
-   ],
-   "source": "extensions/agency-desk/",
-   "reviewed": true,
-   "icon": "extensions/agency-desk/icon.png",
-   "color": "#2f8577",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/agency-desk",
-   "screenshots": [
-    "extensions/agency-desk/check.png",
-    "extensions/agency-desk/training.png",
-    "extensions/agency-desk/stations.png"
-   ]
-  },
-  {
-   "id": "beat-studio",
-   "name": "Beat studio",
-   "description": "A step sequencer and drum pads with the trax sounds of the hotel: eight tracks, tempo, keyboard and MIDI, saved patterns and WAV export. Open with :beats.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/beat-studio/",
-   "reviewed": true,
-   "icon": "extensions/beat-studio/icon.png",
-   "color": "#8a55b5",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/beat-studio",
-   "screenshots": [
-    "extensions/beat-studio/beat.png"
-   ]
-  },
-  {
-   "id": "build-undo",
-   "name": "Undo",
-   "description": "Undo and redo what you build by hand in a room with rights: placing, moving, turning, picking up and heights. Never buys anything. Open with :undo.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "send",
-    "game",
-    "storage"
-   ],
-   "source": "extensions/build-undo/",
-   "reviewed": true,
-   "icon": "extensions/build-undo/icon.png",
-   "color": "#5b62b5",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/build-undo",
-   "screenshots": [
-    "extensions/build-undo/steps.png"
-   ]
-  },
-  {
-   "id": "collection",
-   "name": "Collection book",
-   "description": "Furni lines, colour sets and badge sets: what you have, what you miss and what it costs to complete, with a wishlist. Open with :collection.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "send",
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/collection/",
-   "reviewed": true,
-   "icon": "extensions/collection/icon.png",
-   "color": "#b0662e",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/collection",
-   "screenshots": [
-    "extensions/collection/sets.png",
-    "extensions/collection/set.png",
-    "extensions/collection/badges.png"
-   ]
-  },
-  {
-   "id": "director",
-   "name": "Director",
-   "description": "Plays your own camera shots with a spotlight and subtitles, and records them as video. Open with :director.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/director/",
-   "reviewed": true,
-   "icon": "extensions/director/icon.png",
-   "color": "#c27c0e",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/director",
-   "screenshots": [
-    "extensions/director/shots.png",
-    "extensions/director/playing.png"
-   ]
-  },
-  {
-   "id": "dollhouse",
-   "name": "Dollhouse",
-   "description": "Shows the room as a live miniature that you can turn and zoom; click it to look there. Open with :dollhouse.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/dollhouse/",
-   "reviewed": true,
-   "icon": "extensions/dollhouse/icon.png",
-   "color": "#377998",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/dollhouse",
-   "screenshots": [
-    "extensions/dollhouse/dollhouse.png",
-    "extensions/dollhouse/turned.png"
-   ]
-  },
-  {
-   "id": "event-host",
-   "name": "Event host",
-   "description": "Runs a game in your room: a queue of players, turns with a timer, points, winners, the prizes you handed out and lines to say with one click. Open with :host.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "client",
-    "packets",
-    "game",
-    "send",
-    "storage"
-   ],
-   "source": "extensions/event-host/",
-   "reviewed": true,
-   "icon": "extensions/event-host/icon.png",
-   "color": "#d9822b",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/event-host",
-   "screenshots": [
-    "extensions/event-host/queue.png",
-    "extensions/event-host/winners.png",
-    "extensions/event-host/prizes.png"
-   ]
-  },
-  {
-   "id": "read-aloud",
-   "name": "Read aloud",
-   "description": "Reads room chat, whispers, private messages and who comes and goes, each person with their own voice, with the voices of your computer. Open with :read.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "game",
-    "storage"
-   ],
-   "source": "extensions/read-aloud/",
-   "reviewed": true,
-   "icon": "extensions/read-aloud/icon.png",
-   "color": "#2f8f8a",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/read-aloud",
-   "screenshots": [
-    "extensions/read-aloud/read.png"
-   ]
-  },
-  {
-   "id": "room-sound",
-   "name": "Room sounds",
-   "description": "Footsteps, rain and wind, fireplaces and water, heard from where they are in the room. Open with :sounds.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/room-sound/",
-   "reviewed": true,
-   "icon": "extensions/room-sound/icon.png",
-   "color": "#2f8f83",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-sound",
-   "screenshots": [
-    "extensions/room-sound/sounds.png"
-   ]
-  },
-  {
-   "id": "trade-value",
-   "name": "Trade value",
-   "description": "What both sides of a trade are worth, and a warning when the other one takes something out. Open with :value.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "send",
-    "game",
-    "storage"
-   ],
-   "source": "extensions/trade-value/",
-   "reviewed": true,
-   "icon": "extensions/trade-value/icon.png",
-   "color": "#2f7d6d",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/trade-value",
-   "screenshots": [
-    "extensions/trade-value/value.png",
-    "extensions/trade-value/changed.png",
-    "extensions/trade-value/history.png"
-   ]
-  },
-  {
-   "id": "weather",
-   "name": "Weather",
-   "description": "Rain, snow, leaves, fog, thunder and day and night over the room, only on your own screen. Open with :weather.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/weather/",
-   "reviewed": true,
-   "icon": "extensions/weather/icon.png",
-   "color": "#3f7fb5",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/weather",
-   "screenshots": [
-    "extensions/weather/rain.png",
-    "extensions/weather/snow.png",
-    "extensions/weather/weather.png"
-   ]
-  },
-  {
-   "id": "rpg-room",
-   "name": "Room story",
-   "description": "Put your own story characters in a room, on your screen only, talk to them, give them quests and share the story as a file. Open with :story.",
-   "author": "habbolab",
-   "version": "1.0.0",
-   "client": ">=2026.12.19",
-   "uses": [
-    "packets",
-    "game",
-    "storage",
-    "client"
-   ],
-   "source": "extensions/rpg-room/",
-   "reviewed": true,
-   "icon": "extensions/rpg-room/icon.png",
-   "color": "#7a5ca8",
-   "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/rpg-room",
-   "screenshots": [
-    "extensions/rpg-room/room.png",
-    "extensions/rpg-room/story.png",
-    "extensions/rpg-room/lines.png"
    ]
   }
  ]

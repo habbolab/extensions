@@ -1,5 +1,10 @@
 # Director
 
+<p>
+<img src="shots.png" width="410" alt="Director: shots">
+<img src="playing.png" width="410" alt="Director: playing">
+</p>
+
 Makes a little film of your room with the game's own cinema camera. Open it with `:director` or from the settings menu.
 
 - Add shot keeps the view as it is now: move and zoom the room first

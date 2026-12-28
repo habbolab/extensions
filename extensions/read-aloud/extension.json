@@ -6,7 +6,7 @@
  "version": "1.0.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
- "color": "#2f8f8a",
+ "color": "#b8434e",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/read-aloud",
  "uses": [
   "packets",

@@ -48,7 +48,7 @@ function tick() {
   if (!view.isOpen) return close();
   const element = view.find("house");
   const why = off();
-  if (house && (house.id !== roomId() || why)) drop();
+  if (house && (house.id !== roomId() || house.stale() || why)) drop();
   if (!house && roomId() && !why) house = build();
   element.visible = Boolean(house);
   view.show("empty", !house);

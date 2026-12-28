@@ -1,5 +1,10 @@
 # Dollhouse
 
+<p>
+<img src="dollhouse.png" width="410" alt="Dollhouse: dollhouse">
+<img src="turned.png" width="410" alt="Dollhouse: turned">
+</p>
+
 Shows the room you are in as a miniature in a window, moving along with the real one. Open it with `:dollhouse` or from the settings menu.
 
 - Turn left and Turn right look at it from another side

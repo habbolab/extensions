@@ -85,6 +85,8 @@ function build() {
   return {
     id: room.id,
     picture,
+    // Entering the same room again makes it anew.
+    stale: () => engine.getObjectRoom(room.id) !== real,
     // Fits it in `width` by `height` pixels. `zoom` 1 shows all of the room, `pan` is in pixels. The client draws it.
     update(width, height, { turn, zoom, pan }) {
       if (canvas._canvasWidth !== width || canvas._canvasHeight !== height) canvas.initialize(width, height);

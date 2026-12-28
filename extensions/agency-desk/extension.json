@@ -5,7 +5,7 @@
  "version": "1.0.0",
  "client": ">=2026.12.19",
  "icon": "icon.png",
- "color": "#2f8577",
+ "color": "#3c5a99",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/agency-desk",
  "uses": [
   "client",

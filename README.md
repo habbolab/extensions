@@ -16,12 +16,22 @@ In the game, open the settings menu, pick openclient and then Store, or type :st
 
 | | Extension | What it does |
 |---|---|---|
+| <img src="extensions/rpg-room/icon.png" width="32" alt=""> | [Room story](extensions/rpg-room) | Your own characters in a room that you talk to, with choices and quests, shared as a file. |
 | <img src="extensions/room-tools/icon.png" width="32" alt=""> | [Super Room Tools](extensions/room-tools) | Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. |
 | <img src="extensions/room-planner/icon.png" width="32" alt=""> | [Room planner](extensions/room-planner) | Plan furni from the catalog on your own screen, see what it costs, then buy and build it. |
+| <img src="extensions/director/icon.png" width="32" alt=""> | [Director](extensions/director) | Camera shots, spotlight and subtitles on a timeline, played or recorded as video. |
+| <img src="extensions/collection/icon.png" width="32" alt=""> | [Collection book](extensions/collection) | Which furni of a line or set you still miss, and what it costs to complete. |
 | <img src="extensions/wired-view/icon.png" width="32" alt=""> | [Wired view](extensions/wired-view) | Lines from every wired box to its furni, and lights up the ones that fire. |
+| <img src="extensions/event-host/icon.png" width="32" alt=""> | [Event host](extensions/event-host) | Queue, turns, points, winners and prizes for the games you host. |
+| <img src="extensions/weather/icon.png" width="32" alt=""> | [Weather](extensions/weather) | Rain, snow, leaves, fog, thunder and night over any room. |
+| <img src="extensions/agency-desk/icon.png" width="32" alt=""> | [Agency desk](extensions/agency-desk) | Check somebody against your rank rules, train them, time shifts and keep attendance. |
+| <img src="extensions/trade-value/icon.png" width="32" alt=""> | [Trade value](extensions/trade-value) | What both sides of a trade are worth, with a warning when something is swapped. |
 | <img src="extensions/build-tools/icon.png" width="32" alt=""> | [Build tools](extensions/build-tools) | Moves, turns, stacks and picks up furni, sets heights and cuts the floor, in rooms where you have rights. |
+| <img src="extensions/build-undo/icon.png" width="32" alt=""> | [Undo](extensions/build-undo) | Undo and redo while you build. |
 | <img src="extensions/wired-overview/icon.png" width="32" alt=""> | [Wired tools](extensions/wired-overview) | Every wired stack in the room with what is in it, and sorts the boxes of a stack by kind. |
 | <img src="extensions/activity-log/icon.png" width="32" alt=""> | [Activity log](extensions/activity-log) | Remembers everything that happens, wired chests too, with search, profiles of people and rooms, alerts and statistics. |
+| <img src="extensions/dollhouse/icon.png" width="32" alt=""> | [Dollhouse](extensions/dollhouse) | Your room as a small live model in a window, to turn, zoom and look around. |
+| <img src="extensions/beat-studio/icon.png" width="32" alt=""> | [Beat studio](extensions/beat-studio) | Make music with the hotel's own sounds, and save it as audio. |
 | <img src="extensions/photo-studio/icon.png" width="32" alt=""> | [Photo studio](extensions/photo-studio) | The whole room as one large picture, with or without avatars, walls and background. |
 | <img src="extensions/recorder/icon.png" width="32" alt=""> | [Recorder](extensions/recorder) | Records the room as a video or GIF, with a camera that stands still, follows somebody or pans. |
 | <img src="extensions/timelapse/icon.png" width="32" alt=""> | [Timelapse](extensions/timelapse) | Remembers how a room is built and plays it back on your own screen. |
@@ -29,6 +39,8 @@ In the game, open the settings menu, pick openclient and then Store, or type :st
 | <img src="extensions/outfits/icon.png" width="32" alt=""> | [Outfits](extensions/outfits) | Save the looks you like, copy the ones around you, try on any clothing and get a random look. |
 | <img src="extensions/pib-plus/icon.png" width="32" alt=""> | [PIB+](extensions/pib-plus) | Place wall items anywhere, also in the black around the room, and line them up, write and draw with them. |
 | <img src="extensions/room-look/icon.png" width="32" alt=""> | [Room look](extensions/room-look) | Changes how rooms look on your own screen: colours, wallpaper, a picture and texts. |
+| <img src="extensions/room-sound/icon.png" width="32" alt=""> | [Room sounds](extensions/room-sound) | Footsteps, rain, fire and water that sound from where they are. |
+| <img src="extensions/read-aloud/icon.png" width="32" alt=""> | [Read aloud](extensions/read-aloud) | Reads the chat aloud, with its own voice for each person. |
 | <img src="extensions/translate/icon.png" width="32" alt=""> | [Translate](extensions/translate) | Reads the chat in your language, and says what you type in the language of the room. |
 | <img src="extensions/rooms/icon.png" width="32" alt=""> | [Rooms](extensions/rooms) | Where you have been, the rooms you keep with a note, and spots to walk to by name. |
 | <img src="extensions/friends/icon.png" width="32" alt=""> | [Friends](extensions/friends) | Who is online, who has been away for long, notes of your own and a note when somebody comes online. |
