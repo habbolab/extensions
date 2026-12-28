@@ -1,0 +1,15 @@
+{
+ "id": "labels",
+ "name": "Labels",
+ "description": "Your own short label and colour above the heads of the people you choose, only on your own screen. Open with :labels.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#c27c0e",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/labels",
+ "uses": ["game", "storage", "client"],
+ "files": ["window.js", "labels.js", "draw.js", "pick.js", "view.js"],
+ "images": ["icon.png"],
+ "screenshots": ["labels.png", "room.png"]
+}
