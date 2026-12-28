@@ -16,5 +16,6 @@
  "mod-tools": ["window.js"],
  "packet-triggers": ["window.js"],
  "room-export": ["window.js", "here.js"],
+ "wired-view": ["window.js", "core.js", "room.js", "wired.js", "overlay.js"],
  "tile-grid": ["overlay.js"]
 }
