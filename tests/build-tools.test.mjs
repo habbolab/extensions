@@ -121,3 +121,21 @@ test("an area is filled with furni next to each other", () => {
   assert.deepEqual(plain(spotsIn({ x: 1, y: 1, w: 5, h: 2 }, [2, 1])), [[1, 1], [3, 1], [1, 2], [3, 2]]);
   assert.deepEqual(plain(spotsIn({ x: 1, y: 1, w: 1, h: 1 }, [2, 1])), []);
 });
+
+test("a stacking tile that is found after you left is not noted as yours", async () => {
+  const { parts, ext, oc, store, sent } = start();
+  const tap = ext.packets.intercept;
+  ext.packets.intercept = (...args) => (tap(...args), () => {});
+  const info = { id: 50, tileSizeX: 1, tileSizeY: 1, bcOfferId: 3 };
+  ext.game.engine.sessionDataManager.getFloorItemDataByName = () => info;
+  oc.send = (...args) => {
+    sent.push(args);
+    if (args[0] !== "BuildersClubPlaceRoomItem") return true;
+    parts.room.id = 2;
+    parts.room.floor.clear();
+    parts.room.floor.set(70, { id: 70, type: 50, name: "tile_stackmagic", x: 1, y: 1, z: 0, dir: 0 });
+    return true;
+  };
+  await parts.onCarpet(async () => {}, new Set(["1 1"]), 0, async () => {});
+  assert.deepEqual(plain(store.get("tiles") ?? {}), {});
+});

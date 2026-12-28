@@ -175,7 +175,6 @@ const copyRoom = (title) =>
     return finish(step, record, title || record.settings?.name || roomName());
   });
 
-const inside = ({ x, y, w, h }) => (item) => tilesOf(item).some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h);
 const usedBy = (boxes) => new Set(boxes.flatMap(({ name, items, items2, text }) => [...items, ...items2, ...(SNAPSHOTS.has(name) ? text.split(";").map((part) => Number(part.split(",")[0])) : [])]).filter(Boolean));
 const copySection = (title, area) =>
   run("Copying the section", STEPS, async (step) => {
@@ -187,4 +186,4 @@ const copySection = (title, area) =>
     return finish(step, record, title);
   });
 
-Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, inside, usedBy, drawing, SHARED, where });
+Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, usedBy, drawing, SHARED, where });

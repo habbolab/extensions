@@ -188,9 +188,12 @@ const show = (id) => {
 const copyBox = doing("copying a wired box", async (box) => {
   const target = await askItem(`Click the ${shortName(box.name)} that gets the same settings`);
   if (target.name !== box.name) throw new Error("That is another kind of box");
+  const still = () => room.id === wired.room && !room.leaving;
+  if (!still()) throw new Error("You went to another room");
   const [from, to] = [await readBox(box.id), await readBox(target.id)];
   if (!from || !to) throw new Error("The box did not answer");
   if (!(await ext.ui.confirm(`Change the settings of this box in ${roomName()}?`, { yes: "Change" }))) return;
+  if (!still()) throw new Error("You went to another room");
   const why = await saveBox({ ...from, id: target.id }, to);
   ext.ui.toast(why ? `Not saved: ${why.split(".").at(-1).replaceAll("_", " ")}` : "Saved");
 });

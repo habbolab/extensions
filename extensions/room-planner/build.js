@@ -71,6 +71,8 @@ async function build(items, rows, stock, count) {
     await step("Furni", count);
     const placer = new Placer();
     let refused = false;
+    // Other prices than the ones that were agreed to: nothing more is bought.
+    const off = ext.packets.intercept("in", "CatalogPublished", () => (refused = true));
     try {
       for (const item of items.filter((each) => draft.toArray().includes(each))) {
         await gate();
@@ -98,6 +100,7 @@ async function build(items, rows, stock, count) {
         tick();
       }
     } finally {
+      off();
       placer.close();
       // What you have is something else now.
       inventoryRead.items = null;

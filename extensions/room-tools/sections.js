@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { run, problem, tick, room, whole, stay, rights, heightAt, store, STEPS, begin, put, empty, stepAside, workRoom, progressOf, pickUp, inside, kindOf, readBoxes, tilesOf, tileKey, DISABLER, STACKING, setState, layCarpet, moveTo, Placer, modern, titleOf, where, copySection, backUp, roomName, hotel, Stopped } = ext.parts;
+const { run, problem, tick, room, whole, stay, rights, heightAt, store, STEPS, begin, put, empty, stepAside, workRoom, progressOf, pickUp, enter, kindOf, readBoxes, tilesOf, tileKey, DISABLER, STACKING, setState, layCarpet, moveTo, Placer, modern, titleOf, where, copySection, backUp, roomName, hotel, Stopped } = ext.parts;
 
 // Asks for a tile: the next click on the floor or on a furni tells which, and does nothing else.
 const asking = ext.state({ text: "" });
@@ -92,6 +92,13 @@ async function outside(builder, record, tile) {
   return missing;
 }
 
+// The room it was asked in is held from the first moment on, also while the inventory is still coming.
+const bound = (progress) => {
+  stay();
+  progress.room = room.id;
+  return progress;
+};
+
 async function paste(record, tile, options, step, progress, prepare) {
   await begin(progress, step);
   if (!tile.every(Number.isInteger) || heightAt(...tile) === null) throw new Error("That is not a tile of the floor");
@@ -119,37 +126,43 @@ async function pasteSection(record, options, tile) {
   const to = tile ?? (await askTile("Click the tile of the first corner"));
   const beside = record.outside?.length && elsewhere(record) ? await askTile("Click an empty tile for the furni from outside the section") : null;
   still();
-  return run(`Pasting ${record.title}`, STEPS, (step) => paste(record, to, { ...options, outside: beside }, step, progressOf(record, options)));
+  return run(`Pasting ${record.title}`, STEPS, (step) => paste(record, to, { ...options, outside: beside }, step, bound(progressOf(record, options))));
 }
 
 const within = ({ x, y, w, h }) => (item) => item.x >= x && item.x < x + w && item.y >= y && item.y < y + h;
 const same = (a, b) => a.x === b.x && a.y === b.y && Math.abs(a.z - b.z) < 0.006;
+// The furni of a copy that stands in that part already, and what else is there.
+function compare(copy, area) {
+  const left = new Map([...room.floor.values()].filter(within(area)).filter(({ name }) => name !== DISABLER).map((item) => [item.id, item]));
+  const pairs = [];
+  for (const item of copy.filter(({ name }) => !STACKING.has(name))) {
+    const found = [...left.values()].find((each) => [item.name, item.was].includes(each.name) && same(each, item));
+    if (!found) continue;
+    left.delete(found.id);
+    pairs.push([item.id, found.id]);
+  }
+  return { left, pairs };
+}
 // Makes a section that is here already the same as its copy: what fits stays, the rest goes.
 async function updateSection(record, options, tile) {
   const still = await here();
   const to = tile ?? (await askTile("Click the tile of the first corner"));
-  const { w, h } = record.area;
-  await agree(`Update this part of ${roomName()}? Furni that is not in the copy is picked up.`, "Update");
+  const area = { x: to[0], y: to[1], w: record.area.w, h: record.area.h };
+  const shift = shiftTo(record, to);
+  const outer = new Set(record.room === room.id ? (record.outside ?? []).map(({ id }) => id) : []);
+  // Only what was counted here is picked up later on. A variable box stays, or its variable would go too.
+  const going = new Set([...compare(record.floor.map((item) => moved(modern(item), shift)), area).left.values()].filter(({ id, name }) => !outer.has(id) && kindOf(name) !== "variable").map(({ id }) => id));
+  await agree(`Update this part of ${roomName()}? ${going.size ? `${count(going.size)} that is not in the copy is picked up.` : "Nothing is picked up."}`, "Update");
   still();
   return run(`Updating ${record.title}`, STEPS, (step) =>
-    paste(record, to, { ...options, moves: true, quiet: true }, step, progressOf(record, options), async (builder) => {
+    paste(record, to, { ...options, moves: true, quiet: true }, step, bound(progressOf(record, options)), async (builder) => {
       await builder.wiredOff();
-      const left = new Map([...room.floor.values()].filter(inside({ x: to[0], y: to[1], w, h })).filter(({ name }) => name !== DISABLER).map((item) => [item.id, item]));
-      const claim = (item, found) => {
-        if (!found) return;
-        left.delete(found.id);
-        builder.link(item.id, found.id);
-      };
-      const all = builder.record.floor.filter(({ name }) => !STACKING.has(name));
-      for (const item of all) claim(item, [...left.values()].find((each) => [item.name, item.was].includes(each.name) && same(each, item)));
+      const { left, pairs } = compare(builder.record.floor, area);
+      for (const [old, now] of pairs) builder.link(old, now);
       await reuse(builder);
       for (const id of builder.ids.values()) left.delete(id);
-      const kept = [...left.values()].filter(({ name }) => kindOf(name) === "variable");
-      for (const { id, name, ...spot } of kept) {
-        left.delete(id);
-        problem(titleOf(name), "Is not in the copy. It stays, because its variable would go too", where(spot));
-      }
-      await pickUp(left.keys());
+      for (const { id, name, ...spot } of [...left.values()].filter(({ name }) => kindOf(name) === "variable")) problem(titleOf(name), "Is not in the copy. It stays, because its variable would go too", where(spot));
+      await pickUp([...left.keys()].filter((id) => going.has(id)));
     }),
   );
 }
@@ -157,9 +170,14 @@ async function off(step, spot) {
   const placer = new Placer();
   const standing = [...room.floor.values()].find(({ name }) => name === DISABLER);
   if (standing) return { placer, on: async () => {} };
-  const { id } = await placer.floor({ name: DISABLER, x: spot[0], y: spot[1], dir: 0 }, ["club", "own"]);
-  if (id) await setState(id, 1);
-  return { placer, on: async () => void (id && (await pickUp([id]))) };
+  try {
+    const { id } = await placer.floor({ name: DISABLER, x: spot[0], y: spot[1], dir: 0 }, ["club", "own"]);
+    if (id) await setState(id, 1);
+    return { placer, id, on: async () => void (id && (await pickUp([id]))) };
+  } catch (error) {
+    placer.close();
+    throw error;
+  }
 }
 async function moveSection(area, tile, { backup = true } = {}) {
   const still = await here();
@@ -176,7 +194,7 @@ async function moveSection(area, tile, { backup = true } = {}) {
     if (backup) await backUp(step);
     const tiles = new Set(items.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)));
     await stepAside();
-    const { placer, on } = await off(step, empty(tiles));
+    const { placer, id, on } = await off(step, empty(tiles));
     let carpet = new Set();
     try {
       carpet = await layCarpet(placer, tiles, 0);
@@ -188,6 +206,7 @@ async function moveSection(area, tile, { backup = true } = {}) {
       await step("Clean up", carpet.size);
     } catch (error) {
       if (carpet.size) problem("Stacking tiles", `${carpet.size} are still in the room`);
+      if (id) problem("Wired", "Is still switched off");
       throw error;
     } finally {
       placer.close();
@@ -247,6 +266,12 @@ async function back(record, progress, step) {
 async function goOn(progress) {
   const record = await store.get("records", progress.record);
   if (!record) throw new Error("That copy is gone");
+  // Going on with an update picks furni up, so it counts what is there now and asks again.
+  if (record.part && progress.options.quiet) {
+    if (room.id !== progress.room) await enter(progress.room);
+    await updateSection(record, progress.options, progress.tile);
+    return store.drop("builds", progress.id);
+  }
   return run(`Building ${record.title}`, STEPS, (step) => (progress.options.back ? back(record, progress, step) : record.part ? paste(record, progress.tile, progress.options, step, progress) : workRoom(record, progress, progress.options, step)));
 }
 
