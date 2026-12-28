@@ -38,5 +38,6 @@
  "build-undo": ["window.js", "core.js", "room.js", "posters.js", "place.js"],
  "rpg-room": ["window.js", "here.js"],
  "sandbox": ["window.js", "core.js", "picture.js"],
- "sound-mixer": ["window.js", "core.js", "picture.js"]
+ "sound-mixer": ["window.js", "core.js", "picture.js"],
+ "mail-desk": ["window.js"]
 }
