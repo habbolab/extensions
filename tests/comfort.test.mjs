@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { load } from "./fake.mjs";
 
-const FILES = ["options", "people", "draw", "clicks", "quiet", "walk"].map((name) => `comfort/${name}.js`);
+const FILES = ["options", "people", "draw", "clicks", "quiet", "steps", "walk"].map((name) => `comfort/${name}.js`);
 const MUTS = { roomObjectId: 0, webID: 1, name: "Muts", type: 1 };
 const NOOR = { roomObjectId: 1, webID: 2, name: "Noor", type: 1 };
 const PET = { roomObjectId: 2, webID: 2, name: "Vlechtje", type: 2 };
