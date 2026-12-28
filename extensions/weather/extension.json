@@ -1,0 +1,15 @@
+{
+ "id": "weather",
+ "name": "Weather",
+ "description": "Rain, snow, leaves, fog, thunder and day and night over the room, only on your own screen. Open with :weather.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#3f7fb5",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/weather",
+ "uses": ["packets", "game", "storage", "client"],
+ "files": ["window.js", "settings.js", "tiles.js", "air.js", "page.js"],
+ "images": ["icon.png"],
+ "screenshots": ["rain.png", "snow.png", "weather.png"]
+}
