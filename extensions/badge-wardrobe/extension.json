@@ -1,0 +1,15 @@
+{
+ "id": "badge-wardrobe",
+ "name": "Badge wardrobe",
+ "description": "Save sets of badges, wear one with a click and search your badges. Open with :badges.",
+ "author": "habbolab",
+ "version": "1.0.0",
+ "client": ">=2026.12.19",
+ "icon": "icon.png",
+ "color": "#8c4a5e",
+ "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/badge-wardrobe",
+ "uses": ["packets", "send", "game", "storage", "client"],
+ "files": ["window.js", "wardrobe.js", "pages.js"],
+ "images": ["nav/sets.png", "nav/badges.png", "icon.png"],
+ "screenshots": ["sets.png", "badges.png"]
+}

@@ -54,5 +54,9 @@
  "bubble-studio": ["window.js", "bubble.js"],
  "sandbox": ["window.js", "core.js", "picture.js"],
  "sound-mixer": ["window.js", "core.js", "picture.js"],
- "mail-desk": ["window.js"]
+ "mail-desk": ["window.js"],
+ "achievement-planner": ["window.js", "cost.js"],
+ "badge-wardrobe": ["window.js"],
+ "pet-panel": ["window.js"],
+ "shop-ledger": ["window.js"]
 }
