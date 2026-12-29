@@ -75,10 +75,9 @@
   {
    "id": "mod-tools",
    "name": "Mod tools",
-   "description": "Keeps order in rooms where you have rights: mute, kick, ban and unban, from a list or with a click. And the client's moderator tools, filled with what the client sees. Open with :order and :mod.",
+   "description": "The client's moderator tools, filled with what the client sees: room info, user info, chat logs, room visits and the users in the room. Nothing moderator-like is sent to the hotel. Open with :mod.",
    "author": "habbolab",
-   "version": "2.4.1",
-   "client": ">=2026.12.19",
+   "version": "2.5.0",
    "uses": [
     "packets",
     "send",
@@ -92,8 +91,7 @@
    "color": "#d0473a",
    "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/mod-tools",
    "screenshots": [
-    "extensions/mod-tools/people.png",
-    "extensions/mod-tools/banned.png"
+    "extensions/mod-tools/tools.png"
    ]
   },
   {

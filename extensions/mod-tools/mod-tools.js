@@ -141,7 +141,7 @@ const profileOf = (id) => {
 };
 
 const userInfo = async (id) => {
-  const seen = ext.game.room?.user(id);
+  const seen = ext.game.room?.users.find((user) => user.id === id);
   const profile = await profileOf(id);
   const created = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(profile?.creationDate ?? "");
   const age = created ? Math.max(0, Math.round((Date.now() - new Date(+created[3], created[2] - 1, +created[1]).getTime()) / 60000)) : 0;

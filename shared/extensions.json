@@ -15,7 +15,6 @@
  "pib-plus": ["window.js", "photo.js", "core.js", "here.js"],
  "plant-care": ["window.js", "core.js", "here.js"],
  "market-average": ["window.js", "prices.js"],
- "mod-tools": ["window.js"],
  "packet-triggers": ["window.js"],
  "room-export": ["window.js", "here.js"],
  "room-planner": ["window.js", "photo.js", "core.js", "room.js", "posters.js", "place.js", "here.js", "cost.js", "catalog.js", "picture.js", "ghosts.js"],
