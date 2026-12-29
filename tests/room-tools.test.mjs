@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { load, settle } from "./fake.mjs";
 
-const FILES = ["core", "room", "wired", "store", "variables", "copy", "posters", "place", "build", "sections", "check", "projects", "picture"].map((name) => `room-tools/${name}.js`);
+const FILES = ["core", "room", "wired", "store", "variables-read", "variables", "copy", "posters", "place", "build", "sections", "check", "projects", "picture"].map((name) => `room-tools/${name}.js`);
 const start = (game = {}) => {
   const loaded = load(FILES, { game: { room: { id: 1, isOwner: true }, ...game } });
   return { ...loaded, parts: loaded.ext.parts };
@@ -329,4 +329,53 @@ test("a box that does not answer once is asked again for the others of its kind"
   assert.equal(await builder.usual({ id: 4, name: "wf_xtra_context_menu_item" }), null);
   oc.send = send;
   assert.equal((await builder.usual({ id: 4, name: "wf_xtra_context_menu_item" }))?.id, 104);
+});
+
+// As the client has them: a list of objects with getters on private fields.
+class Holder {
+  constructor(id, value) { Object.assign(this, { _objectId: id, _value: value }); }
+  get objectId() { return this._objectId; }
+  get value() { return this._value; }
+}
+
+test("the values furni have of a variable are read with the id of the furni", async () => {
+  const { parts, ext } = start();
+  ext.packets.waitFor = async (_, name, { where }) => {
+    const message = { name, values: { variableInfoAndHolders: { variable: { variableId: "77" }, holders: [new Holder(501, 3), new Holder(502, 0)] } } };
+    assert.equal(where(message), true);
+    return message;
+  };
+  assert.deepEqual(plain(await parts.readHolders("77")), [[501, 3], [502, 0]]);
+  // A copy that was made before, as the browser and a file kept it, and one of an older room tool.
+  assert.deepEqual(plain(parts.pairsOf([["0", { _objectId: 501, _value: 3 }]])), [[501, 3]]);
+  assert.deepEqual(plain(parts.pairsOf({ 501: 3 })), [[501, 3]]);
+  ext.packets.waitFor = async () => Promise.reject(new Error("no reply"));
+  assert.equal(await parts.readHolders("77"), null);
+});
+
+test("furni get their value again, and furni outside the section keep theirs", async () => {
+  const { parts, ext, oc, sent } = standingRoom();
+  parts.store.put = async () => {};
+  const values = {};
+  ext.packets.intercept = (_, names, run) => (names === "WiredAllVariablesDiffs" && queueMicrotask(() => run({ values: { isLastChunk: true } })), () => {});
+  ext.packets.waitFor = async (_, name, { where } = {}) => {
+    await null;
+    const [, , id] = sent.at(-1);
+    const message = { values: { data: { objectId: id, variableValues: { ...values[id] } } } };
+    return !where || where(message) ? message : Promise.reject(new Error("no reply"));
+  };
+  oc.send = (name, ...args) => {
+    sent.push([name, ...args]);
+    if (name === "WiredSetObjectVariableValue") (values[args[1]] ??= {})[args[2]] = args[3];
+    return true;
+  };
+  const record = section({ wired: { names: {}, boxes: [box(2, "wf_var_furni", "variable", { variable: "77" })], furniValues: { 77: [["0", { _objectId: 1, _value: 5 }], ["1", { _objectId: 9, _value: 8 }]] } }, floor: [chair(1), { ...chair(2), name: "wf_var_furni" }] });
+  parts.room.floor.set(101, chair(101)).set(9, chair(9, 4));
+  const builder = new parts.Builder(record, { progress: { ...parts.progressOf(record, {}), ids: [[1, 101], [9, 9]] }, options: { wired: true }, step: async () => {}, spot: [0, 0] });
+  builder.record.wired.names = { score: "77" };
+  const learn = parts.Names.prototype.one;
+  parts.Names.prototype.one = (id) => (id === "77" ? "88" : null);
+  await builder.variables();
+  parts.Names.prototype.one = learn;
+  assert.deepEqual(sent.filter(([name]) => name === "WiredSetObjectVariableValue").map((each) => each.slice(1)), [[0, 101, "88", 5, 1]]);
 });
