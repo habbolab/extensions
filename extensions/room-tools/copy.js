@@ -43,7 +43,11 @@ async function readWired(items) {
     if (box.kind !== "variable") continue;
     box.variable ??= names[box.text];
     if (box.name === "wf_var_room" && box.value !== undefined) roomValues[box.text] = box.value;
-    if (box.name === "wf_var_furni" && box.variable) furniValues[box.variable] = await readHolders(box.variable);
+    if (box.name === "wf_var_furni" && box.variable) {
+      const holders = await readHolders(box.variable);
+      if (holders) furniValues[box.variable] = holders;
+      else problem(box.text, "The values furni have of it did not come");
+    }
     if (box.ints[0] === SHARED || box.name === "wf_var_reference") shared[box.text] = box.name === "wf_var_reference" ? box.vars[0] : box.variable;
   }
   if (Object.keys(shared).length) await rememberVariables(shared);

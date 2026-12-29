@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { run, tick, problem, sleep, gate, each, ask, send, room, rows, sameFloor, heightAt, enter, whole, stay, rights, hotel, furni, titleOf, tilesOf, isMember, kindOf, SNAPSHOTS, NAMED, readBox, readBoxes, saveBox, sameBox, readObject, setObject, setAltitude, setState, moveTo, MAKE, TAKE, between, Names, store, readInventory, inventory, Placer, modern, STACKING, layCarpet, setHeight, pickUp, tileKey, usedBy, SHARED, NOTE, where, variablesHere, Stopped } = ext.parts;
+const { run, tick, problem, sleep, gate, each, ask, send, room, rows, sameFloor, heightAt, enter, whole, stay, rights, hotel, furni, titleOf, tilesOf, isMember, kindOf, SNAPSHOTS, NAMED, readBox, readBoxes, saveBox, sameBox, readObject, setObject, setAltitude, setState, moveTo, MAKE, TAKE, between, Names, store, readInventory, inventory, Placer, modern, STACKING, layCarpet, setHeight, pickUp, tileKey, usedBy, SHARED, NOTE, where, variablesHere, Stopped, pairsOf } = ext.parts;
 
 const STEPS = ["Room", "Backup", "Stacking tiles", "Furni", "Heights", "States", "Wall items", "Variables", "Wired windows", "Wired", "Settings", "Links and bots", "Check", "Clean up"];
 const DISABLER = "conf_wired_disable";
@@ -345,8 +345,19 @@ class Builder {
       if (id) await send("set", "WiredSetObjectVariableValue", ROOM, 0, id, this.ids.get(value) ?? value, 0);
     }
     for (const [old, holders] of Object.entries(wired.furniValues ?? {})) {
-      const id = this.names.one(old);
-      if (id) for (const [item, value] of holders) if (this.here(item) && this.isMine(item)) await setObject(this.ids.get(item), id, value, MAKE);
+      // What is outside of a section keeps the value it has now.
+      const wanted = pairsOf(holders).filter(([item]) => this.items.has(item) && this.here(item) && this.isMine(item));
+      const id = this.names.one(old) ?? here.get(old);
+      if (!wanted.length) continue;
+      if (!id) {
+        problem("Variables", `${wanted.length} furni did not get a value, because their variable is not here`);
+        continue;
+      }
+      await each(wanted, 4, async ([item, value]) => {
+        const now = this.ids.get(item);
+        // One that has the variable already, from its wired, only gets the value.
+        if (!(await setObject(now, id, value, MAKE)) && !(await setObject(now, id, value))) problem(titleOf(this.items.get(item).name), "The value of its variable was not taken", where(this.items.get(item)));
+      });
     }
   }
   // The windows and links the wired uses. A trigger on a button is only taken when its window has that button.

@@ -3,15 +3,25 @@ const { turn, store, hotel, readVariables } = ext.parts;
 
 const plain = (id) => id === "0" || id === "n" || id.startsWith("-") || id.startsWith("~");
 
+// Which furni hold a variable, as [id, value]. The client gives a list of objects. Copies from before 1.3.1 kept those
+// as they were, with their place in the list for an id.
+const pairsOf = (holders) => {
+  const list = Array.isArray(holders) ? holders : holders?.getKeys ? holders.getKeys().map((key) => [key, holders.getValue(key)]) : holders instanceof Map ? [...holders] : Object.entries(holders ?? {});
+  return list.map((each) => {
+    const holder = Array.isArray(each) ? each[1] : each;
+    return holder && typeof holder === "object" ? [Number(holder.objectId ?? holder._objectId), Number(holder.value ?? holder._value)] : [Number(each[0]), Number(holder)];
+  });
+};
+// Gives null when the hotel does not answer.
 async function readHolders(id) {
-  await turn("other");
-  const reply = ext.packets.waitFor("in", "WiredAllVariableHolders", { timeout: 5000 });
-  oc.send("WiredGetAllVariableHolders", id);
-  const answer = await reply.catch(() => null);
-  const holders = answer?.values.variableInfoAndHolders?.holders;
-  if (!holders) return [];
-  if (holders.getKeys) return holders.getKeys().map((key) => [key, holders.getValue(key)]);
-  return holders instanceof Map ? [...holders] : Object.entries(holders).map(([key, value]) => [Number(key), value]);
+  for (let at = 0; at < 3; at++) {
+    await turn("other");
+    const reply = ext.packets.waitFor("in", "WiredAllVariableHolders", { timeout: 5000, where: ({ values }) => values.variableInfoAndHolders?.variable?.variableId === id });
+    oc.send("WiredGetAllVariableHolders", id);
+    const answer = await reply.catch(() => null);
+    if (answer) return pairsOf(answer.values.variableInfoAndHolders.holders);
+  }
+  return null;
 }
 
 // Names and ids of the shared variables of a hotel, to find the same variable on another one.
@@ -63,4 +73,4 @@ class Names {
   }
 }
 
-Object.assign(ext.parts, { readHolders, rememberVariables: remember, between, Names });
+Object.assign(ext.parts, { readHolders, pairsOf, rememberVariables: remember, between, Names });
