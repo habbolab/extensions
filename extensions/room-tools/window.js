@@ -81,9 +81,14 @@ const copyPart = doing("copying a section", async (title) => {
   if (record) go("sections", { sections: record.id });
 });
 const start = (id, task) => {
-  started = { record: id, at: Date.now() };
+  const [before, since] = [started, work.since];
+  started = { record: id };
   go("build", { build: id });
-  return task().finally(() => (started = started && { ...started, ended: Date.now() }));
+  return task().finally(() => {
+    // Nothing was started after all, so what is shown is not the last thing that was.
+    if (work.since === since) started = before;
+    needs.at = 0;
+  });
 };
 const withRecord = (what, task) => doing(what, async (id) => {
   const record = await store.get("records", id);
@@ -146,10 +151,10 @@ async function need(id) {
   if (needs.id === id && Date.now() - (needs.at ?? 0) < 60_000) return;
   needs = { id, rows: [], busy: true, at: Date.now() };
   const record = await store.get("records", id);
-  if (!record) return;
+  if (!record) return void (needs.id === id && (needs.busy = false));
   const time = timeOf(record, options);
   try {
-    const rows = await availability(record, { walls: options.walls, fresh: true });
+    const rows = await availability(record, { walls: options.walls, fresh: !work.busy });
     if (needs.id === id) needs = { ...needs, rows, time, busy: false };
   } catch (error) {
     if (needs.id === id) needs = { ...needs, time, busy: false, failed: String(error?.message ?? error) };
@@ -180,7 +185,7 @@ const boxesShown = () => {
   return all.filter(({ name, text, why }) => has(state.find, titleOf(name), text, why));
 };
 const variableOf = (id) => wired.variables?.get(id)?.name ?? "";
-const aboutBox = ({ text, vars, delay }) => [SNAPSHOTS.has(text) ? "" : text, ...vars.map(variableOf), delay > 0 && `after ${delay / 2} s`].filter(Boolean).join(", ");
+const aboutBox = ({ name, text, vars, delay }) => [SNAPSHOTS.has(name) ? "" : text, ...vars.map(variableOf), delay > 0 && `after ${delay / 2} s`].filter(Boolean).join(", ");
 const show = (id) => {
   const engine = ext.game.engine?.roomEngine ?? ext.game.engine;
   if (room.floor.has(id)) engine?.selectRoomObject?.(room.id, id, 10);
@@ -421,7 +426,7 @@ const pages = {
     find("where").visible = !record.part;
     for (const name of ["wired", "walls", "bots", "translate", "settings"]) check(`${name}_box`, options[name]);
     reveal("settings_box_row", !record.part && options.where === "new");
-    if (needs.id !== record.id) need(record.id);
+    if (needs.id !== record.id || (!needs.at && !needs.busy)) need(record.id);
     const missing = needs.rows.reduce((sum, row) => sum + row.missing, 0);
     const total = record.floor + (options.walls ? record.wall : 0);
     tables.needs.show(needs.rows);

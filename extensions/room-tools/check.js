@@ -1,5 +1,5 @@
 const ext = oc.extension();
-const { room, each, furni, wallFurni, titleOf, hotel, isMember, kindOf, readBoxes, readVariables, readInventory, inventory, ownOf, offerOf, modern } = ext.parts;
+const { room, each, furni, wallFurni, titleOf, hotel, isMember, kindOf, readBoxes, readVariables, freshInventory, inventory, ownOf, offerOf, modern } = ext.parts;
 
 const LENGTH = { place: 0.17, height: 0.08, box: 0.45, variable: 0.9, extra: 25 };
 // About how long building takes, in seconds.
@@ -11,7 +11,7 @@ const timeOf = (record, { wired = true } = {}) => {
 
 // What a copy needs, and what there is of it.
 async function availability(record, { walls = true, fresh = false } = {}) {
-  if (fresh || !inventory.ready) await readInventory();
+  if (fresh || !inventory.ready) await freshInventory();
   const wanted = new Map();
   const add = (item, wall) => {
     const key = `${wall} ${item.name}${wall && item.name === "poster" ? ` ${item.state}` : ""}`;

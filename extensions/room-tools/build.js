@@ -1,15 +1,20 @@
 const ext = oc.extension();
-const { run, tick, problem, sleep, gate, each, ask, send, room, rows, sameFloor, heightAt, enter, whole, stay, rights, hotel, furni, titleOf, tilesOf, isMember, kindOf, SNAPSHOTS, NAMED, readBox, readBoxes, saveBox, sameBox, readObject, setObject, setAltitude, setState, moveTo, MAKE, TAKE, readVariables, between, Names, store, readInventory, inventory, Placer, modern, STACKING, layCarpet, setHeight, pickUp, tileKey, usedBy, SHARED, NOTE, where } = ext.parts;
+const { run, tick, problem, sleep, gate, each, ask, send, room, rows, sameFloor, heightAt, enter, whole, stay, rights, hotel, furni, titleOf, tilesOf, isMember, kindOf, SNAPSHOTS, NAMED, readBox, readBoxes, saveBox, sameBox, readObject, setObject, setAltitude, setState, moveTo, MAKE, TAKE, between, Names, store, readInventory, inventory, Placer, modern, STACKING, layCarpet, setHeight, pickUp, tileKey, usedBy, SHARED, NOTE, where, variablesHere, Stopped } = ext.parts;
 
-const STEPS = ["Room", "Backup", "Stacking tiles", "Furni", "Heights", "States", "Wall items", "Variables", "Wired", "Settings", "Links and bots", "Check", "Clean up"];
+const STEPS = ["Room", "Backup", "Stacking tiles", "Furni", "Heights", "States", "Wall items", "Variables", "Wired windows", "Wired", "Settings", "Links and bots", "Check", "Clean up"];
 const DISABLER = "conf_wired_disable";
 const BLOCKS = ["bc_block_glass*11", "wf_box"];
+const CONTRACT = /^wf_contract_/;
 const HIDDEN = 3;
 const ROOM = -10;
 const BIG = 64;
 // Numbers of furni from here on are of Builders Club, which gives them back when they are picked up.
 const LENT = 2147418112;
 const STILL = /^(conf_area_hide|conf_invis_control|conf_wired_disable|wf_antenna\d)$/;
+
+// The window and a build can ask for it at the same time, and two answers at once would count everything twice.
+let coming = null;
+const freshInventory = () => (coming ??= readInventory().finally(() => (coming = null)));
 
 const number = (state) => (/^-?\d+$/.test(String(state ?? "")) ? Number(state) : null);
 
@@ -135,19 +140,24 @@ class Builder {
     if (!this.boxes.length && !this.options.quiet) return;
     const standing = [...room.floor.values()].find(({ name }) => name === DISABLER);
     if (standing) {
-      if (number(standing.state) !== 1 && (await setState(standing.id, 1))) this.switched = standing.id;
+      if (number(standing.state) !== 1 && (await setState(standing.id, 1))) {
+        this.progress.switched = standing.id;
+        this.keep(true);
+      }
       return;
     }
     const { id } = await this.placer.floor({ name: DISABLER, x: this.spot[0], y: this.spot[1], dir: 0 }, this.sources);
     if (!id || !(await setState(id, 1))) throw new Error("The wired of this room could not be switched off");
     this.disabler = id;
     this.progress.disabler = id;
+    this.keep(true);
   }
   async wiredOn() {
     const id = this.disabler ?? this.progress.disabler;
-    if (this.switched) await setState(this.switched, 0);
+    if (room.floor.has(this.progress.switched)) await setState(this.progress.switched, 0);
     if (id && room.floor.has(id)) await pickUp([id]);
     delete this.progress.disabler;
+    delete this.progress.switched;
   }
 
   async lay() {
@@ -273,7 +283,10 @@ class Builder {
   // A box of the same kind as it is in this room.
   usual({ id, name }) {
     if (!this.kinds.has(name)) this.kinds.set(name, readBox(this.ids.get(id)));
-    return this.kinds.get(name);
+    const found = this.kinds.get(name);
+    // One that did not answer says nothing about the others of its kind.
+    found.then((box) => !box && this.kinds.get(name) === found && this.kinds.delete(name), () => {});
+    return found;
   }
   // Gives whether the box was saved now. When others are saved at the same time a refusal can be of another box.
   async save(box, sure = true) {
@@ -325,7 +338,7 @@ class Builder {
       }
       waiting = now.length ? waiting.filter((box) => !now.includes(box)) : [];
     }
-    const here = new Map([...(await readVariables()).values()].map(({ id, name }) => [name, id]));
+    const here = new Map([...(await variablesHere()).values()].map(({ id, name }) => [name, id]));
     for (const [name, old] of Object.entries(wired.names ?? {})) if (!this.names.one(old)) this.names.learn(old, here.get(name));
     for (const [name, value] of Object.entries(this.options.back ? {} : (wired.roomValues ?? {}))) {
       const id = here.get(name);
@@ -336,7 +349,43 @@ class Builder {
       if (id) for (const [item, value] of holders) if (this.here(item) && this.isMine(item)) await setObject(this.ids.get(item), id, value, MAKE);
     }
   }
+  // The windows and links the wired uses. A trigger on a button is only taken when its window has that button.
+  async screens() {
+    const { screens = [], wiredLinks = [] } = this.record;
+    const contracts = this.record.floor.filter(({ id, name }) => CONTRACT.test(name) && this.here(id) && this.isMine(id));
+    await this.step("Wired windows", this.options.wired ? screens.length + wiredLinks.length : 0);
+    if (!this.options.wired) return;
+    const set = async (id, task) => {
+      const now = this.isMine(id) ? this.here(id) : null;
+      if (now) {
+        const why = await task(now).catch((error) => {
+          if (error instanceof Stopped) throw error;
+          return "No answer";
+        });
+        if (why) problem(titleOf(this.items.get(id).name), why, where(this.items.get(id)));
+      }
+      tick();
+    };
+    for (const { id, ...wanted } of screens) await set(id, async (now) => {
+      const { values } = await ask("other", "WiredUiGetConfiguration", [now], "WiredUiConfiguration", { where: (message) => message.values.data?.furniId === now });
+      const screen = Object.assign(values.data.clone(), wanted, { furniId: now, title: this.text(wanted.title), body: this.text(wanted.body), options: wanted.options ?? [] });
+      const answer = await ask("other", "WiredUiSaveConfiguration", [{ getMessageArray: () => Object.getPrototypeOf(values.data).getMessageArray.call(screen) }], "WiredUiSaveConfigurationResult", { where: (message) => message.values.furniId === now });
+      return answer.values.errorCode ? `Its window was refused (${answer.values.errorCode})` : "";
+    });
+    for (const { id, network, name, receiveLocal } of wiredLinks) await set(id, async (now) => {
+      const { values } = await ask("other", "WiredLinkGetConfiguration", [now], "WiredLinkConfiguration", { where: (message) => message.values.furniId === now });
+      const networks = [...values.networks];
+      const found = network === "0" ? { id: "0" } : (networks.find((each) => each.id === network) ?? networks.find((each) => each.name === name));
+      if (!found) return `You have no link network ${name || network}`;
+      const answer = await ask("other", "WiredLinkSaveConfiguration", [now, found.id, receiveLocal], "WiredLinkOperationResult", { where: (message) => message.values.furniId === now });
+      return answer.values.resultCode ? `Its link was refused (${answer.values.resultCode})` : "";
+    });
+    for (const item of contracts) problem(titleOf(item.name), "What is in a contract is not copied, fill it in yourself", where(item));
+  }
   async wired() {
+    const known = new Set((this.record.wired?.boxes ?? []).map(({ id }) => id));
+    const bare = this.options.wired ? this.record.floor.filter(({ id, name }) => kindOf(name) && !known.has(id)).length : 0;
+    if (bare) problem("Wired", `${bare} ${bare === 1 ? "box has" : "boxes have"} no settings in this copy. Copy it again where you have rights`);
     const boxes = this.boxes.filter(({ id, kind }) => kind !== "variable" && this.here(id) !== null);
     await this.step("Wired", boxes.length);
     const now = new Map();
@@ -355,7 +404,9 @@ class Builder {
         if (!at) tick();
       };
       const [snapshots, others] = [left.filter(({ name }) => SNAPSHOTS.has(name)), left.filter(({ name }) => !SNAPSHOTS.has(name))];
-      await each(others, at ? 1 : 4, save);
+      // Others name what an add-on makes, such as an item of a context menu.
+      await each(others.filter(({ kind }) => kind === "addon"), at ? 1 : 4, save);
+      await each(others.filter(({ kind }) => kind !== "addon"), at ? 1 : 4, save);
       await each(snapshots, 1, save);
       await Promise.all(reads);
       left = left.filter((box) => (this.saved.has(box.id) ? now.has(box.id) && !right(box) : !at));
@@ -379,9 +430,9 @@ class Builder {
     return false;
   }
   async settings() {
-    const { hides = {}, colors = {}, labels = [], screens = [] } = this.record;
+    const { hides = {}, colors = {}, labels = [] } = this.record;
     const special = [...Object.entries(hides), ...Object.entries(colors)].filter(([id]) => this.isMine(id));
-    await this.step("Settings", special.length + labels.length + screens.length);
+    await this.step("Settings", special.length + labels.length);
     for (const [id, wanted] of special) {
       if (!(await this.same(id, wanted))) problem(titleOf(this.items.get(Number(id))?.name), "Not all of its settings were taken", where(this.items.get(Number(id))));
       tick();
@@ -396,15 +447,8 @@ class Builder {
       }
       tick();
     }
-    for (const { id, ...wanted } of screens) {
-      const now = this.isMine(id) ? this.here(id) : null;
-      if (now) {
-        const { values } = await ask("other", "WiredUiGetConfiguration", [now], "WiredUiConfiguration", { where: (message) => message.values.data?.furniId === now });
-        const screen = Object.assign(values.data.clone(), wanted, { furniId: now, title: this.text(wanted.title), body: this.text(wanted.body), options: wanted.options ?? [] });
-        await send("other", "WiredUiSaveConfiguration", { getMessageArray: () => Object.getPrototypeOf(values.data).getMessageArray.call(screen) });
-      }
-      tick();
-    }
+    // Who may change and see the wired of the room, and its time zone.
+    if (this.record.wiredRoom && !this.record.part && this.options.where === "new" && this.options.settings !== false && ext.game.room?.isOwner) await send("other", "WiredSetRoomSettings", ...this.record.wiredRoom);
   }
   async links() {
     const links = Object.entries(this.record.links ?? {}).filter(([id, target]) => target && this.isMine(id));
@@ -464,6 +508,7 @@ class Builder {
     await this.states();
     await this.walls();
     await this.variables();
+    await this.screens();
     await this.wired();
     await this.settings();
     await this.links();
@@ -500,7 +545,7 @@ async function put(record, progress, options, step, { shift, spot, prepare }) {
 }
 async function begin(progress, step) {
   await step("Room");
-  await readInventory().catch(() => problem("Inventory", "It did not come, so only Builders Club furni is used"));
+  await freshInventory().catch(() => problem("Inventory", "It did not come, so only Builders Club furni is used"));
   if (progress.room && room.id !== progress.room) await enter(progress.room);
   else await whole();
   progress.room = room.id;
@@ -540,4 +585,4 @@ const buildRoom = (record, options) =>
     return work(record, progress, options, step);
   });
 
-Object.assign(ext.parts, { STEPS, Builder, progressOf, withSpots, setFloor, saveSettings, workRoom: work, begin, put, empty, stepAside, buildRoom, DISABLER });
+Object.assign(ext.parts, { freshInventory, STEPS, Builder, progressOf, withSpots, setFloor, saveSettings, workRoom: work, begin, put, empty, stepAside, buildRoom, DISABLER });

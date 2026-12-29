@@ -38,4 +38,7 @@ Your copies are in your browser. Save as file keeps one for yourself or for some
 
 - Only Builders Club members can change a floor and place blocks, so also pictures
 - You need rights in a room to copy its wired and to build in it
+- Wired windows, camera, context menu and link wired are copied too. A link is connected again when you have a
+  network with the same name
+- What is in a wired contract is not copied. It says so after building
 - A copy of a room somebody else made is theirs. Ask first

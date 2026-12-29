@@ -126,7 +126,9 @@ async function pasteSection(record, options, tile) {
   const to = tile ?? (await askTile("Click the tile of the first corner"));
   const beside = record.outside?.length && elsewhere(record) ? await askTile("Click an empty tile for the furni from outside the section") : null;
   still();
-  return run(`Pasting ${record.title}`, STEPS, (step) => paste(record, to, { ...options, outside: beside }, step, bound(progressOf(record, options))));
+  // Kept with what was built, for going on after a stop.
+  const all = { ...options, outside: beside };
+  return run(`Pasting ${record.title}`, STEPS, (step) => paste(record, to, all, step, bound(progressOf(record, all))));
 }
 
 const within = ({ x, y, w, h }) => (item) => item.x >= x && item.x < x + w && item.y >= y && item.y < y + h;
@@ -144,7 +146,7 @@ function compare(copy, area) {
   return { left, pairs };
 }
 // Makes a section that is here already the same as its copy: what fits stays, the rest goes.
-async function updateSection(record, options, tile) {
+async function updateSection(record, options, tile, { disabler, switched } = {}) {
   const still = await here();
   const to = tile ?? (await askTile("Click the tile of the first corner"));
   const area = { x: to[0], y: to[1], w: record.area.w, h: record.area.h };
@@ -154,8 +156,11 @@ async function updateSection(record, options, tile) {
   const going = new Set([...compare(record.floor.map((item) => moved(modern(item), shift)), area).left.values()].filter(({ id, name }) => !outer.has(id) && kindOf(name) !== "variable").map(({ id }) => id));
   await agree(`Update this part of ${roomName()}? ${going.size ? `${count(going.size)} that is not in the copy is picked up.` : "Nothing is picked up."}`, "Update");
   still();
+  const all = { ...options, moves: true, quiet: true };
+  // What switched the wired off before a stop also switches it on again.
+  const progress = { ...progressOf(record, all), ...(disabler && { disabler }), ...(switched && { switched }) };
   return run(`Updating ${record.title}`, STEPS, (step) =>
-    paste(record, to, { ...options, moves: true, quiet: true }, step, bound(progressOf(record, options)), async (builder) => {
+    paste(record, to, all, step, bound(progress), async (builder) => {
       await builder.wiredOff();
       const { left, pairs } = compare(builder.record.floor, area);
       for (const [old, now] of pairs) builder.link(old, now);
@@ -169,8 +174,11 @@ async function updateSection(record, options, tile) {
 async function off(step, spot) {
   const placer = new Placer();
   const standing = [...room.floor.values()].find(({ name }) => name === DISABLER);
-  if (standing) return { placer, on: async () => {} };
   try {
+    if (standing) {
+      const turned = String(standing.state) !== "1" && (await setState(standing.id, 1));
+      return { placer, id: turned && standing.id, on: async () => void (turned && (await setState(standing.id, 0))) };
+    }
     const { id } = await placer.floor({ name: DISABLER, x: spot[0], y: spot[1], dir: 0 }, ["club", "own"]);
     if (id) await setState(id, 1);
     return { placer, id, on: async () => void (id && (await pickUp([id]))) };
@@ -269,7 +277,7 @@ async function goOn(progress) {
   // Going on with an update picks furni up, so it counts what is there now and asks again.
   if (record.part && progress.options.quiet) {
     if (room.id !== progress.room) await enter(progress.room);
-    await updateSection(record, progress.options, progress.tile);
+    await updateSection(record, progress.options, progress.tile, progress);
     return store.drop("builds", progress.id);
   }
   return run(`Building ${record.title}`, STEPS, (step) => (progress.options.back ? back(record, progress, step) : record.part ? paste(record, progress.tile, progress.options, step, progress) : workRoom(record, progress, progress.options, step)));

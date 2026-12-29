@@ -3,7 +3,7 @@
  "name": "Super Room Tools",
  "description": "Copies rooms and sections with all their wired, and builds them again. Makes sections from pictures. Open with :roomtools.",
  "author": "habbolab",
- "version": "1.2.0",
+ "version": "1.3.0",
  "client": ">=2026.12.19",
  "color": "#2f7396",
  "homepage": "https://github.com/habbolab/extensions/tree/main/extensions/room-tools",

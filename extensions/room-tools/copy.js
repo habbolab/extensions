@@ -3,6 +3,7 @@ const { run, tick, problem, room, roomName, whole, rights, hotel, ask, readBoxes
 
 const READ = /^(conf_area_hide|wf_room_linker|roombg_color)$/;
 const SCREEN = /^wf_ui_/;
+const LINK = "wf_link";
 const SHARED = 11;
 
 const where = ({ x, y }) => `${x}, ${y}`;
@@ -12,6 +13,18 @@ async function readScreen(id) {
   const { furniId, inputPrefix, ...screen } = ext.packets.plain(values.data);
   return screen;
 }
+async function readLink(id) {
+  const { values } = await ask("other", "WiredLinkGetConfiguration", [id], "WiredLinkConfiguration", { where: (message) => message.values.furniId === id });
+  const network = String(values.selectedNetworkId ?? "0");
+  return { network, name: [...(values.networks ?? [])].find((each) => each.id === network)?.name ?? "", receiveLocal: Boolean(values.receiveLocal) };
+}
+// Without the variables the other settings of the wired are still of use.
+const variablesHere = () =>
+  readVariables().catch((error) => {
+    if (error instanceof ext.parts.Stopped) throw error;
+    problem("Variables", error.message);
+    return new Map();
+  });
 async function readNote(id) {
   const { values } = await ask("other", "GetItemData", [id], "ItemDataUpdate", { where: (message) => Number(message.values.id) === id });
   const [, color, text = ""] = /^([0-9A-Fa-f]{6})\s?([\s\S]*)$/.exec(values.itemData ?? "") ?? [];
@@ -20,7 +33,7 @@ async function readNote(id) {
 
 async function readWired(items) {
   const boxes = await readBoxes(items.map(({ id }) => id), { seen: () => tick(), missed: (id) => problem(titleOf(room.floor.get(id)?.name), "Its settings did not come", id) });
-  const variables = boxes.length ? await readVariables() : new Map();
+  const variables = boxes.length ? await variablesHere() : new Map();
   const names = {};
   const shared = {};
   for (const { id, name } of variables.values()) if (!/^[-~s]/.test(id)) names[name] = id;
@@ -110,16 +123,18 @@ async function capture(step, { floor, wall, bots, area }) {
     colors: {},
     labels: floor.map(({ id }) => room.labels.get(id)).filter(Boolean),
     screens: [],
+    wiredLinks: [],
     area,
     size: area ? [area.w, area.h] : null,
     base: area ? (heightAt(area.x, area.y) ?? 0) : 0,
   };
-  const special = floor.filter(({ name }) => READ.test(name) || SCREEN.test(name));
+  const special = floor.filter(({ name }) => READ.test(name) || SCREEN.test(name) || name === LINK);
   const notes = record.wall.filter(({ name }) => NOTE.test(name));
   await step("Special furni", special.length + notes.length);
   await each(special, 3, async ({ id, name, ...spot }) => {
     try {
       if (SCREEN.test(name)) record.screens.push({ id, ...(await readScreen(id)) });
+      else if (name === LINK) record.wiredLinks.push({ id, ...(await readLink(id)) });
       else {
         const values = await readObject(id);
         if (!values) throw new Error("No answer");
@@ -186,4 +201,4 @@ const copySection = (title, area) =>
     return finish(step, record, title);
   });
 
-Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, usedBy, drawing, SHARED, where });
+Object.assign(ext.parts, { copyRoom, copySection, backUp, readWired, usedBy, variablesHere, drawing, SHARED, where });
