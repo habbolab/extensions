@@ -193,3 +193,140 @@ test("going on with an update asks again before anything is placed or picked up"
   assert.match(asked, /^Update this part of /);
   assert.deepEqual(sent.filter(([name]) => name !== "GetGuestRoom"), []);
 });
+
+const kept = (parts) => {
+  const builds = [];
+  parts.store.put = async (name, value) => void (name === "builds" && builds.push(structuredClone(plain(value))));
+  return builds;
+};
+const withInventory = ({ ext, oc, sent, fire }) => {
+  const tap = ext.packets.intercept;
+  ext.packets.intercept = (...args) => (tap(...args), () => {});
+  oc.send = (...args) => {
+    sent.push(args);
+    if (args[0] === "RequestFurniInventory") fire("in", "FurniList", { values: { fragmentNo: 0, totalFragments: 1, furniFragment: [{ itemType: "S", itemTypeId: 1, itemId: 5 }] } });
+    return true;
+  };
+};
+
+test("an update that stops is kept as an update, and a paste keeps its tile for furni from outside", async () => {
+  const started = standingRoom();
+  const { parts, ext } = started;
+  withInventory(started);
+  ext.ui.confirm = async () => true;
+  const builds = kept(parts);
+  await parts.updateSection(section(), {}, [1, 1]);
+  assert.equal(builds[0].options.quiet, true);
+  assert.equal(builds[0].options.moves, true);
+  builds.length = 0;
+  const pasting = parts.pasteSection(section({ outside: [chair(9, 4)] }), {}, [1, 1]);
+  await settle(5);
+  started.fire("out", "MoveAvatar", { args: [4, 2] });
+  await pasting;
+  assert.deepEqual(builds[0].options.outside, [4, 2]);
+});
+
+test("the inventory is read once when two ask for it at the same time", async () => {
+  const started = standingRoom();
+  const { parts, sent } = started;
+  withInventory(started);
+  await Promise.all([parts.freshInventory(), parts.freshInventory()]);
+  assert.equal(sent.filter(([name]) => name === "RequestFurniInventory").length, 1);
+  assert.equal([...parts.inventory.floor.values()].flat().length, 1);
+});
+
+test("wired that was switched off is known after a stop, to switch it on again", async () => {
+  const { parts, ext, oc, sent } = standingRoom();
+  parts.store.put = async () => {};
+  const values = { "-110": 0 };
+  ext.packets.waitFor = async () => ({ values: { data: { objectId: 3, variableValues: values } } });
+  oc.send = (...args) => {
+    sent.push(args);
+    if (args[0] === "WiredSetObjectVariableValue") parts.room.floor.get(3).state = String((values["-110"] = args[4]));
+    return true;
+  };
+  parts.room.floor.set(3, { ...chair(3), name: parts.DISABLER });
+  const progress = parts.progressOf(section(), {});
+  const builder = () => new parts.Builder(section(), { progress, options: { quiet: true }, step: async () => {}, spot: [0, 0] });
+  await builder().wiredOff();
+  assert.equal(parts.room.floor.get(3).state, "1");
+  const again = builder();
+  await again.wiredOff();
+  await again.wiredOn();
+  assert.equal(parts.room.floor.get(3).state, "0");
+});
+
+const wiredRecord = () => section({
+  floor: [chair(1), { ...chair(1), id: 2, name: "wf_ui_cutscene_options" }, { ...chair(1), id: 3, name: "wf_trg_click_context_menu" }, { ...chair(1), id: 4, name: "wf_xtra_context_menu_item" }, { ...chair(1), id: 5, name: "wf_link" }, { ...chair(1), id: 6, name: "wf_act_cine_speech" }],
+  screens: [{ id: 2, type: 5, title: "Skip", uiId: "end", options: [{ id: "yes", text: "Yes" }] }],
+  wiredLinks: [{ id: 5, network: "7", name: "Mine", receiveLocal: true }],
+  wired: { names: {}, boxes: [box(3, "wf_trg_click_context_menu", "trigger", { ints: [1], text: "buy" }), box(4, "wf_xtra_context_menu_item", "addon", { ints: [1], text: "buy\tBuy" })] },
+});
+// A hotel that answers what is asked of it.
+const answering = (refused = 0) => {
+  const started = standingRoom();
+  const { parts, ext, oc, sent } = started;
+  const waiting = [];
+  parts.store.put = async () => {};
+  class Screen {
+    clone() { return Object.assign(new Screen(), this); }
+    getMessageArray() { return [this.furniId, this.type, this.uiId, this.options.length]; }
+  }
+  ext.packets.waitFor = (_, name, { where } = {}) => new Promise((done) => waiting.push({ name, where, done }));
+  const answer = (name, values) => {
+    const at = waiting.findIndex((each) => each.name === name && (!each.where || each.where({ values })));
+    if (at >= 0) waiting.splice(at, 1)[0].done({ name, values });
+  };
+  // The answers have to be there before the shortened timers of the test run out.
+  oc.send = (name, ...args) => {
+    sent.push([name, ...args]);
+    const [id] = args;
+    const kind = { 103: ["WiredFurniTrigger", "trigger"], 104: ["WiredFurniAddon", "addon"] }[id];
+    queueMicrotask(() => {
+      if (name === "WiredUiGetConfiguration") answer("WiredUiConfiguration", { data: Object.assign(new Screen(), { furniId: id, options: [] }) });
+      if (name === "WiredUiSaveConfiguration") answer("WiredUiSaveConfigurationResult", { furniId: id.getMessageArray()[0], errorCode: refused });
+      if (name === "WiredLinkGetConfiguration") answer("WiredLinkConfiguration", { furniId: id, selectedNetworkId: "0", networks: [{ id: "9", name: "Mine" }] });
+      if (name === "WiredLinkSaveConfiguration") answer("WiredLinkOperationResult", { furniId: id, resultCode: 0 });
+      if (name === "Open" && kind) {
+        const last = sent.findLast(([each, to]) => /^Update(Trigger|Addon)$/.test(each) && to === id);
+        started.fire("in", kind[0], { values: { def: { id, intParams: last?.[2] ?? [0], defaultIntParams: [0], stringParam: last?.[4] ?? "", furniLimit: 20 } } });
+      }
+      if (/^Update(Trigger|Addon)$/.test(name)) started.fire("in", "WiredSaveSuccess");
+    });
+    return true;
+  };
+  const record = wiredRecord();
+  for (const item of record.floor) parts.room.floor.set(item.id + 100, { ...item, id: item.id + 100 });
+  const builder = new parts.Builder(record, { progress: { ...parts.progressOf(record, {}), ids: record.floor.map(({ id }) => [id, id + 100]) }, options: { wired: true }, step: async () => {}, spot: [0, 0] });
+  builder.names = new parts.Names({ ids: builder.ids });
+  return { ...started, builder };
+};
+
+test("windows and links are set before the wired, and add-ons before what names them", async () => {
+  const { builder, sent, parts } = answering();
+  await builder.screens();
+  await builder.wired();
+  const saves = sent.filter(([name]) => /Save|^Update/.test(name));
+  assert.deepEqual(saves.map(([name]) => name), ["WiredUiSaveConfiguration", "WiredLinkSaveConfiguration", "UpdateAddon", "UpdateTrigger"]);
+  assert.deepEqual(plain(saves[0][1].getMessageArray()), [102, 5, "end", 1]);
+  assert.deepEqual(saves[1].slice(1), [105, "9", true]);
+  assert.equal(saves[2][4], "buy\tBuy");
+  // The speech has no settings in the copy, which is told and not left out in silence.
+  assert.deepEqual(plain(parts.work.problems).map(({ why }) => why), ["1 box has no settings in this copy. Copy it again where you have rights"]);
+});
+
+test("a window that is refused is told, and the build goes on", async () => {
+  const { builder, sent, parts } = answering(3);
+  await builder.screens();
+  assert.match(parts.work.problems[0].why, /refused \(3\)/);
+  assert.ok(sent.some(([name]) => name === "WiredLinkSaveConfiguration"));
+});
+
+test("a box that does not answer once is asked again for the others of its kind", async () => {
+  const { builder, oc } = answering();
+  const send = oc.send;
+  oc.send = () => true;
+  assert.equal(await builder.usual({ id: 4, name: "wf_xtra_context_menu_item" }), null);
+  oc.send = send;
+  assert.equal((await builder.usual({ id: 4, name: "wf_xtra_context_menu_item" }))?.id, 104);
+});
