@@ -3,7 +3,7 @@ const { turn, store, hotel, readVariables } = ext.parts;
 
 const plain = (id) => id === "0" || id === "n" || id.startsWith("-") || id.startsWith("~");
 
-// Which furni hold a variable, as [id, value]. The client gives a list of objects. Copies from before 1.3.1 kept those
+// Which furni hold a variable, as [id, value]. The client gives a list of objects. Copies from before 1.4.0 kept those
 // as they were, with their place in the list for an id.
 const pairsOf = (holders) => {
   const list = Array.isArray(holders) ? holders : holders?.getKeys ? holders.getKeys().map((key) => [key, holders.getValue(key)]) : holders instanceof Map ? [...holders] : Object.entries(holders ?? {});
