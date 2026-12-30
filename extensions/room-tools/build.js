@@ -11,6 +11,7 @@ const BIG = 64;
 // Numbers of furni from here on are of Builders Club, which gives them back when they are picked up.
 const LENT = 2147418112;
 const STILL = /^(conf_area_hide|conf_invis_control|conf_wired_disable|wf_antenna\d)$/;
+const FLOOR_AREA_LIMIT = 3025;
 
 // The window and a build can ask for it at the same time, and two answers at once would count everything twice.
 let coming = null;
@@ -22,8 +23,12 @@ const number = (state) => (/^-?\d+$/.test(String(state ?? "")) ? Number(state) :
 function withSpots(map, count) {
   const grid = map.split("\r").map((row) => [...row]);
   const width = Math.max(...grid.map((row) => row.length));
-  for (const row of grid) while (row.length < Math.min(BIG, width + 1)) row.push("x");
-  if (grid.length < BIG) grid.push(Array(grid[0].length).fill("x"));
+  for (const row of grid) while (row.length < width) row.push("x");
+  const active = () => grid.reduce((sum, row) => sum + row.filter((tile) => tile !== "x").length, 0);
+  if (active() + count <= FLOOR_AREA_LIMIT) {
+    if (width < BIG) for (const row of grid) row.push("x");
+    if (grid.length < BIG) grid.push(Array(grid[0].length).fill("x"));
+  }
   const spots = [];
   for (let y = grid.length - 1; y >= 0 && spots.length < count; y--)
     for (let x = grid[y].length - 1; x >= 0 && spots.length < count; x--) {

@@ -99,6 +99,20 @@ test("letters that were written twice are repaired, others stay", () => {
   assert.equal(repaired("plain"), "plain");
 });
 
+test("temporary room floor spots stay within the hotel floor limit", () => {
+  const { withSpots } = start().parts;
+  const full = Array(55).fill("0".repeat(55)).join("\r");
+  const fullResult = withSpots(full, 2);
+  assert.equal(fullResult.map.split("\r").length, 55);
+  assert.equal(fullResult.map.split("\r")[0].length, 55);
+
+  const nearLimit = Array(54).fill("0".repeat(54)).join("\r");
+  const nearResult = withSpots(nearLimit, 2);
+  const rows = nearResult.map.split("\r");
+  assert.ok(rows.length * Math.max(...rows.map((row) => row.length)) <= 3025);
+  assert.ok(rows.flatMap((row) => [...row]).filter((tile) => tile !== "x").length <= 3025);
+});
+
 test("variables get the number they have here, and stay as they are in their own room", () => {
   const { Names } = start().parts;
   const names = new Names({ ids: new Map([[10, 20]]), same: true });
