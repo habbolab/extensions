@@ -105,6 +105,8 @@ test("temporary room floor spots stay within the hotel floor limit", () => {
   const fullResult = withSpots(full, 2);
   assert.equal(fullResult.map.split("\r").length, 55);
   assert.equal(fullResult.map.split("\r")[0].length, 55);
+  assert.equal(fullResult.map, full);
+  assert.equal(fullResult.spots.length, 2);
 
   const nearLimit = Array(54).fill("0".repeat(54)).join("\r");
   const nearResult = withSpots(nearLimit, 2);

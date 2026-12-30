@@ -7,7 +7,6 @@ const BLOCKS = ["bc_block_glass*11", "wf_box"];
 const CONTRACT = /^wf_contract_/;
 const HIDDEN = 3;
 const ROOM = -10;
-const BIG = 64;
 // Numbers of furni from here on are of Builders Club, which gives them back when they are picked up.
 const LENT = 2147418112;
 const STILL = /^(conf_area_hide|conf_invis_control|conf_wired_disable|wf_antenna\d)$/;
@@ -19,35 +18,23 @@ const freshInventory = () => (coming ??= readInventory().finally(() => (coming =
 
 const number = (state) => (/^-?\d+$/.test(String(state ?? "")) ? Number(state) : null);
 
-// Tiles added at the end of the floor for while it builds: one to stand on and one to work on.
+// Work spots inside the exact floor, used by the builder while it places furni.
 function withSpots(map, count) {
   const grid = map.split("\r").map((row) => [...row]);
-  const width = Math.max(...grid.map((row) => row.length));
-  for (const row of grid) while (row.length < width) row.push("x");
-  const active = () => grid.reduce((sum, row) => sum + row.filter((tile) => tile !== "x").length, 0);
-  if (active() + count <= FLOOR_AREA_LIMIT) {
-    if (grid.length * (width + 1) <= FLOOR_AREA_LIMIT && width < BIG) {
-      for (const row of grid) row.push("x");
-    }
-    if ((grid.length + 1) * grid[0].length <= FLOOR_AREA_LIMIT && grid.length < BIG) {
-      grid.push(Array(grid[0].length).fill("x"));
+  const spots = [];
+  for (let y = grid.length - 1; y >= 0 && spots.length < count; y--) {
+    for (let x = grid[y].length - 1; x >= 0 && spots.length < count; x--) {
+      if (grid[y]?.[x] === "x") continue;
+      spots.push([x, y]);
     }
   }
-  const spots = [];
-  for (let y = grid.length - 1; y >= 0 && spots.length < count; y--)
-    for (let x = grid[y].length - 1; x >= 0 && spots.length < count; x--) {
-      if (grid[y][x] !== "x") continue;
-      const next = [grid[y][x - 1], grid[y - 1]?.[x]].find((tile) => tile && tile !== "x");
-      if (!next || spots.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2)) continue;
-      spots.push([x, y, next]);
-    }
-  for (const [x, y, tile] of spots) grid[y][x] = tile;
-  return { map: grid.map((row) => row.join("")).join("\r"), spots: spots.map(([x, y]) => [x, y]) };
+  return { map: grid.map((row) => row.join("")).join("\r"), spots };
 }
 async function setFloor(map, door, walls = {}) {
   const floorGrid = map.split("\r").map((row) => [...row]);
   const floorWidth = Math.max(...floorGrid.map((row) => row.length));
-  if (floorGrid.length * floorWidth > FLOOR_AREA_LIMIT) {
+  const floorArea = floorGrid.reduce((sum, row) => sum + row.filter((tile) => tile !== "x").length, 0);
+  if (floorArea > FLOOR_AREA_LIMIT || floorGrid.length * floorWidth > FLOOR_AREA_LIMIT) {
     throw new Error(`The floor area is too large (max ${FLOOR_AREA_LIMIT} tiles)`);
   }
   const refused = ext.packets.waitFor("in", "NotificationDialog", { timeout: 9000, where: ({ values }) => /floor/.test(values.type) }).then(({ values }) => new Error(`The floor was refused: ${values.parameters?.getValue?.("message") ?? values.type}`), () => null);
@@ -589,11 +576,12 @@ async function work(record, progress, options, step) {
   const door = record.door ?? room.door;
   const shape = isMember() && record.map;
   const { map, spots } = withSpots(record.map, 2);
-  if (shape && !sameFloor(room.map, map)) await setFloor(map, { x: spots[0][0], y: spots[0][1], dir: 2 }, record.walls ?? {});
+  if (shape && !sameFloor(room.map, map)) await setFloor(map, door ?? (spots[0] ? { x: spots[0][0], y: spots[0][1], dir: 2 } : { x: 0, y: 0, dir: 2 }), record.walls ?? {});
   if (!shape && !sameFloor(room.map, record.map)) throw new Error("The floor of this room is another one, and only Builders Club members can change it");
   await store.put("builds", progress);
   if (!shape) await stepAside();
-  await put(record, progress, options, step, { spot: shape ? spots[1] : empty(new Set(record.floor.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)))) });
+  const workSpot = spots[1] ?? spots[0];
+  await put(record, progress, options, step, { spot: shape && workSpot ? workSpot : shape ? [0, 0] : empty(new Set(record.floor.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)))) });
   if (shape) await setFloor(record.map, door, record.walls ?? {});
   progress.done = true;
   await store.put("builds", progress);
