@@ -10,7 +10,6 @@ const ROOM = -10;
 // Numbers of furni from here on are of Builders Club, which gives them back when they are picked up.
 const LENT = 2147418112;
 const STILL = /^(conf_area_hide|conf_invis_control|conf_wired_disable|wf_antenna\d)$/;
-const FLOOR_AREA_LIMIT = 3025;
 
 // The window and a build can ask for it at the same time, and two answers at once would count everything twice.
 let coming = null;
@@ -18,25 +17,7 @@ const freshInventory = () => (coming ??= readInventory().finally(() => (coming =
 
 const number = (state) => (/^-?\d+$/.test(String(state ?? "")) ? Number(state) : null);
 
-// Work spots inside the exact floor, used by the builder while it places furni.
-function withSpots(map, count) {
-  const grid = map.split("\r").map((row) => [...row]);
-  const spots = [];
-  for (let y = grid.length - 1; y >= 0 && spots.length < count; y--) {
-    for (let x = grid[y].length - 1; x >= 0 && spots.length < count; x--) {
-      if (grid[y]?.[x] === "x") continue;
-      spots.push([x, y]);
-    }
-  }
-  return { map: grid.map((row) => row.join("")).join("\r"), spots };
-}
 async function setFloor(map, door, walls = {}) {
-  const floorGrid = map.split("\r").map((row) => [...row]);
-  const floorWidth = Math.max(...floorGrid.map((row) => row.length));
-  const floorArea = floorGrid.reduce((sum, row) => sum + row.filter((tile) => tile !== "x").length, 0);
-  if (floorArea > FLOOR_AREA_LIMIT || floorGrid.length * floorWidth > FLOOR_AREA_LIMIT) {
-    throw new Error(`The floor area is too large (max ${FLOOR_AREA_LIMIT} tiles)`);
-  }
   const refused = ext.packets.waitFor("in", "NotificationDialog", { timeout: 9000, where: ({ values }) => /floor/.test(values.type) }).then(({ values }) => new Error(`The floor was refused: ${values.parameters?.getValue?.("message") ?? values.type}`), () => null);
   const fresh = ask("other", "UpdateFloorProperties", [map, door.x, door.y, door.dir ?? 2, walls.wall ?? 0, walls.floor ?? 0, walls.tall ?? -1], "Objects", { timeout: 9000, tries: 1 }).catch(() => null);
   const answer = await Promise.race([fresh, refused.then((error) => error ?? fresh)]);
@@ -573,17 +554,22 @@ async function work(record, progress, options, step) {
   }
   await begin(progress, step);
   if (options.where !== "new" && !progress.ids.length && !progress.carpet.length && room.floor.size) throw new Error("There is furni in this room. A whole room is only built in an empty one");
-  const door = record.door ?? room.door;
-  const shape = isMember() && record.map;
-  const exact = record.map;
-  const { spots } = withSpots(exact, 2);
-  if (shape && exact && !sameFloor(room.map, exact)) await setFloor(exact, door ?? (spots[0] ? { x: spots[0][0], y: spots[0][1], dir: 2 } : { x: 0, y: 0, dir: 2 }), record.walls ?? {});
-  if (shape && exact && !sameFloor(room.map, exact)) throw new Error("The exact floor plan was not applied");
-  if (!shape && !sameFloor(room.map, record.map)) throw new Error("The floor of this room is another one, and only Builders Club members can change it");
+  // The floor is the one of the copy before anything is placed.
+  if (record.map && !sameFloor(room.map, record.map)) {
+    if (!isMember()) throw new Error("The floor of this room is another one, and only Builders Club members can change it");
+    await setFloor(record.map, record.door ?? room.door, record.walls ?? {});
+  }
   await store.put("builds", progress);
-  if (!shape) await stepAside();
-  const workSpot = spots[1] ?? spots[0];
-  await put(record, progress, options, step, { spot: shape && workSpot ? workSpot : shape ? [0, 0] : empty(new Set(record.floor.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)))) });
+  await stepAside();
+  const covered = new Set(record.floor.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)));
+  let spot;
+  try {
+    spot = empty(covered);
+  } catch {
+    // The copy covers the whole floor.
+    spot = empty();
+  }
+  await put(record, progress, options, step, { spot });
   progress.done = true;
   await store.put("builds", progress);
   return progress;
@@ -599,4 +585,4 @@ const buildRoom = (record, options) =>
     return work(record, progress, options, step);
   });
 
-Object.assign(ext.parts, { freshInventory, STEPS, Builder, progressOf, withSpots, setFloor, saveSettings, workRoom: work, begin, put, empty, stepAside, buildRoom, DISABLER });
+Object.assign(ext.parts, { freshInventory, STEPS, Builder, progressOf, setFloor, saveSettings, workRoom: work, begin, put, empty, stepAside, buildRoom, DISABLER });

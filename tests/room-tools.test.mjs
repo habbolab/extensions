@@ -99,27 +99,24 @@ test("letters that were written twice are repaired, others stay", () => {
   assert.equal(repaired("plain"), "plain");
 });
 
-test("temporary room floor spots stay within the hotel floor limit", () => {
-  const { withSpots, setFloor } = start().parts;
-  const full = Array(55).fill("0".repeat(55)).join("\r");
-  const fullResult = withSpots(full, 2);
-  assert.equal(fullResult.map.split("\r").length, 55);
-  assert.equal(fullResult.map.split("\r")[0].length, 55);
-  assert.equal(fullResult.map, full);
-  assert.equal(fullResult.spots.length, 2);
-
-  const nearLimit = Array(54).fill("0".repeat(54)).join("\r");
-  const nearResult = withSpots(nearLimit, 2);
-  const rows = nearResult.map.split("\r");
-  assert.ok(rows.length * Math.max(...rows.map((row) => row.length)) <= 3025);
-  assert.ok(rows.flatMap((row) => [...row]).filter((tile) => tile !== "x").length <= 3025);
-
-  const wide = Array(50).fill("0".repeat(60)).join("\r");
-  const wideResult = withSpots(wide, 2);
-  const wideRows = wideResult.map.split("\r");
-  assert.ok(wideRows.length * Math.max(...wideRows.map((row) => row.length)) <= 3025);
-
-  assert.rejects(setFloor(Array(56).fill("0".repeat(55)).join("\r"), { x: 0, y: 0 }), /floor area is too large/i);
+test("a room is built on exactly the floor of the copy, with its empty border", async () => {
+  const { parts, sent, ext } = start({ engine: { catalog: { builderSecondsLeft: 60 } } });
+  const { room } = parts;
+  // 48 x 63 tiles of floor, which the text of the map makes 49 x 64.
+  const map = ["x".repeat(49), ...Array(63).fill(`x${"0".repeat(48)}`)].join("\r");
+  Object.assign(room, { id: 1, complete: true, map: "000\r000", door: { x: 1, y: 1, dir: 2 } });
+  parts.store.put = async () => {};
+  // Lets the inventory give up instead of waiting for the hotel.
+  ext.packets.intercept = () => () => {};
+  ext.packets.waitFor = async (_, answer) => {
+    if (answer !== "Objects") throw new Error("no reply");
+    room.map = sent.find(([name]) => name === "UpdateFloorProperties")[1];
+    return {};
+  };
+  const record = { id: "a", title: "Hall", map, door: { x: 1, y: 1, dir: 2 }, floor: [], wall: [] };
+  const progress = await parts.workRoom(record, { id: "b", ids: [], saved: [], carpet: [] }, { where: "here" }, async () => {});
+  assert.deepEqual(sent.filter(([name]) => name === "UpdateFloorProperties").map(([, floor]) => floor), [map]);
+  assert.equal(progress.done, true);
 });
 
 test("variables get the number they have here, and stay as they are in their own room", () => {
