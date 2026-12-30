@@ -575,14 +575,15 @@ async function work(record, progress, options, step) {
   if (options.where !== "new" && !progress.ids.length && !progress.carpet.length && room.floor.size) throw new Error("There is furni in this room. A whole room is only built in an empty one");
   const door = record.door ?? room.door;
   const shape = isMember() && record.map;
-  const { map, spots } = withSpots(record.map, 2);
-  if (shape && !sameFloor(room.map, map)) await setFloor(map, door ?? (spots[0] ? { x: spots[0][0], y: spots[0][1], dir: 2 } : { x: 0, y: 0, dir: 2 }), record.walls ?? {});
+  const exact = record.map;
+  const { spots } = withSpots(exact, 2);
+  if (shape && exact && !sameFloor(room.map, exact)) await setFloor(exact, door ?? (spots[0] ? { x: spots[0][0], y: spots[0][1], dir: 2 } : { x: 0, y: 0, dir: 2 }), record.walls ?? {});
+  if (shape && exact && !sameFloor(room.map, exact)) throw new Error("The exact floor plan was not applied");
   if (!shape && !sameFloor(room.map, record.map)) throw new Error("The floor of this room is another one, and only Builders Club members can change it");
   await store.put("builds", progress);
   if (!shape) await stepAside();
   const workSpot = spots[1] ?? spots[0];
   await put(record, progress, options, step, { spot: shape && workSpot ? workSpot : shape ? [0, 0] : empty(new Set(record.floor.flatMap(tilesOf).map(([x, y]) => tileKey(x, y)))) });
-  if (shape) await setFloor(record.map, door, record.walls ?? {});
   progress.done = true;
   await store.put("builds", progress);
   return progress;

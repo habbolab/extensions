@@ -113,6 +113,7 @@ async function capture(step, { floor, wall, bots, area }) {
     part: Boolean(area),
     hotel: hotel(),
     room: room.id,
+    model: area ? "" : room.model,
     owner: "",
     at: Date.now(),
     map: area ? "" : room.map,

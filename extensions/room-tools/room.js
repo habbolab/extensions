@@ -62,9 +62,9 @@ const leaving = () => {
 };
 ext.packets.intercept("out", "OpenFlatConnection", leaving);
 ext.packets.intercept("in", ["RoomForward", "CloseConnection"], leaving);
-listen("RoomReady", ({ roomId }) => {
+listen("RoomReady", ({ roomId, roomType }) => {
   given?.();
-  Object.assign(room, { leaving: false, id: roomId, map: "", door: null, look: {}, bots: [], complete: false });
+  Object.assign(room, { leaving: false, id: roomId, model: roomType ?? room.model, map: "", door: null, look: {}, bots: [], complete: false });
   for (const map of [room.floor, room.wall, room.labels]) map.clear();
   tell("room");
 });
