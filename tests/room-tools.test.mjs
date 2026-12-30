@@ -100,7 +100,7 @@ test("letters that were written twice are repaired, others stay", () => {
 });
 
 test("temporary room floor spots stay within the hotel floor limit", () => {
-  const { withSpots } = start().parts;
+  const { withSpots, setFloor } = start().parts;
   const full = Array(55).fill("0".repeat(55)).join("\r");
   const fullResult = withSpots(full, 2);
   assert.equal(fullResult.map.split("\r").length, 55);
@@ -111,6 +111,13 @@ test("temporary room floor spots stay within the hotel floor limit", () => {
   const rows = nearResult.map.split("\r");
   assert.ok(rows.length * Math.max(...rows.map((row) => row.length)) <= 3025);
   assert.ok(rows.flatMap((row) => [...row]).filter((tile) => tile !== "x").length <= 3025);
+
+  const wide = Array(50).fill("0".repeat(60)).join("\r");
+  const wideResult = withSpots(wide, 2);
+  const wideRows = wideResult.map.split("\r");
+  assert.ok(wideRows.length * Math.max(...wideRows.map((row) => row.length)) <= 3025);
+
+  assert.rejects(setFloor(Array(56).fill("0".repeat(55)).join("\r"), { x: 0, y: 0 }), /floor area is too large/i);
 });
 
 test("variables get the number they have here, and stay as they are in their own room", () => {

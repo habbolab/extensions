@@ -26,8 +26,12 @@ function withSpots(map, count) {
   for (const row of grid) while (row.length < width) row.push("x");
   const active = () => grid.reduce((sum, row) => sum + row.filter((tile) => tile !== "x").length, 0);
   if (active() + count <= FLOOR_AREA_LIMIT) {
-    if (width < BIG) for (const row of grid) row.push("x");
-    if (grid.length < BIG) grid.push(Array(grid[0].length).fill("x"));
+    if (grid.length * (width + 1) <= FLOOR_AREA_LIMIT && width < BIG) {
+      for (const row of grid) row.push("x");
+    }
+    if ((grid.length + 1) * grid[0].length <= FLOOR_AREA_LIMIT && grid.length < BIG) {
+      grid.push(Array(grid[0].length).fill("x"));
+    }
   }
   const spots = [];
   for (let y = grid.length - 1; y >= 0 && spots.length < count; y--)
@@ -41,6 +45,11 @@ function withSpots(map, count) {
   return { map: grid.map((row) => row.join("")).join("\r"), spots: spots.map(([x, y]) => [x, y]) };
 }
 async function setFloor(map, door, walls = {}) {
+  const floorGrid = map.split("\r").map((row) => [...row]);
+  const floorWidth = Math.max(...floorGrid.map((row) => row.length));
+  if (floorGrid.length * floorWidth > FLOOR_AREA_LIMIT) {
+    throw new Error(`The floor area is too large (max ${FLOOR_AREA_LIMIT} tiles)`);
+  }
   const refused = ext.packets.waitFor("in", "NotificationDialog", { timeout: 9000, where: ({ values }) => /floor/.test(values.type) }).then(({ values }) => new Error(`The floor was refused: ${values.parameters?.getValue?.("message") ?? values.type}`), () => null);
   const fresh = ask("other", "UpdateFloorProperties", [map, door.x, door.y, door.dir ?? 2, walls.wall ?? 0, walls.floor ?? 0, walls.tall ?? -1], "Objects", { timeout: 9000, tries: 1 }).catch(() => null);
   const answer = await Promise.race([fresh, refused.then((error) => error ?? fresh)]);
